@@ -1,14 +1,16 @@
-//! The desktop app has its own private per-user directory. Only the owning
-//! Windows account can decrypt persisted music sessions.
+//! Per-user data and atomic saves. Login sessions use Windows DPAPI or the
+//! Linux desktop's Secret Service. No login tokens go into library.json.
 use crate::model::*;
 use anyhow::{bail, Context, Result};
 use serde::{de::DeserializeOwned, Serialize};
+#[cfg(windows)]
+use std::ptr::{null, null_mut};
 use std::{
     fs,
     io::Write,
     path::{Path, PathBuf},
-    ptr::{null, null_mut},
 };
+#[cfg(windows)]
 use windows_sys::Win32::{
     Foundation::LocalFree,
     Security::Cryptography::{
@@ -25,9 +27,21 @@ impl Store {
     pub fn open(profile: Option<PathBuf>) -> Result<Self> {
         let root = match profile {
             Some(path) => std::path::absolute(path)?,
+            #[cfg(target_os = "linux")]
+            None => linux::data_dir()?,
+            #[cfg(windows)]
             None => PathBuf::from(std::env::var_os("LOCALAPPDATA").context("找不到用户数据目录")?)
                 .join(crate::APP_NAME),
         };
+        #[cfg(target_os = "linux")]
+        {
+            use std::os::unix::fs::DirBuilderExt;
+            fs::DirBuilder::new()
+                .mode(0o700)
+                .recursive(true)
+                .create(root.join("covers"))?;
+        }
+        #[cfg(windows)]
         fs::create_dir_all(root.join("covers"))?;
         Ok(Self { root })
     }
@@ -52,7 +66,13 @@ impl Store {
         let _ = self.save("device.json", &d);
         d
     }
-    fn secret(&self, s: Source) -> PathBuf {
+}
+
+#[cfg(target_os = "linux")]
+mod linux;
+#[cfg(windows)]
+impl Store {
+    pub(crate) fn secret(&self, s: Source) -> PathBuf {
         self.root.join(format!("{}.dpapi", s.key()))
     }
     pub fn sign_out(&self, s: Source) -> Result<()> {
@@ -82,6 +102,7 @@ impl Store {
         account.filter(|a| a.src == s && a.signed_in())
     }
 }
+#[cfg(windows)]
 fn protect(bytes: &mut [u8], write: bool) -> Result<Vec<u8>> {
     let src = CRYPT_INTEGER_BLOB {
         cbData: bytes.len().try_into()?,
@@ -125,32 +146,19 @@ fn protect(bytes: &mut [u8], write: bool) -> Result<Vec<u8>> {
     }
 }
 pub fn replace(path: &Path, bytes: &[u8]) -> Result<()> {
-    use std::os::windows::ffi::OsStrExt;
-    let wide = |p: &Path| {
-        p.as_os_str()
-            .encode_wide()
-            .chain(Some(0))
-            .collect::<Vec<_>>()
-    };
     let tmp = path.with_extension(format!("{:016x}.tmp", rand::random::<u64>()));
-    let mut file = fs::OpenOptions::new()
-        .write(true)
-        .create_new(true)
-        .open(&tmp)?;
+    let mut opts = fs::OpenOptions::new();
+    #[cfg(target_os = "linux")]
+    {
+        use std::os::unix::fs::OpenOptionsExt;
+        opts.mode(0o600);
+    }
+    let mut file = opts.write(true).create_new(true).open(&tmp)?;
     let result = (|| -> Result<()> {
         file.write_all(bytes)?;
         file.sync_all()?;
         drop(file);
-        if unsafe {
-            MoveFileExW(
-                wide(&tmp).as_ptr(),
-                wide(path).as_ptr(),
-                MOVEFILE_WRITE_THROUGH | MOVEFILE_REPLACE_EXISTING,
-            )
-        } == 0
-        {
-            return Err(std::io::Error::last_os_error().into());
-        }
+        commit_file(&tmp, path)?;
         Ok(())
     })();
     if result.is_err() {
@@ -158,7 +166,34 @@ pub fn replace(path: &Path, bytes: &[u8]) -> Result<()> {
     }
     result
 }
-#[cfg(test)]
+#[cfg(windows)]
+fn commit_file(tmp: &Path, path: &Path) -> Result<()> {
+    use std::os::windows::ffi::OsStrExt;
+    let wide = |p: &Path| {
+        p.as_os_str()
+            .encode_wide()
+            .chain(Some(0))
+            .collect::<Vec<_>>()
+    };
+    if unsafe {
+        MoveFileExW(
+            wide(tmp).as_ptr(),
+            wide(path).as_ptr(),
+            MOVEFILE_WRITE_THROUGH | MOVEFILE_REPLACE_EXISTING,
+        )
+    } == 0
+    {
+        return Err(std::io::Error::last_os_error().into());
+    }
+    Ok(())
+}
+#[cfg(target_os = "linux")]
+fn commit_file(tmp: &Path, path: &Path) -> Result<()> {
+    fs::rename(tmp, path)?;
+    Ok(())
+}
+
+#[cfg(all(test, windows))]
 mod tests {
     use super::*;
     #[test]

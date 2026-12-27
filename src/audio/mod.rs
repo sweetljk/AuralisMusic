@@ -1,13 +1,17 @@
-//! WASAPI via CPAL. The device callback reads a short pre-rendered queue;
+//! WASAPI on Windows, PulseAudio/PipeWire or ALSA on Linux. The device callback reads a short pre-rendered queue;
 //! network access, disk reads, resampling and filters run on other threads.
 mod decode;
 mod dsp;
+#[cfg_attr(target_os = "linux", path = "linux.rs")]
 mod output;
 pub use decode::{inspect, prepare, supported, Prepared, EXTENSIONS};
 pub use dsp::{preamp_db, LABELS};
+#[cfg(target_os = "linux")]
+pub use output::devices;
 
 use crate::model::{Settings, Tune};
 use anyhow::Result;
+#[cfg(windows)]
 use cpal::{
     platform::{WasapiDevice, WasapiHost},
     traits::{DeviceTrait, HostTrait},
@@ -20,6 +24,7 @@ use std::{collections::VecDeque, sync::Arc, thread, time::Duration};
 type Frame = [f32; 2];
 const FFT: usize = 2048;
 pub const BANDS: usize = 32;
+#[cfg(windows)]
 pub fn devices() -> Vec<String> {
     cpal::default_host()
         .output_devices()
@@ -41,7 +46,7 @@ struct Queue {
     eof: bool,
     stop: bool,
     err: Option<String>,
-    // The decoder and the song outlive any individual WASAPI stream.
+    // The decoder and the song outlive any individual output stream.
     requested: String,
     stream_id: u64,
     rate: u32,
@@ -98,8 +103,48 @@ impl Queue {
 struct Shared {
     inner: Mutex<Queue>,
     wake: Condvar,
-    // A single wake-up is enough even when Windows reports several roles.
+    // A single wake-up is enough for a burst of device changes.
     route_changed: crossbeam_channel::Sender<()>,
+}
+// Shared by WASAPI, PulseAudio and ALSA. The audio thread never waits for
+// the decoder, and a retired device can no longer advance the playback cursor.
+fn render<T: cpal::SizedSample + cpal::FromSample<f32>>(
+    state: &Shared,
+    id: u64,
+    level: &mut f32,
+    channels: usize,
+    slew: f32,
+    buffer: &mut [T],
+) {
+    buffer.fill(T::from_sample(0.));
+    let Some(mut q) = state.inner.try_lock() else {
+        return;
+    };
+    if q.stream_id != id || q.stop || q.paused {
+        *level = 0.;
+        return;
+    }
+    let target = q.volume * if q.normalize { q.gain } else { 1. };
+    for frame in buffer.chunks_exact_mut(channels) {
+        let Some(sample) = q.pcm.pop_front() else {
+            break;
+        };
+        *level += (target - *level).clamp(-slew, slew);
+        let [l, r] = sample.v;
+        let v = |x: f32| T::from_sample((x * *level).clamp(-1., 1.));
+        if channels == 1 {
+            frame[0] = v((l + r) * 0.5)
+        } else {
+            frame[0] = v(l);
+            frame[1] = v(r)
+        }
+        q.pos = sample.ms;
+        let n = q.index;
+        q.wave[n] = (l + r) * 0.5;
+        q.index = (n + 1) % FFT;
+    }
+    drop(q);
+    state.wake.notify_one();
 }
 fn produce(mut input: decode::Input, shared: &Shared) -> Result<()> {
     let rate = input.rate;
@@ -188,6 +233,7 @@ impl Player {
             tune,
             pos,
             paused,
+            #[cfg(windows)]
             WasapiHost::default_output_device,
         )
     }
@@ -198,7 +244,7 @@ impl Player {
         tune: &Tune,
         pos: u64,
         paused: bool,
-        default_device: impl Fn(&WasapiHost) -> Option<WasapiDevice> + Send + 'static,
+        #[cfg(windows)] default_device: impl Fn(&WasapiHost) -> Option<WasapiDevice> + Send + 'static,
     ) -> Result<()> {
         self.stop();
         let (route_changed, changes) = crossbeam_channel::bounded(1);
@@ -210,7 +256,12 @@ impl Player {
         let output = Output {
             shared: shared.clone(),
         };
-        output::start(shared.clone(), changes, default_device)?;
+        output::start(
+            shared.clone(),
+            changes,
+            #[cfg(windows)]
+            default_device,
+        )?;
         let worker = shared;
         thread::Builder::new()
             .name("AuralisMusic-audio".into())
@@ -262,7 +313,9 @@ impl Player {
     }
     pub fn pause(&self, pause: bool) {
         if let Some(o) = &self.output {
-            o.shared.inner.lock().paused = pause
+            o.shared.inner.lock().paused = pause;
+            #[cfg(target_os = "linux")]
+            let _ = o.shared.route_changed.try_send(());
         }
     }
     pub fn seek(&self, pos: u64) {
@@ -400,9 +453,19 @@ mod tests {
             assert!(data.samples[12][0] > 0.1);
         }
     }
+    #[cfg(windows)]
     #[test]
     #[ignore = "Needs an active Windows audio endpoint. Device gets silence."]
     fn windows_playback() {
+        playback_test()
+    }
+    #[cfg(target_os = "linux")]
+    #[test]
+    #[ignore = "Needs a Linux audio endpoint. Device gets silence."]
+    fn linux_playback() {
+        playback_test()
+    }
+    fn playback_test() {
         let mut p = Player::new();
         let prepared = tone(24);
         assert_eq!(prepared.song.ms, 24000);
@@ -417,6 +480,11 @@ mod tests {
             false,
         )
         .unwrap();
+        // A cold PulseAudio null sink can report 2 s of device latency.
+        // Require actual audio consumption, regardless of driver startup time.
+        #[cfg(target_os = "linux")]
+        routing::until("first audio", || p.position() > 100);
+        #[cfg(windows)]
         thread::sleep(Duration::from_millis(650));
         assert!(p.position() > 100);
         assert!(p.spectrum().iter().any(|v| *v > 0.2));

@@ -7,7 +7,7 @@ use eframe::egui::{
     text::{LayoutJob, TextWrapping},
     *,
 };
-use std::{hash::Hash, path::PathBuf, sync::Arc};
+use std::{hash::Hash, sync::Arc};
 
 pub type C = Color32;
 pub const BG: C = C::from_rgb(22, 22, 24);
@@ -31,28 +31,35 @@ pub fn install(ctx: &Context) {
         .get(&FontFamily::Proportional)
         .unwrap()
         .clone();
-    let root = PathBuf::from(std::env::var_os("WINDIR").unwrap_or_else(|| "C:\\Windows".into()))
+    #[cfg(target_os = "linux")]
+    crate::linux::fonts(&mut fonts);
+    #[cfg(windows)]
+    {
+        let root = std::path::PathBuf::from(
+            std::env::var_os("WINDIR").unwrap_or_else(|| "C:\\Windows".into()),
+        )
         .join("Fonts");
-    for (key, paths) in [
-        (
-            "han",
-            &[
-                "msyh.ttc",
-                "msyh.ttf",
-                "NotoSansSC-VF.ttf",
-                "simhei.ttf",
-                "simsun.ttc",
-            ][..],
-        ),
-        ("han-bold", &["msyhbd.ttc", "msyhbd.ttf", "simhei.ttf"][..]),
-        ("symbols", &["seguisym.ttf"][..]),
-        ("jp", &["YuGothM.ttc", "meiryo.ttc", "msgothic.ttc"][..]),
-        ("kr", &["malgun.ttf"][..]),
-    ] {
-        if let Some(bytes) = paths.iter().find_map(|f| std::fs::read(root.join(f)).ok()) {
-            fonts
-                .font_data
-                .insert(key.into(), Arc::new(FontData::from_owned(bytes)));
+        for (key, paths) in [
+            (
+                "han",
+                &[
+                    "msyh.ttc",
+                    "msyh.ttf",
+                    "NotoSansSC-VF.ttf",
+                    "simhei.ttf",
+                    "simsun.ttc",
+                ][..],
+            ),
+            ("han-bold", &["msyhbd.ttc", "msyhbd.ttf", "simhei.ttf"][..]),
+            ("symbols", &["seguisym.ttf"][..]),
+            ("jp", &["YuGothM.ttc", "meiryo.ttc", "msgothic.ttc"][..]),
+            ("kr", &["malgun.ttf"][..]),
+        ] {
+            if let Some(bytes) = paths.iter().find_map(|f| std::fs::read(root.join(f)).ok()) {
+                fonts
+                    .font_data
+                    .insert(key.into(), Arc::new(FontData::from_owned(bytes)));
+            }
         }
     }
     let inter: [&'static [u8]; 4] = [

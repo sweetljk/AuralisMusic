@@ -1,5 +1,17 @@
 use super::*;
+#[cfg(windows)]
 use std::os::windows::fs::MetadataExt;
+
+fn directory_link(meta: &std::fs::Metadata) -> bool {
+    #[cfg(windows)]
+    {
+        meta.file_attributes() & 0x400 != 0
+    }
+    #[cfg(target_os = "linux")]
+    {
+        meta.is_symlink()
+    }
+}
 
 impl Client {
     pub fn state(&mut self, q: &Query) -> PageState {
@@ -261,7 +273,14 @@ impl Client {
         self.local_changed();
         self.notice("已从列表移除")
     }
-    pub fn pick(&self, folder: bool) {
+    pub fn pick(&mut self, folder: bool) {
+        if self.picking_files {
+            return;
+        }
+        self.picking_files = true;
+        // Release global grabs (notably Ctrl+L) while the native file
+        // chooser owns the keyboard. Cancellation returns Msg::Files too.
+        self.ctx.request_repaint();
         self.submit(true, move || {
             let dialog = rfd::FileDialog::new();
             let paths = if folder {
@@ -296,10 +315,7 @@ impl Client {
                     }
                     return;
                 }
-                if level > 0
-                    && p.symlink_metadata()
-                        .is_ok_and(|v| v.file_attributes() & 0x400 != 0)
-                {
+                if level > 0 && p.symlink_metadata().is_ok_and(|v| directory_link(&v)) {
                     return;
                 }
                 if let Ok(entries) = std::fs::read_dir(&p) {

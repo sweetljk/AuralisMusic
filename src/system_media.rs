@@ -1,8 +1,13 @@
-//! Optional Windows media session follower. No helper process is launched.
+//! Optional system media session follower. No helper process is launched.
 //! Session metadata is requested only while the user has enabled this feature.
 use crate::model::Song;
 use crossbeam_channel::{unbounded, Receiver, RecvTimeoutError, Sender};
-use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
+use std::time::{Duration, Instant};
+#[cfg(target_os = "linux")]
+mod linux;
+#[cfg(windows)]
+use std::time::{SystemTime, UNIX_EPOCH};
+#[cfg(windows)]
 use windows::{
     Media::Control::{
         GlobalSystemMediaTransportControlsSessionManager as Manager,
@@ -54,6 +59,9 @@ impl Follower {
     pub fn start() -> Self {
         let (tx, controls) = unbounded();
         let (updates, rx) = unbounded();
+        #[cfg(target_os = "linux")]
+        std::thread::spawn(move || linux::run(controls, updates));
+        #[cfg(windows)]
         std::thread::spawn(move || {
             // RoUninitialize must run on the same thread after releasing the manager.
             if unsafe { RoInitialize(RO_INIT_MULTITHREADED) }.is_err() {
@@ -112,6 +120,7 @@ impl Follower {
         }
     }
 }
+#[cfg(windows)]
 fn snapshot(manager: &Manager) -> windows::core::Result<Option<Snapshot>> {
     let s = manager.GetCurrentSession()?;
     let info = s.GetPlaybackInfo()?;

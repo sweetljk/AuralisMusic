@@ -4,7 +4,7 @@
 
 **作者**　[sweetljk](https://github.com/sweetljk)　·　[项目主页](https://github.com/sweetljk/AuralisMusic)　·　[GPL-3.0](LICENSE)
 
-AuralisMusic 是用 Rust 编写的 Windows 桌面音乐播放器，支持本地音乐、多平台登录、逐字歌词、桌面浮窗和局域网一起听歌。
+AuralisMusic 是用 Rust 编写的 Windows 和 Linux 桌面音乐播放器，支持本地音乐、多平台登录、逐字歌词、桌面浮窗和局域网一起听歌。
 
 ## 项目来源与致谢
 
@@ -12,19 +12,53 @@ AuralisMusic 是用 Rust 编写的 Windows 桌面音乐播放器，支持本地�
 
 Adapted from Sorihiko/DangoMusic under GPL-3.0.
 
-2026-12-27 更新。桌面版使用 AuralisMusic 名称和渐变紫蓝音波图标，独立实现 Windows 播放器、界面、音源客户端和浮窗。桌面版由 sweetljk 维护，与原项目独立发布。
+2026-12-27 更新。桌面版使用 AuralisMusic 名称和渐变紫蓝音波图标，独立实现 Windows 和 Linux 播放器、界面、音源客户端和浮窗。桌面版由 sweetljk 维护，与原项目独立发布。
 
 ## 第一次打开
 
+### Windows x64
+
 在 Windows 10 或 11 x64 上双击 `dist\AuralisMusic.exe`。只需复制这一个文件。它使用 Windows 音频设备和系统显卡的 OpenGL 驱动，不需要安装 Java、游戏、Rust、WebView 或 FFmpeg。当前 EXE 没有代码签名。可用 `Get-FileHash .\dist\AuralisMusic.exe` 和 `dist\SHA256SUMS.txt` 核对文件。
+
+### Linux x86_64
+
+在有图形桌面的 64 位 Linux 上选择下面任意一种包。本项目提供的二进制使用 glibc 2.35 或更高版本。只需安装或运行一种，两个包使用同一份用户数据。
+
+**Debian / Ubuntu**　进入安装包所在目录执行以下命令。安装后可在应用菜单搜索 AuralisMusic，也可在文件管理器的「打开方式」中选择它。
+
+```sh
+sudo apt install ./auralismusic_1.8.6_amd64.deb
+auralismusic
+```
+
+**AppImage**　将文件保存到允许执行程序的本地目录，以普通用户身份运行。
+
+```sh
+chmod +x AuralisMusic-1.8.6-x86_64.AppImage
+./AuralisMusic-1.8.6-x86_64.AppImage
+```
+
+如果系统无法挂载 FUSE，可执行 `./AuralisMusic-1.8.6-x86_64.AppImage --appimage-extract-and-run`。AppImage 仍使用系统提供的 OpenGL、D-Bus、ALSA、libpulse 和桌面环境。请安装 Fontconfig 和中文字体，例如 Noto Sans CJK SC。系统文件选择器需要 `xdg-desktop-portal` 和匹配当前桌面的后端。
+
+`auralismusic --version` 可查看版本。使用 `auralismusic --profile "$HOME/音乐配置" "$HOME/Music"` 可以指定独立配置和导入目录。AppImage 也接受相同参数。下载整套文件后，可在同一目录运行 `sha256sum -c SHA256SUMS.txt` 校验。
+
+| 功能 | Linux 支持情况 |
+| --- | --- |
+| 音频 | 使用 PulseAudio 或 PipeWire 的 `pipewire-pulse` 服务。可以跟随默认输出或固定设备，播放中断开固定设备时保留进度并等待重连。没有音频服务时尝试 ALSA，设备切换行为取决于本机的 ALSA 配置。 |
+| 浮窗 | 优先使用 X11 或 XWayland。支持桌面歌词、驾驶舱歌词、灵动岛、歌曲卡片、鼠标穿透和置顶。背景模糊取决于桌面合成器。玻璃字使用半透明字面与高光，不采集桌面画面。未运行合成器时，使用 X Shape 裁出文字和圆角轮廓。 |
+| Wayland | 只有原生 Wayland 时可用主播放器和窗口内快捷键。屏幕定位、独立浮窗、置顶、全局快捷键需要 X11 或 XWayland，具体表现受窗口管理器限制。可用 `AURALIS_BACKEND=wayland auralismusic` 强制原生启动，或在 X11 可用时设置 `AURALIS_BACKEND=x11`。 |
+| 系统媒体 | 通过会话 D-Bus 跟随支持 MPRIS 的其他播放器，可读取进度并发送播放、暂停、切歌和定位请求。默认关闭。 |
+| 登录 | 使用桌面的 Secret Service 保存登录凭据，例如 GNOME Keyring。没有可用钥匙环时，扫码登录只在当前进程有效。 |
+
+## 使用播放器
 
 - **本地音乐**　可以直接拖入文件或文件夹，或到「歌单 → 本地」使用文件选择器。支持 MP3、FLAC、WAV、Vorbis OGG、M4A 中的 AAC 与 ALAC、裸 AAC、AIFF 等常用格式。本地播放不需要登录。导入保存文件路径，移走源文件后需要重新导入。
 - **歌词**　点击封面进入歌词页，点击某行可以跳到该时间。支持内嵌歌词和同名的 `.lrc`、`.yrc`、`.krc`、明文 `.qrc`。将 `歌名.tr.lrc` 或 `歌名.tlyric.lrc` 放在 `歌名.flac` 旁可附加译文。歌词支持 UTF-8、带 BOM 的 UTF-16 和 GBK。可在「设置 → 歌词」调整字号、时间偏移和桌面歌词。
 - **驾驶舱歌词**　在「设置 → 歌词」向下滚动，在「桌面歌词」下方开启。默认靠右，可切换到左侧。歌词跟随播放器所在的显示器，保持置顶并允许鼠标穿透，可与桌面歌词同时显示。当前句居中放大，前后各显示最多三句。长句会换行，没有歌词时显示歌名和歌手。开启「歌词翻译」后，有译文的句子会在下方显示译文。
 - **驾驶舱外观**　提供封面主色、自定义颜色、封面渐变、彩虹和极光。点色块可以输入十六进制色值、调节 RGB 或选择预设。文字染色默认 20%，降到 0% 时保留白字和彩色光晕。「玻璃字」在字形内使用 Windows 局部放大控件模拟折射，系统不支持时保留半透明字面和高光。「惯性」让歌词随鼠标移动略微偏移，停下后回到原位。这两项默认关闭。
 - **在线音乐**　右上角切换网易云音乐、QQ 音乐或酷狗，再点「登录」，使用对应手机应用扫码确认。酷狗同时提供标准版与概念版入口。每个音源单独保存登录状态，切换音源后可以分别退出。公开搜索、推荐和排行榜可先浏览，播放在线歌曲需要连接自己的音乐库，实际曲目和音质由对应账号及平台决定。
-- **播放与歌单**　右键歌曲可设为下一首或加入歌单。支持队列、播放历史、收藏、本地自建歌单、列表与封面墙、歌手和专辑页。音质、音量均衡和输出设备在播放设置中。选择「跟随系统默认设备」后，在 Windows 更换输出设备时，当前歌曲会保留进度和暂停状态，最小化播放器后也能跟随。切换过程中如果暂时没有可用输出，播放器会保留当前歌曲并重试。指定某个可用设备后，切换系统默认值不会改变它。播放栏可以打开均衡器及单曲变速、变调设置。
-- **桌面显示**　桌面歌词只显示文字和贴合字形的阴影，背景完全透明。可在「设置 → 屏幕显示」开启歌曲卡片和灵动岛，分别调节玻璃透明度。支持背景模糊的 Windows 11 设备会实时柔化玻璃后面的画面。系统关闭透明效果或不支持背景模糊时，保留半透明底色和边缘高光。浮窗未锁定时可拖动，锁定后鼠标可穿透。可在设置里重置位置。「播放设置 → 显示其他播放器」默认关闭。开启后，播放器空闲时会读取 Windows 系统媒体会话，将歌名和歌手发给所选音源来匹配歌词。
+- **播放与歌单**　右键歌曲可设为下一首或加入歌单。支持队列、播放历史、收藏、本地自建歌单、列表与封面墙、歌手和专辑页。音质、音量均衡和输出设备在播放设置中。选择「跟随系统默认设备」后，在 Windows、PulseAudio 或 PipeWire 中更换默认输出设备时，当前歌曲会保留进度和暂停状态，最小化播放器后也能跟随。切换过程中如果暂时没有可用输出，播放器会保留当前歌曲并重试。指定某个可用设备后，切换系统默认值不会改变它。播放栏可以打开均衡器及单曲变速、变调设置。
+- **桌面显示**　桌面歌词只显示文字和贴合字形的阴影，背景完全透明。可在「设置 → 屏幕显示」开启歌曲卡片和灵动岛，分别调节玻璃透明度。支持背景模糊的 Windows 11 设备会实时柔化玻璃后面的画面。系统关闭透明效果或不支持背景模糊时，保留半透明底色和边缘高光。浮窗未锁定时可拖动，锁定后鼠标可穿透。可在设置里重置位置。「播放设置 → 显示其他播放器」默认关闭。开启后，播放器空闲时会读取 Windows 系统媒体会话或 Linux 的 MPRIS 信息，将歌名和歌手发给所选音源来匹配歌词。
 - **一起听歌**　两台设备都运行 AuralisMusic 并接入同一局域网。新版邀请码以 `AuralisMusic1-` 开头，旧版房间需要重新创建。房主选择局域网地址并创建房间，将邀请码私下发给朋友。成员粘贴邀请码加入。可同步公开曲目、进度及暂停状态，房主可允许成员切歌。各人使用自己的音源权限，房间不转发音频或登录凭据，本地文件和私人云盘不参与共享。邀请码含连接信息，请只分享给受邀者。
 
 ## 默认快捷键
@@ -46,7 +80,9 @@ Adapted from Sorihiko/DangoMusic under GPL-3.0.
 
 ## 数据位置
 
-默认使用 `%LOCALAPPDATA%\AuralisMusic`。`settings.json` 存放偏好，`window.json` 存放窗口大小，`device.json` 存放本机生成的设备标识，`library.json` 记录本地路径、播放队列、历史和最近搜索。`covers` 保存封面。各音源的会话用 Windows DPAPI 加密后写入独立的 `.dpapi` 文件，退出登录会删除该音源的会话文件。请勿公开个人数据目录。
+Windows 默认使用 `%LOCALAPPDATA%\AuralisMusic`。`settings.json` 存放偏好，`window.json` 存放窗口大小，`device.json` 存放本机生成的设备标识，`library.json` 记录本地路径、播放队列、历史和最近搜索。`covers` 保存封面。各音源的会话用 Windows DPAPI 加密后写入独立的 `.dpapi` 文件，退出登录会删除该音源的会话文件。请勿公开个人数据目录。
+
+Linux 默认使用 `$XDG_DATA_HOME/AuralisMusic`，未指定时使用 `~/.local/share/AuralisMusic`。播放器创建的配置目录和文件仅授予当前用户读写权限。各音源按配置目录分开保存在系统钥匙环中，`.session` 只记录是否保存过会话。移动配置目录或跨系统迁移后请重新扫码。退出登录时请保持钥匙环可用。
 
 旧版桌面用户如需迁移，请先关闭播放器。在同一 Windows 账户下，如果新目录尚未创建，可将 `%LOCALAPPDATA%\DangoMusicDesktop` 复制为 `%LOCALAPPDATA%\AuralisMusic`。已有新目录时请先备份，避免覆盖当前数据。使用 `--profile` 的用户可继续指定原路径。
 
@@ -58,12 +94,40 @@ Adapted from Sorihiko/DangoMusic under GPL-3.0.
 
 ## 移植范围和已知限制
 
-- 保留原播放器的深色布局、粉色强调色、导航、封面墙和歌词页。窗口控件、字体渲染与浮窗适配了 Windows，细节会与原版有差异。3D 歌词入口仅保留注释，未引入游戏渲染、环境音效、人物跳舞或游戏联机代码。
+- 保留原播放器的深色布局、粉色强调色、导航、封面墙和歌词页。窗口控件、字体渲染与浮窗适配了 Windows 和 Linux，细节会与原版有差异。3D 歌词入口仅保留注释，未引入游戏渲染、环境音效、人物跳舞或游戏联机代码。
 - 原版的跨网络房间依赖外部服务。桌面版实现了独立的局域网协议，不能加入原版房间。自动化测试使用同机回环，尚未做跨实体设备的网络测试。
 - 已验证三家平台的访客目录、专辑、歌手、封面和四个二维码入口。没有使用私人账号扫码，登录后的云端歌单操作、会员权限和在线播放仍需账号实测。QQ 音乐完整搜索有时不可用，此时会明确显示「搜索建议」，条目可能较少。QQ 音乐的红心歌曲请在官方客户端管理。
 - 线上服务的接口、网络和账号策略可能变化。若二维码过期可重新打开登录窗口。无声时先检查播放栏的静音和输出设备，浮窗位置异常时在设置中重置。
 
 ## 从源码构建
+
+### Linux
+
+在 Linux 或 WSL 2 内使用 Linux 版 Rust 工具链。以下命令以 Ubuntu 22.04 x86_64 为例。本次使用 Rust 1.100.1、rustfmt 和 Clippy，依赖版本由 `Cargo.lock` 锁定。
+
+```sh
+sudo apt install build-essential pkg-config libasound2-dev libpulse-dev libdbus-1-dev \
+  libxkbcommon-dev libxkbcommon-x11-0 libgl1-mesa-dev libegl1 libx11-dev \
+  libxrandr-dev libxi-dev libxcursor-dev libwayland-dev fontconfig fonts-noto-cjk \
+  ca-certificates curl python3 dpkg-dev desktop-file-utils squashfs-tools
+bash build-linux.sh --check --pack
+```
+
+- 仅编译时使用 `bash build-linux.sh`，默认生成 `target/release/AuralisMusic`。可以设置 `CARGO_TARGET_DIR` 改变构建目录。
+- `--check` 运行格式检查、Clippy 和常规测试。`--pack` 为 x86_64 生成 AppImage、Debian 包、源码包和 SHA-256 清单，输出到 `dist/linux/`。编译机的 glibc 版本可能影响成品所需的最低版本。
+- 打包使用 [AppImage 官方 type2-runtime](https://github.com/AppImage/type2-runtime/tree/fedfad51acc2860b2916a1eef32ba4a500ff31ef)，下载后对照脚本中的 SHA-256 验证。也可用 `APPIMAGE_RUNTIME=/path/to/runtime-x86_64` 指定已下载的同版本文件。依赖和运行组件缓存齐全后使用 `--offline`。随附运行组件的许可见 [LICENSE-runtime.txt](packaging/linux/LICENSE-runtime.txt)。
+
+Linux 运行测试使用独立的 Xvfb 显示、私有 D-Bus、临时钥匙环和两个虚拟声音输出端。运行下面的命令会测试默认设备切换、拔出重连、ALSA 回退、快捷键、MPRIS 和凭据读写。
+
+```sh
+sudo apt install dbus-x11 python3-dbus python3-gi gnome-keyring pulseaudio pulseaudio-utils \
+  xvfb xauth xdotool openbox xcompmgr libgl1-mesa-dri ffmpeg
+bash scripts/check-linux.sh --formats --ui
+```
+
+`--formats` 用 FFmpeg 生成九组本地静音样本，检查解码和定位。`--ui` 使用临时配置运行调试版，在 `qa/linux-*/` 保存截图和检查记录，还会在 100%、125%、150% 缩放下拖动歌曲卡片并重启播放器，检查浮窗位置。界面测试会访问访客目录，`--offline` 仅限制 Cargo 下载。需要单独验证访客目录和扫码入口时可执行 `cargo test --locked provider::live -- --ignored --nocapture`，不会登录账号。
+
+### Windows
 
 使用 PowerShell 7 和 Windows x64 Rust 工具链。本次测试使用 Rust 1.100.1 的 `x86_64-pc-windows-gnu` 工具链及 MinGW-w64，需能从 PATH 找到 `gcc.exe` 和 `windres.exe`。执行检查还需 Rust 的 rustfmt 和 Clippy 组件。若安装了多个工具链，先给项目选择对应的 GNU 工具链。首次构建需要联网获取 `Cargo.lock` 锁定的依赖。
 
@@ -92,4 +156,4 @@ Adapted from Sorihiko/DangoMusic under GPL-3.0.
 
 `src/ui` 为原生界面、浮窗与快捷键，`src/client` 管理播放和音乐库，`src/audio` 负责解码与音频处理，`src/provider` 实现平台适配，`src/party` 包含局域网房间。`src/lyrics.rs`、`src/store.rs`、`src/system_media.rs` 分别处理歌词、本地数据与系统媒体会话。
 
-AuralisMusic 采用 GPL-3.0，完整许可见 [LICENSE](LICENSE)。随附 Inter 字体的许可见 [Inter-LICENSE.txt](assets/fonts/Inter-LICENSE.txt)，依赖清单及随附许可见 [THIRD-PARTY.txt](THIRD-PARTY.txt)。依赖变化时，使用已缓存的锁定依赖运行 `scripts\notices.ps1` 更新清单。以上文本也可在「设置 → 通用 → 查看许可」中阅读。
+AuralisMusic 采用 GPL-3.0，完整许可见 [LICENSE](LICENSE)。随附 Inter 字体的许可见 [Inter-LICENSE.txt](assets/fonts/Inter-LICENSE.txt)，依赖清单及随附许可见 [THIRD-PARTY.txt](THIRD-PARTY.txt)。依赖变化时，在 PowerShell 7 中使用已缓存的 Windows GNU 和 Linux x86_64 依赖运行 `scripts/notices.ps1` 更新清单。以上文本也可在「设置 → 通用 → 查看许可」中阅读。

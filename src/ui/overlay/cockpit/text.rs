@@ -164,6 +164,7 @@ pub(super) struct Strip {
     dims: Vec2,
     density: f32,
     // Only the coverage of our own text, for clipping a glass lens.
+    #[cfg(windows)]
     mask: Option<Vec<u8>>,
 }
 
@@ -224,6 +225,7 @@ impl Strip {
             cuts,
             dims: vec2(w as f32, h as f32),
             density,
+            #[cfg(windows)]
             mask: glass.then_some(mask),
         }
     }
@@ -255,6 +257,7 @@ impl Strip {
     }
     // The native lens only needs the coverage of our own characters. Reuse
     // its shape until at least a quarter pixel of motion has accumulated.
+    #[cfg(windows)]
     pub fn geometry(&self, projection: Projection, scale: f32) -> (TextureId, [i32; 4]) {
         let px = |x: f32| (x * scale * 4.).round() as i32;
         let a = projection.map(0., 0.);
@@ -262,6 +265,7 @@ impl Strip {
         (self.tex.id(), [px(a.x), px(a.y), px(b.x), px(b.y)])
     }
 
+    #[cfg(windows)]
     pub fn spans(&self, projection: Projection, scale: f32, mut run: impl FnMut(i32, i32, i32)) {
         let Some(mask) = &self.mask else { return };
         let mut area = Rect::NOTHING;
@@ -354,6 +358,7 @@ impl Projection {
             self.center + (self.cy + dy - self.center) * d,
         )
     }
+    #[cfg(any(windows, test))]
     fn inverse(&self, p: Pos2) -> Pos2 {
         let x = p.x - self.anchor;
         let dx = x / (YAW - x.abs() * DEPTH);

@@ -341,7 +341,14 @@ impl Desktop {
             2 => self.core.advance(true),
             3 => self.volume(0.05),
             4 => self.volume(-0.05),
-            5 => self.core.prefs.floating_lyrics = !self.core.prefs.floating_lyrics,
+            5 => {
+                #[cfg(target_os = "linux")]
+                if !crate::linux::x11() {
+                    self.core.notice("桌面歌词需要 X11 或 XWayland");
+                    return;
+                }
+                self.core.prefs.floating_lyrics = !self.core.prefs.floating_lyrics
+            }
             6 => {
                 if self.page == Page::Now {
                     self.back()
@@ -354,9 +361,12 @@ impl Desktop {
     }
     fn input(&mut self, ctx: &Context) {
         let enabled = self.core.prefs.desktop_keys
+            && !self.core.picking_files
             && self.binding.is_none()
             && self.core.login.is_none()
             && !ctx.wants_keyboard_input();
+        #[cfg(target_os = "linux")]
+        let enabled = enabled && crate::linux::x11();
         let keys = if enabled {
             self.core.prefs.hotkeys.as_slice()
         } else {
@@ -480,7 +490,11 @@ impl Desktop {
         if !max {
             self.last_size = Some([all.width() * cv.s, all.height() * cv.s])
         }
-        cv.fill(all, if max { 0. } else { 19. }, BG);
+        #[cfg(target_os = "linux")]
+        let rounded = !max && crate::linux::composited();
+        #[cfg(windows)]
+        let rounded = !max;
+        cv.fill(all, if rounded { 19. } else { 0. }, BG);
         let was_login = self.core.login.is_some();
         let was_popup = !matches!(self.popup, Popup::Closed);
         cv.enabled = !was_login && !was_popup;

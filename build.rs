@@ -67,6 +67,10 @@ fn main() {
     println!("cargo:rerun-if-changed=assets/AuralisMusic.rc");
     println!("cargo:rerun-if-changed=assets/logo.png");
     let out = PathBuf::from(env::var_os("OUT_DIR").unwrap());
+    build_icons(&out).expect("Build application icons from assets/logo.png");
+    if env::var("CARGO_CFG_TARGET_OS").as_deref() != Ok("windows") {
+        return;
+    }
     let obj = out.join("logo.o");
     // Use the same Cargo version as the About page in both Windows resource compilers.
     fs::write(
@@ -80,7 +84,6 @@ fn main() {
         ),
     )
     .expect("Write Windows version header");
-    build_icons(&out).expect("Build application icons from assets/logo.png");
     if env::var("TARGET").unwrap().ends_with("windows-gnu") {
         assert!(Command::new("windres")
             .arg("-I")

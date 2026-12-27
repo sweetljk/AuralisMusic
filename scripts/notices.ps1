@@ -4,11 +4,11 @@ param()
 $ErrorActionPreference = 'Stop'
 Push-Location (Join-Path $PSScriptRoot '..')
 try {
-    $meta = & cargo metadata --format-version 1 --locked --offline --filter-platform x86_64-pc-windows-gnu
+    $meta = & cargo metadata --format-version 1 --locked --offline --filter-platform x86_64-pc-windows-gnu --filter-platform x86_64-unknown-linux-gnu
     if ($LASTEXITCODE -ne 0) { throw "Run cargo fetch --locked before regenerating notices." }
     $crates = ($meta | ConvertFrom-Json).packages | Where-Object { $_.source } | Sort-Object name,version
     $out = [Text.StringBuilder]::new()
-    [void]$out.AppendLine("AuralisMusic | Windows x64")
+    [void]$out.AppendLine("AuralisMusic | Windows x64 and Linux x86_64")
     [void]$out.AppendLine("AuralisMusic is distributed under GPL-3.0. Inter is provided under OFL 1.1.")
     [void]$out.AppendLine("The following index includes direct, indirect and build-time Rust dependencies.")
     [void]$out.AppendLine("Each line lists the crate, version, declared license, source and any bundled license documents.")
@@ -37,7 +37,7 @@ try {
         [void]$out.AppendLine("========== $($v[0]) ==========")
         [void]$out.AppendLine($v[1])
     }
-    [IO.File]::WriteAllText((Join-Path (Get-Location) 'THIRD-PARTY.txt'),$out.ToString(),[Text.UTF8Encoding]::new($false))
+    [IO.File]::WriteAllText((Join-Path (Get-Location) 'THIRD-PARTY.txt'),($out.ToString().Replace("`r`n","`n") -replace '(?m)[\t ]+$',''),[Text.UTF8Encoding]::new($false))
     Write-Output "Indexed $($crates.Count) crates. Stored $($sections.Count) distinct notice files."
 } finally {
     Pop-Location

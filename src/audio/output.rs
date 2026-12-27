@@ -1,6 +1,6 @@
 //! The selected render endpoint can change independently of the track.
 //! Build and retire WASAPI streams away from the audio callback and the UI.
-use super::{Shared, WasapiDevice, WasapiHost, FFT};
+use super::{Shared, WasapiDevice, WasapiHost};
 use anyhow::{bail, Context, Result};
 use cpal::{
     platform::WasapiStream,
@@ -241,38 +241,10 @@ fn device_stream<T: SizedSample + FromSample<f32>>(
     let stream = device.build_output_stream(
         config,
         move |buffer: &mut [T], _| {
-            buffer.fill(T::from_sample(0.));
             if let Some(first) = ready.take() {
                 let _ = first.try_send(());
             }
-            let Some(mut q) = state.inner.try_lock() else {
-                return;
-            };
-            if q.stream_id != id || q.stop || q.paused {
-                level = 0.;
-                return;
-            }
-            let target = q.volume * if q.normalize { q.gain } else { 1. };
-            for frame in buffer.chunks_exact_mut(channels) {
-                let Some(sample) = q.pcm.pop_front() else {
-                    break;
-                };
-                level += (target - level).clamp(-slew, slew);
-                let [l, r] = sample.v;
-                let v = |x: f32| T::from_sample((x * level).clamp(-1., 1.));
-                if channels == 1 {
-                    frame[0] = v((l + r) * 0.5)
-                } else {
-                    frame[0] = v(l);
-                    frame[1] = v(r)
-                }
-                q.pos = sample.ms;
-                let n = q.index;
-                q.wave[n] = (l + r) * 0.5;
-                q.index = (n + 1) % FFT;
-            }
-            drop(q);
-            state.wake.notify_one();
+            super::render(&state, id, &mut level, channels, slew, buffer);
         },
         move |_| {
             // Errors belong to this stream only. A late callback from a

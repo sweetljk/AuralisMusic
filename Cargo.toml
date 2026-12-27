@@ -5,7 +5,7 @@ edition = "2021"
 authors = ["sweetljk"]
 repository = "https://github.com/sweetljk/AuralisMusic"
 license = "GPL-3.0-only"
-description = "AuralisMusic — standalone Windows music player in Rust"
+description = "AuralisMusic — standalone music player for Windows and Linux in Rust"
 build = "build.rs"
 
 [[bin]]
@@ -16,7 +16,6 @@ path = "src/main.rs"
 snow = "0.9"
 if-addrs = "0.13"
 rsa = "0.9"
-windows = {version="0.54",features=["Foundation","Foundation_Collections","Foundation_Numerics","System","UI_Composition_Desktop","UI_ViewManagement","Win32_System_WinRT_Composition","Media_Control","Media_Devices","Storage_Streams","Win32_System_WinRT","Win32_Foundation","Win32_UI_WindowsAndMessaging"]}
 eframe = { version = "0.32.3", default-features = false, features = ["default_fonts", "glow"] }
 image = { version = "0.25", default-features = false, features = ["png", "jpeg", "gif", "webp", "bmp"] }
 rfd = "0.15"
@@ -45,7 +44,18 @@ chrono = { version = "0.4", default-features = false, features = ["clock"] }
 crossbeam-channel = "0.5"
 parking_lot = "0.12"
 anyhow = "1"
+
+[target.'cfg(windows)'.dependencies]
+windows = {version="0.54",features=["Foundation","Foundation_Collections","Foundation_Numerics","System","UI_Composition_Desktop","UI_ViewManagement","Win32_System_WinRT_Composition","Media_Control","Media_Devices","Storage_Streams","Win32_System_WinRT","Win32_Foundation","Win32_UI_WindowsAndMessaging"]}
 windows-sys = { version = "0.59", features = ["Win32_Foundation", "Win32_Graphics_Dwm", "Win32_Graphics_Gdi", "Win32_Graphics_OpenGL", "Win32_Security_Cryptography", "Win32_System_Threading", "Win32_UI_WindowsAndMessaging", "Win32_UI_Shell", "Win32_UI_Input_KeyboardAndMouse", "Win32_UI_Magnification", "Win32_System_DataExchange", "Win32_System_Memory", "Win32_System_LibraryLoader", "Win32_Storage_FileSystem"] }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+eframe = { version = "0.32.3", default-features = false, features = ["x11", "wayland"] }
+winit = { version = "0.30", default-features = false, features = ["x11", "wayland"] }
+x11rb = { version = "0.13", features = ["randr", "shape"] }
+zbus = "5"
+keyring = { version = "3.6", features = ["sync-secret-service", "crypto-rust"] }
+libpulse-binding = "2.30"
 
 [profile.release]
 opt-level = 3
@@ -62,5 +72,3 @@ opt-level = 1
 
 [build-dependencies]
 image = { version = "0.25", default-features = false, features = ["ico","png"] }
-
-

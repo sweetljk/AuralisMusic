@@ -103,9 +103,9 @@ try {
         $tempZip = Join-Path $out ([IO.Path]::GetRandomFileName() + '.zip')
         $archive = [IO.Compression.ZipFile]::Open($tempZip, [IO.Compression.ZipArchiveMode]::Create)
         try {
-            $files = @(Get-Item -LiteralPath 'Cargo.toml','Cargo.lock','build.rs','build.ps1','.gitignore','LICENSE','README.md','THIRD-PARTY.txt' -Force)
-            $files += @(Get-ChildItem -LiteralPath 'src','assets','scripts' -Recurse -File |
-                Where-Object { $_.Extension -in '.rs','.rc','.ttf','.png','.txt','.ps1' })
+            $files = @(Get-Item -LiteralPath 'Cargo.toml','Cargo.lock','build.rs','build.ps1','build-linux.sh','.gitignore','.gitattributes','LICENSE','README.md','THIRD-PARTY.txt' -Force)
+            $files += @(Get-ChildItem -LiteralPath 'src','assets','scripts','packaging' -Recurse -File |
+                Where-Object { $_.Name -eq 'AppRun' -or $_.Extension -in '.rs','.rc','.ttf','.png','.txt','.ps1','.py','.sh','.xml','.desktop' })
             foreach ($file in ($files | Sort-Object FullName)) {
                 $name = $file.FullName.Substring($PSScriptRoot.Length + 1).Replace('\','/')
                 [void][IO.Compression.ZipFileExtensions]::CreateEntryFromFile($archive, $file.FullName, $name, [IO.Compression.CompressionLevel]::Optimal)

@@ -1,4 +1,4 @@
-//! Portable data shared by the player, provider adapters and the Windows UI.
+//! Portable data shared by the player, provider adapters and the desktop UI.
 use serde::{Deserialize, Serialize};
 use std::{collections::BTreeMap, path::Path};
 

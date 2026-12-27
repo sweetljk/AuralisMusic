@@ -1,9 +1,12 @@
-//! Independent Windows overlays. Geometry is kept in logical screen points.
+//! Independent desktop overlays. Geometry is kept in logical screen points.
 //! They exist only while an active item can supply the content.
 use super::*;
 mod cockpit;
 mod glass;
+#[cfg_attr(target_os = "linux", path = "overlay/linux.rs")]
 mod native;
+#[cfg(target_os = "linux")]
+use crate::linux::bounds;
 
 #[derive(Default)]
 pub struct Overlays {
@@ -12,6 +15,10 @@ pub struct Overlays {
     prepared: [Option<(Vec2, bool)>; OVERLAY_COUNT],
     glass: [glass::Surface; 2],
     composition: native::Backdrop,
+    #[cfg(target_os = "linux")]
+    composited: bool,
+    #[cfg(target_os = "linux")]
+    drag: [native::Drag; OVERLAY_COUNT],
     cockpit: cockpit::Cockpit,
     paused: bool,
     changed: Option<Instant>,
@@ -21,6 +28,7 @@ pub struct Overlays {
     #[cfg(debug_assertions)]
     pending: [bool; OVERLAY_COUNT],
 }
+#[cfg(windows)]
 fn bounds(ctx: &Context) -> Rect {
     use windows_sys::Win32::UI::WindowsAndMessaging::{
         GetSystemMetrics, SM_CXVIRTUALSCREEN, SM_CYVIRTUALSCREEN, SM_XVIRTUALSCREEN,
@@ -46,6 +54,14 @@ fn bounds(ctx: &Context) -> Rect {
 fn capture_overlay(child: &Context, file: PathBuf) {
     let callback = eframe::egui_glow::CallbackFn::new(move |info, painter| {
         super::smoke::save_image(&file, &painter.read_screen_rgba(info.screen_size_px));
+        #[cfg(target_os = "linux")]
+        if file.ends_with("cockpit-overlay.png") {
+            let _ = std::fs::write(
+                file.with_file_name("cockpit.flags"),
+                native::cockpit_flags(),
+            );
+        }
+        #[cfg(windows)]
         if file.ends_with("cockpit-overlay.png") {
             use windows_sys::Win32::{
                 Graphics::{Gdi::WindowFromDC, OpenGL::wglGetCurrentDC},
@@ -96,6 +112,16 @@ impl Overlays {
         self.visible[i] = false
     }
     pub fn show(&mut self, ctx: &Context, core: &mut Client) {
+        #[cfg(target_os = "linux")]
+        if !crate::linux::x11() {
+            return;
+        }
+        #[cfg(target_os = "linux")]
+        if self.composited != crate::linux::composited() {
+            self.composited = crate::linux::composited();
+            self.prepared.fill(None);
+            self.cockpit.reset_surface();
+        }
         if self.on_top != core.prefs.always_on_top {
             self.on_top = core.prefs.always_on_top;
             ctx.send_viewport_cmd(Cmd::WindowLevel(if self.on_top {
@@ -143,6 +169,11 @@ impl Overlays {
             self.cockpit
                 .show(ctx, core, &song, art.as_ref(), &self.composition);
         }
+        #[cfg(target_os = "linux")]
+        let monitor = crate::linux::monitor(ctx, None);
+        #[cfg(target_os = "linux")]
+        let screen = monitor.size();
+        #[cfg(windows)]
         let screen = ctx.input(|i| i.viewport().monitor_size.unwrap_or(vec2(1366., 768.)));
         let desktop = bounds(ctx);
         let titles = [
@@ -182,6 +213,8 @@ impl Overlays {
                 1 => pos2(24., screen.y - size.y - 82.),
                 _ => pos2((screen.x - size.x) * 0.5, 18.),
             };
+            #[cfg(target_os = "linux")]
+            let default = default + monitor.min.to_vec2();
             // Store the anchor, not the left edge, so the island stays centred
             // through its expanded and compact layouts.
             let offset = if i == 2 {
@@ -215,24 +248,34 @@ impl Overlays {
                 .with_mouse_passthrough(locked)
                 .with_inner_size(size)
                 .with_position(pos);
+            #[cfg(target_os = "linux")]
+            let builder = native::overlay_builder(builder);
             let mut close = false;
             let mut action = None;
             ctx.show_viewport_immediate(id, builder, |child, class| {
                 if class == ViewportClass::Embedded {
                     return;
                 }
+                // A new XWayland surface can still carry its temporary frame
+                // origin. Apply the logical anchor once as the window opens.
+                #[cfg(target_os = "linux")]
+                if first {
+                    child.send_viewport_cmd(Cmd::OuterPosition(pos));
+                }
                 let state = (
                     child.screen_rect().size() * child.pixels_per_point(),
                     locked,
                 );
                 if first || self.prepared[i] != Some(state) {
-                    self.composition.prepare(child, i, scale);
-                    self.prepared[i] = Some(state);
+                    self.prepared[i] = self
+                        .composition
+                        .prepare(child, i, scale, titles[i])
+                        .then_some(state);
                 }
-                let (closing, rect) =
-                    child.input(|i| (i.viewport().close_requested(), i.viewport().outer_rect));
-                close = closing;
+                close = child.input(|i| i.viewport().close_requested());
+                #[cfg(windows)]
                 if !first && !locked {
+                    let rect = child.input(|i| i.viewport().outer_rect);
                     if let Some(b) =
                         rect.filter(|b| (b.size() - size).length() < 2.5 && b.is_positive())
                     {
@@ -247,8 +290,17 @@ impl Overlays {
                         let c = Canvas::new(ui, english, Some(scale));
                         let area = r(0., 0., c.w, c.h);
                         let drag = c.drag(("overlay-drag", i), area);
+                        #[cfg(windows)]
                         if drag.start && !locked {
                             child.send_viewport_cmd(Cmd::StartDrag)
+                        }
+                        #[cfg(target_os = "linux")]
+                        if !locked {
+                            if let Some(anchor) =
+                                self.drag[i].update(child, drag, offset, size, desktop)
+                            {
+                                core.prefs.overlay_pos[i] = Some(anchor.into());
+                            }
                         }
                         if drag.dbl && !locked {
                             action = Some(0)
@@ -288,6 +340,10 @@ impl Overlays {
                             }
                         }
                     });
+                #[cfg(target_os = "linux")]
+                if i == 0 && self.prepared[i].is_some() {
+                    self.composition.clip_lyrics(child, i);
+                }
                 #[cfg(debug_assertions)]
                 if let Some(dir) = &self.capture {
                     let file = dir.join(format!("overlay-{i}.png"));

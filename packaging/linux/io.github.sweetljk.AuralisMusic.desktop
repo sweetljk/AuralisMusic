@@ -1,0 +1,17 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=AuralisMusic
+GenericName=Music Player
+GenericName[zh_CN]=音乐播放器
+Comment=Play music with synced lyrics and desktop widgets
+Comment[zh_CN]=播放本地和在线音乐，显示逐字歌词和桌面浮窗
+Exec=auralismusic %F
+Icon=io.github.sweetljk.AuralisMusic
+Terminal=false
+StartupNotify=false
+StartupWMClass=io.github.sweetljk.AuralisMusic
+Categories=AudioVideo;Audio;Player;Music;
+Keywords=Music;Audio;Lyrics;
+Keywords[zh_CN]=音乐;播放;歌词;桌面歌词;
+MimeType=audio/mpeg;audio/flac;audio/x-flac;audio/ogg;audio/x-vorbis+ogg;audio/wav;audio/x-wav;audio/mp4;audio/x-m4a;audio/aac;audio/x-aiff;audio/x-matroska;

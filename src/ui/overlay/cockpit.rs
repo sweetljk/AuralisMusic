@@ -1,14 +1,18 @@
 //! A fixed, input-transparent lyric viewport on the player's monitor.
 //! A clock independent of the player window keeps the HUD moving when minimized.
 use super::*;
+#[cfg(target_os = "linux")]
+use crate::linux::{cursor, monitor};
 use crate::lyrics::{self, Line};
 use std::collections::BTreeMap;
+#[cfg(windows)]
 mod lens;
 mod motion;
 mod text;
 use self::text::{Ink, Label};
 use motion::{Motion, Theme};
 
+pub(super) const TITLE: &str = "AuralisMusic · 驾驶舱歌词";
 const WIDTH: f32 = 300.;
 const MARGIN: f32 = 36.;
 const CURRENT: f32 = 21.;
@@ -24,6 +28,7 @@ pub(super) struct Cockpit {
     appear: f32,
     song: String,
     motion: Motion,
+    #[cfg(windows)]
     lens: Option<lens::Lens>,
     old: Theme,
     next: Theme,
@@ -105,6 +110,7 @@ fn sung(line: &Line, now: u64, next: Option<u64>, visible: usize) -> f32 {
     amount.min(length) / length * visible as f32
 }
 
+#[cfg(windows)]
 fn cursor() -> Option<Pos2> {
     use windows_sys::Win32::{Foundation::POINT, UI::WindowsAndMessaging::GetCursorPos};
     let mut p = POINT { x: 0, y: 0 };
@@ -112,6 +118,7 @@ fn cursor() -> Option<Pos2> {
     (unsafe { GetCursorPos(&mut p) } != 0).then(|| pos2(p.x as f32, p.y as f32))
 }
 
+#[cfg(windows)]
 fn monitor(ctx: &Context, previous: Option<Rect>) -> Rect {
     use windows_sys::Win32::{
         Foundation::POINT,
@@ -159,6 +166,10 @@ fn placement(screen: Rect, right: bool, row_h: f32) -> (Pos2, Vec2, f32) {
 }
 
 impl Cockpit {
+    #[cfg(target_os = "linux")]
+    pub(super) fn reset_surface(&mut self) {
+        self.prepared = None;
+    }
     pub fn idle(&self) -> bool {
         self.last.is_none()
     }
@@ -248,7 +259,7 @@ impl Cockpit {
             pos
         };
         let builder = ViewportBuilder::default()
-            .with_title("AuralisMusic · 驾驶舱歌词")
+            .with_title(TITLE)
             .with_decorations(false)
             .with_taskbar(false)
             .with_active(false)
@@ -259,6 +270,8 @@ impl Cockpit {
             .with_clamp_size_to_monitor_size(false)
             .with_position(pos)
             .with_inner_size(size);
+        #[cfg(target_os = "linux")]
+        let builder = native::overlay_builder(builder);
         let id = ViewportId::from_hash_of("AuralisMusic.cockpit");
         let mut close = false;
         ctx.show_viewport_immediate(id, builder, |child, class| {
@@ -272,8 +285,9 @@ impl Cockpit {
             }
             let size_px = child.screen_rect().size() * child.pixels_per_point();
             if self.prepared != Some(size_px) {
-                backdrop.prepare(child, 0, scale);
-                self.prepared = Some(size_px);
+                self.prepared = backdrop
+                    .prepare(child, OVERLAY_COUNT, scale, TITLE)
+                    .then_some(size_px);
             }
             CentralPanel::default()
                 .frame(Frame::NONE)
@@ -281,6 +295,10 @@ impl Cockpit {
                     let c = Canvas::new(ui, core.prefs.language == "en", Some(scale));
                     self.paint(&c, core, song, current, pos_ms, row_h);
                 });
+            #[cfg(target_os = "linux")]
+            if self.prepared.is_some() {
+                backdrop.clip_lyrics(child, OVERLAY_COUNT);
+            }
             #[cfg(debug_assertions)]
             if let Some(path) = self.capture.take() {
                 super::capture_overlay(child, path);
@@ -312,6 +330,7 @@ impl Cockpit {
             self.cache.clear();
             self.style = Some(style);
         }
+        #[cfg(windows)]
         let mut glass_parts = Vec::new();
         let theme = self.old.blend(self.next, self.transition);
         let time = c.time.rem_euclid(3600.) as f32;
@@ -430,6 +449,7 @@ impl Cockpit {
                 for (line_i, strip) in label.lines.iter().enumerate() {
                     let line_y = y + sz * 0.5 + sz * SPACING * line_i as f32;
                     let projection = strip.projection(line_y, anchor, center, sz / max_sz, right);
+                    #[cfg(windows)]
                     if p.glass && fade > 0.12 {
                         glass_parts.push((strip, projection));
                     }
@@ -452,6 +472,7 @@ impl Cockpit {
                 }
             }
         }
+        #[cfg(windows)]
         if p.glass {
             self.lens
                 .get_or_insert_with(Default::default)
@@ -462,7 +483,14 @@ impl Cockpit {
     }
     #[cfg(debug_assertions)]
     pub(super) fn native_glass(&self) -> bool {
-        self.lens.as_ref().is_some_and(lens::Lens::active)
+        #[cfg(windows)]
+        {
+            self.lens.as_ref().is_some_and(lens::Lens::active)
+        }
+        #[cfg(target_os = "linux")]
+        {
+            false
+        }
     }
 }
 

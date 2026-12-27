@@ -245,7 +245,7 @@ impl Backdrop {
             }
         }
     }
-    pub(super) fn prepare(&self, ctx: &Context, index: usize, scale: f32) {
+    pub(super) fn prepare(&self, ctx: &Context, index: usize, scale: f32, _title: &str) -> bool {
         let manager = self.0.clone();
         let scale = scale * ctx.pixels_per_point();
         let callback = eframe::egui_glow::CallbackFn::new(move |info, _painter| {
@@ -271,7 +271,7 @@ impl Backdrop {
                     DwmEnableBlurBehindWindow(hwnd, &params);
                     DeleteObject(region);
                 }
-                if index != 0 {
+                if index != 0 && index < OVERLAY_COUNT {
                     let mut controller = manager.lock();
                     if controller
                         .resize(hwnd as isize, index, info.screen_size_px, scale)
@@ -287,5 +287,6 @@ impl Backdrop {
                 rect: ctx.screen_rect(),
                 callback: std::sync::Arc::new(callback),
             });
+        true
     }
 }

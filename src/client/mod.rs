@@ -98,6 +98,7 @@ pub struct Client {
     pub error: String,
     pub bands: [f32; audio::BANDS],
     pub importing: bool,
+    pub picking_files: bool,
     pub external: bool,
     pub revision: u64,
     pub data: Store,
@@ -198,6 +199,7 @@ impl Client {
             error: String::new(),
             bands: [0.; audio::BANDS],
             importing: false,
+            picking_files: false,
             external: false,
             revision: 0,
             data,
@@ -398,7 +400,7 @@ impl Client {
             let src = a.src;
             self.reset_session(src);
             if self.data.remember(&a).is_err() {
-                self.notice("已登录，但 Windows 无法保存本次登录，下次需要重新扫码")
+                self.notice("已登录，但系统无法保存本次登录，下次需要重新扫码")
             } else {
                 self.notice(format!(
                     "已登录 · {}",
@@ -512,7 +514,10 @@ impl Client {
                     Err(e) => self.notice(e),
                 },
                 Msg::Import(rows, play, failed) => self.imported(rows, play, failed),
-                Msg::Files(paths) => self.import(paths, true),
+                Msg::Files(paths) => {
+                    self.picking_files = false;
+                    self.import(paths, true);
+                }
                 Msg::Devices(values) => self.devices = values,
                 Msg::Track(n, t) if self.current(n) => self.ready(t),
                 Msg::Lyrics(n, l) if self.current(n) && !l.is_empty() => self.lines = l,
@@ -647,11 +652,22 @@ mod tests {
                 app.poll_login();
                 assert!(app.login.is_none() && cancel.load(Ordering::Acquire));
                 assert_eq!(app.account(src).unwrap().id, "42");
+                #[cfg(target_os = "linux")]
+                if !app.data.secret(src).exists() {
+                    // Headless builds may not have a session bus or keyring.
+                    assert!(app.data.session(src).is_none());
+                    assert!(app
+                        .toast
+                        .as_ref()
+                        .is_some_and(|t| t.text.contains("无法保存")));
+                    app.sign_out(src);
+                    assert!(app.account(src).is_none());
+                    continue;
+                }
                 let restored = app.data.session(src).unwrap();
                 assert_eq!(restored.token, secret);
                 assert_eq!(restored.lite, lite);
-                let data =
-                    std::fs::read(app.data.root.join(format!("{}.dpapi", src.key()))).unwrap();
+                let data = std::fs::read(app.data.secret(src)).unwrap();
                 assert!(!data.windows(secret.len()).any(|v| v == secret.as_bytes()));
                 app.sign_out(src);
                 assert!(app.account(src).is_none() && app.data.session(src).is_none());

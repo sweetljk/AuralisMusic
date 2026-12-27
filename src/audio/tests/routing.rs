@@ -1,8 +1,8 @@
-//! Only the default-device lookup is controlled by the test. Real WASAPI
-//! streams write silence and Windows' session list verifies the destination.
-//! Never change the system default device, microphone, mute or volume.
+//! Windows tests control only the injected WASAPI lookup. Linux tests use
+//! a private server with two null sinks. The devices receive silence.
 use super::*;
 use std::time::Instant;
+#[cfg(windows)]
 use windows::{
     core::Interface,
     Win32::{
@@ -86,6 +86,7 @@ fn output_rate_change_rebuilds_from_playback_cursor_at_double_speed() {
     producer.join().unwrap().unwrap();
 }
 
+#[cfg(windows)]
 fn endpoint_id(endpoint: &IMMDevice) -> String {
     // SAFETY: GetId returns a null-terminated string owned by the caller.
     unsafe {
@@ -96,6 +97,7 @@ fn endpoint_id(endpoint: &IMMDevice) -> String {
     }
 }
 
+#[cfg(windows)]
 fn active_outputs(devices: &IMMDeviceEnumerator) -> Vec<String> {
     let mut ids = vec![];
     // SAFETY: Only render sessions on this COM-initialized test thread are
@@ -130,7 +132,7 @@ fn active_outputs(devices: &IMMDeviceEnumerator) -> Vec<String> {
     ids
 }
 
-fn until(description: &str, mut ready: impl FnMut() -> bool) {
+pub(super) fn until(description: &str, mut ready: impl FnMut() -> bool) {
     let start = Instant::now();
     while !ready() {
         assert!(
@@ -142,6 +144,7 @@ fn until(description: &str, mut ready: impl FnMut() -> bool) {
     println!("{description}: {} ms", start.elapsed().as_millis());
 }
 
+#[cfg(windows)]
 #[test]
 #[ignore = "Requires two Windows render endpoints. Run alone. Writes only silence."]
 fn windows_output_routing() {
@@ -293,4 +296,156 @@ fn windows_output_routing() {
         original_id,
         endpoint_id(&unsafe { devices.GetDefaultAudioEndpoint(eRender, eConsole).unwrap() })
     );
+}
+
+#[cfg(target_os = "linux")]
+#[test]
+#[ignore = "Requires the private two-sink server started by scripts/check-linux.sh"]
+fn linux_output_routing() {
+    use std::{env, process::Command};
+    let root = env::var("XDG_RUNTIME_DIR").unwrap();
+    assert_eq!(
+        env::var("AURALISMUSIC_TEST_PULSE").as_deref(),
+        Ok("isolated")
+    );
+    assert_eq!(
+        env::var("PULSE_SERVER").unwrap(),
+        format!("unix:{root}/auralis-native")
+    );
+    let ctl = |args: &[&str]| {
+        let out = Command::new("pactl").args(args).output().unwrap();
+        assert!(
+            out.status.success(),
+            "{args:?}: {}",
+            String::from_utf8_lossy(&out.stderr)
+        );
+        String::from_utf8(out.stdout).unwrap().trim().to_string()
+    };
+    let sink_index = |name: &str| {
+        let list = ctl(&["list", "short", "sinks"]);
+        list.lines()
+            .find(|s| s.split_whitespace().nth(1) == Some(name))
+            .unwrap()
+            .split_whitespace()
+            .next()
+            .unwrap()
+            .to_owned()
+    };
+    let first = sink_index("alpha");
+    let second = sink_index("beta");
+    let output = |sink: &str| {
+        let inputs = ctl(&["list", "short", "sink-inputs"]);
+        inputs.lines().count() == 1 && inputs.split_whitespace().nth(1) == Some(sink)
+    };
+    let outputs = devices();
+    assert!(
+        outputs.contains(&"Alpha".to_string()) && outputs.contains(&"Beta".to_string()),
+        "{outputs:?}"
+    );
+    assert!(ctl(&["list", "short", "sink-inputs"]).is_empty());
+    ctl(&["set-default-sink", "alpha"]);
+    let mut p = Player::new();
+    p.start(
+        tone(32),
+        &Settings {
+            volume: 0.,
+            ..Default::default()
+        },
+        &Tune::default(),
+        1300,
+        false,
+    )
+    .unwrap();
+    until("initial output", || p.position() > 1450 && output(&first));
+    let before = p.position();
+    ctl(&["set-default-sink", "beta"]);
+    until("default changed during playback", || {
+        output(&second) && p.position() > before
+    });
+    p.pause(true);
+    let paused = p.position();
+    ctl(&["set-default-sink", "alpha"]);
+    until("default changed during pause", || output(&first));
+    assert_eq!(p.position(), paused);
+    p.seek(9150);
+    p.select_device("Beta");
+    until("explicit sink", || output(&second));
+    assert_eq!(p.position(), 9150);
+    p.pause(false);
+    until("resumed at seek", || p.position() > 9330);
+    ctl(&["set-default-sink", "beta"]);
+    ctl(&["set-default-sink", "alpha"]);
+    thread::sleep(Duration::from_millis(420));
+    assert!(output(&second));
+    p.select_device("");
+    until("following the default again", || output(&first));
+    if env::var_os("AURALISMUSIC_TEST_UNPLUG").is_some() {
+        let modules = ctl(&["list", "short", "modules"]);
+        let module = modules
+            .lines()
+            .find(|line| line.contains("module-null-sink") && line.contains("sink_name=beta"))
+            .unwrap()
+            .split_whitespace()
+            .next()
+            .unwrap();
+        p.select_device("Beta");
+        until("fixed device before unplug", || output(&second));
+        ctl(&["unload-module", module]);
+        until("fixed device unavailable", || p.device_notice().is_some());
+        let held = p.position();
+        thread::sleep(Duration::from_millis(420));
+        assert_eq!(p.position(), held);
+        assert!(p.device_notice().is_none() && !p.ended() && p.error().is_none());
+        assert!(ctl(&["list", "short", "sink-inputs"]).is_empty());
+        ctl(&[
+            "load-module",
+            "module-null-sink",
+            "sink_name=beta",
+            "sink_properties=device.description=Beta",
+        ]);
+        let reconnected = sink_index("beta");
+        until("reconnected without skipping", || {
+            output(&reconnected) && p.position() > held
+        });
+    }
+    p.stop();
+    until("streams released", || {
+        ctl(&["list", "short", "sink-inputs"]).is_empty()
+    });
+}
+
+#[cfg(target_os = "linux")]
+#[test]
+#[ignore = "Requires the null ALSA configuration in scripts/check-linux.sh"]
+fn alsa_fallback() {
+    use std::env;
+    let root = env::var("XDG_RUNTIME_DIR").unwrap();
+    assert_eq!(
+        env::var("ALSA_CONFIG_PATH").unwrap(),
+        format!("{root}/null.conf")
+    );
+    assert_eq!(
+        env::var("PULSE_SERVER").unwrap(),
+        format!("unix:{root}/unavailable")
+    );
+    let mut p = Player::new();
+    p.start(
+        tone(2),
+        &Settings {
+            volume: 0.,
+            ..Default::default()
+        },
+        &Tune::default(),
+        0,
+        true,
+    )
+    .unwrap();
+    p.seek(800);
+    thread::sleep(Duration::from_millis(80));
+    assert_eq!(p.position(), 800);
+    p.pause(false);
+    // ALSA's null plugin is unpaced, so check its final cursor, not wall time.
+    until("ALSA null output", || p.ended());
+    assert!(p.position() >= 1990 && p.error().is_none());
+    p.stop();
 }

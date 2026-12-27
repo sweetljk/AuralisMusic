@@ -96,6 +96,18 @@ impl Form<'_, '_> {
             true,
         );
     }
+    fn desktop_toggle(&mut self, name: &str, desc: &str, v: &mut bool) {
+        #[cfg(target_os = "linux")]
+        if !crate::linux::x11() {
+            let note = self.c.t(
+                "需要 X11 或 XWayland，请在兼容模式下启动",
+                "Requires an X11 or XWayland session",
+            );
+            self.row(name, note, 0.);
+            return;
+        }
+        self.toggle(name, desc, v);
+    }
     fn toggle(&mut self, name: &str, desc: &str, v: &mut bool) -> bool {
         let item = self.row(name, desc, 46.);
         self.c.toggle(
@@ -319,7 +331,7 @@ impl Desktop {
                 ) {
                     prefs.language = if lang == 1 { "en" } else { "zh" }.into()
                 }
-                f.toggle(
+                f.desktop_toggle(
                     t!("窗口置顶", "Always on top"),
                     t!(
                         "让播放器保持在其他窗口上方",
@@ -356,7 +368,19 @@ impl Desktop {
                 if link.click {
                     f.c.ctx().open_url(egui::OpenUrl::new_tab(PROJECT));
                 }
-                let b = f.row(t!("桌面版", "Desktop edition"), "Rust · Windows x64", 260.);
+                let b = f.row(
+                    t!("桌面版", "Desktop edition"),
+                    if cfg!(target_os = "linux") {
+                        match std::env::consts::ARCH {
+                            "x86_64" => "Rust · Linux x64",
+                            "aarch64" => "Rust · Linux ARM64",
+                            _ => "Rust · Linux",
+                        }
+                    } else {
+                        "Rust · Windows x64"
+                    },
+                    260.,
+                );
                 f.c.right(
                     env!("CARGO_PKG_VERSION"),
                     b.right(),
@@ -453,20 +477,24 @@ impl Desktop {
                 f.group(
                     2,
                     t!("其他播放器", "Other players"),
-                    t!("Windows 媒体", "Windows media"),
+                    if cfg!(target_os = "linux") {
+                        t!("系统媒体 · MPRIS", "System media · MPRIS")
+                    } else {
+                        t!("Windows 媒体", "Windows media")
+                    },
                 );
                 f.toggle(
                     t!("显示其他播放器", "Show other players"),
                     t!(
                         "空闲时，使用系统媒体的歌曲名和歌手在当前音源匹配歌词",
-                        "Look up lyrics by the current Windows song title and artist"
+                        "Find lyrics using the active song title and artist"
                     ),
                     &mut prefs.system_media,
                 );
                 let mut offset = prefs.media_offset as f32;
                 if f.slider(
                     t!("其他播放器歌词偏移", "Media lyrics offset"),
-                    t!("微调系统媒体的歌词位置", "Adjust timing for Windows media"),
+                    t!("微调系统媒体的歌词位置", "Adjust timing for system media"),
                     &mut offset,
                     (-3000., 3000.),
                     50.,
@@ -519,7 +547,7 @@ impl Desktop {
                     t!("桌面歌词", "Desktop lyrics"),
                     t!("悬浮显示", "Overlay"),
                 );
-                f.toggle(
+                f.desktop_toggle(
                     t!("显示桌面歌词", "Show desktop lyrics"),
                     t!(
                         "背景全透明，未锁定时可拖动歌词",
@@ -582,7 +610,7 @@ impl Desktop {
                     t!("驾驶舱歌词", "Cockpit lyrics"),
                     t!("贴在屏幕一侧", "Along the screen edge"),
                 );
-                f.toggle(
+                f.desktop_toggle(
                     t!("驾驶舱歌词", "Cockpit lyrics"),
                     t!(
                         "在屏幕一侧显示发光歌词，鼠标可穿透",
@@ -657,10 +685,17 @@ impl Desktop {
                 );
                 f.toggle(
                     t!("玻璃字", "Glass text"),
-                    t!(
-                        "让字形透出并轻微折射背景，边缘带有玻璃高光",
-                        "Refract the background through translucent letters"
-                    ),
+                    if cfg!(target_os = "linux") {
+                        t!(
+                            "半透明字形搭配玻璃高光和光晕",
+                            "Translucent letters with glass highlights and glow"
+                        )
+                    } else {
+                        t!(
+                            "让字形透出并轻微折射背景，边缘带有玻璃高光",
+                            "Refract the background through translucent letters"
+                        )
+                    },
                     &mut cockpit.glass,
                 );
                 f.toggle(
@@ -686,7 +721,7 @@ impl Desktop {
                     t!("歌曲卡片", "Song card"),
                     t!("液态玻璃", "Liquid glass"),
                 );
-                f.toggle(
+                f.desktop_toggle(
                     t!("显示歌曲卡片", "Show song card"),
                     t!(
                         "显示专辑封面、歌曲和播放进度",
@@ -729,7 +764,7 @@ impl Desktop {
                     t!("灵动岛", "Dynamic Island"),
                     t!("液态玻璃", "Liquid glass"),
                 );
-                f.toggle(
+                f.desktop_toggle(
                     t!("显示灵动岛", "Show Dynamic Island"),
                     t!(
                         "在屏幕顶部显示正在播放的歌曲",
@@ -782,7 +817,7 @@ impl Desktop {
                         "Click and press a key · Backspace clears · Esc cancels"
                     ),
                 );
-                f.toggle(
+                f.desktop_toggle(
                     t!("全局快捷键", "Global shortcuts"),
                     t!(
                         "仅含 Ctrl 或 Alt 的组合键可在窗口外使用，保留 Ctrl+F",

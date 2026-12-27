@@ -1,7 +1,13 @@
-//! Opt-in Win32 registration. The app never installs a global keyboard hook.
+//! Opt-in system shortcut registration. The app never installs a global keyboard hook.
 use crossbeam_channel::{unbounded, Receiver, RecvTimeoutError, Sender};
 use eframe::egui::Context;
-use std::{ptr::null_mut, thread, time::Duration};
+use std::{thread, time::Duration};
+#[cfg(target_os = "linux")]
+#[path = "hotkeys_linux.rs"]
+mod linux;
+#[cfg(windows)]
+use std::ptr::null_mut;
+#[cfg(windows)]
 use windows_sys::Win32::UI::{
     Input::KeyboardAndMouse::{
         RegisterHotKey, UnregisterHotKey, MOD_ALT, MOD_CONTROL, MOD_NOREPEAT, MOD_SHIFT,
@@ -52,6 +58,7 @@ impl Global {
             .unwrap_or_default()
     }
 }
+#[cfg(windows)]
 fn combo(s: &str) -> Option<(u32, u32)> {
     let mut mods = 0;
     let mut pieces = s.split('+');
@@ -105,6 +112,7 @@ fn combo(s: &str) -> Option<(u32, u32)> {
     };
     Some((mods | MOD_NOREPEAT, vk))
 }
+#[cfg(windows)]
 impl Worker {
     fn start(ctx: Context) -> Self {
         let (tx, commands) = unbounded::<Vec<String>>();
@@ -172,7 +180,7 @@ impl Worker {
         }
     }
 }
-#[cfg(test)]
+#[cfg(all(test, windows))]
 mod tests {
     use super::*;
     #[test]

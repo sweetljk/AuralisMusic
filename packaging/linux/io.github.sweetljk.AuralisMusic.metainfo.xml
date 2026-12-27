@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.sweetljk.AuralisMusic</id>
+  <name>AuralisMusic</name>
+  <summary>Play music with synced lyrics and desktop widgets</summary>
+  <summary xml:lang="zh_CN">播放本地和在线音乐，显示逐字歌词和桌面浮窗</summary>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-only</project_license>
+  <description>
+    <p>Organize a local library, follow synchronized lyrics and tune playback speed, pitch and equalizer settings. The desktop player can follow the sound output selected by PulseAudio or PipeWire.</p>
+    <p xml:lang="zh_CN">管理本地歌单，显示逐字歌词，调节播放速度、音调和均衡器。可跟随 PulseAudio 或 PipeWire 的默认输出设备。</p>
+  </description>
+  <launchable type="desktop-id">io.github.sweetljk.AuralisMusic.desktop</launchable>
+  <url type="homepage">https://github.com/sweetljk/AuralisMusic</url>
+  <url type="bugtracker">https://github.com/sweetljk/AuralisMusic/issues</url>
+  <provides><binary>auralismusic</binary></provides>
+</component>

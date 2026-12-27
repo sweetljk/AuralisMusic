@@ -1,0 +1,93 @@
+#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+mod art;
+mod audio;
+mod client;
+mod lyrics;
+mod model;
+mod party;
+mod provider;
+mod store;
+mod system_media;
+mod ui;
+
+// 3D 歌词入口已停用。桌面歌词和播放器内的逐字歌词各自独立。
+// world_lyrics::render();
+
+use eframe::egui;
+use std::path::PathBuf;
+
+const APP_NAME: &str = env!("CARGO_PKG_NAME");
+const APP_ICON: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/logo.png"));
+
+fn main() {
+    if let Err(message) = launch() {
+        let _ = rfd::MessageDialog::new()
+            .set_level(rfd::MessageLevel::Error)
+            .set_title(APP_NAME)
+            .set_description(message)
+            .show();
+    }
+}
+fn launch() -> Result<(), String> {
+    let mut files = vec![];
+    let mut profile = None;
+    let mut smoke = None;
+    let mut args = std::env::args_os().skip(1);
+    while let Some(p) = args.next() {
+        if p == "--profile" {
+            profile = args.next().map(PathBuf::from);
+            continue;
+        }
+        if cfg!(debug_assertions) && p == "--smoke" {
+            smoke = args.next().map(PathBuf::from);
+            continue;
+        }
+        let p = PathBuf::from(p);
+        if p.is_file() || p.is_dir() {
+            files.push(p)
+        }
+    }
+    if let Some(dir) = &smoke {
+        profile = Some(dir.join("profile"))
+    }
+    let store = store::Store::open(profile).map_err(|e| format!("无法创建播放器数据目录\n{e}"))?;
+    let http = provider::Http::new().map_err(|e| e.to_string())?;
+    let icon = eframe::icon_data::from_png_bytes(APP_ICON).map_err(|e| e.to_string())?;
+    let size = store
+        .load::<Option<[f32; 2]>>("window.json")
+        .filter(|[w, h]| w.is_finite() && h.is_finite() && *w >= 820. && *h >= 550.)
+        .unwrap_or([1152., 765.]);
+    let viewport = egui::ViewportBuilder::default()
+        .with_title(APP_NAME)
+        .with_app_id(concat!(env!("CARGO_PKG_NAME"), ".Desktop"))
+        .with_icon(icon)
+        .with_inner_size(if smoke.is_some() { [1280., 850.] } else { size })
+        .with_min_inner_size([820., 550.])
+        .with_resizable(true)
+        .with_decorations(false)
+        .with_transparent(true)
+        .with_drag_and_drop(true)
+        .with_clamp_size_to_monitor_size(true);
+    let viewport = if smoke.is_some() {
+        viewport
+            .with_active(false)
+            .with_taskbar(false)
+            .with_position([-3200., -2500.])
+    } else {
+        viewport
+    };
+    let options = eframe::NativeOptions {
+        viewport,
+        centered: smoke.is_none(),
+        vsync: true,
+        multisampling: 4,
+        renderer: eframe::Renderer::Glow,
+        ..Default::default()
+    };
+    eframe::run_native(
+        APP_NAME,
+        options,
+        Box::new(move |cc| Ok(Box::new(ui::Desktop::new(cc, store, http, files, smoke)))),
+    )
+    .map_err(|e| format!("播放器启动失败\n{e}"))
+}

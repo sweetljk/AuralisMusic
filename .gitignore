@@ -1,0 +1,10 @@
+/.tools/
+/target/
+/dist/
+/qa/
+/cache/
+*.log
+*.pdb
+*.local.json
+*.local.toml
+.DS_Store

@@ -1,0 +1,291 @@
+//! WGL's TRANSPARENT_ARB flag describes color-key transparency. glutin may
+//! clear winit's transparent flag when creating an extra viewport, even though
+//! the framebuffer contains premultiplied alpha. Enable DWM composition on
+//! the exact window bound for painting, independently of the main window.
+use super::*;
+use windows_sys::Win32::Graphics::{
+    Dwm::{DwmEnableBlurBehindWindow, DWM_BB_BLURREGION, DWM_BB_ENABLE, DWM_BLURBEHIND},
+    Gdi::{CreateRectRgn, DeleteObject, WindowFromDC},
+    OpenGL::wglGetCurrentDC,
+};
+
+use parking_lot::Mutex;
+use std::sync::Arc;
+use windows::{
+    core::{Interface, Result as WinResult},
+    Foundation::Numerics::Vector2,
+    System::{DispatcherQueue, DispatcherQueueController},
+    Win32::{
+        Foundation::HWND,
+        System::WinRT::{
+            Composition::ICompositorDesktopInterop, CreateDispatcherQueueController,
+            DispatcherQueueOptions, DQTAT_COM_NONE, DQTYPE_THREAD_CURRENT,
+        },
+    },
+    UI::Composition::{
+        CompositionRoundedRectangleGeometry, Compositor, Desktop::DesktopWindowTarget, SpriteVisual,
+    },
+};
+use windows_sys::Win32::Graphics::Dwm::{DwmSetWindowAttribute, DWMWA_USE_HOSTBACKDROPBRUSH};
+
+use windows_sys::Win32::{
+    Foundation::{HWND as RawWindow, RECT},
+    UI::{
+        Shell::{DefSubclassProc, RemoveWindowSubclass, SetWindowSubclass},
+        WindowsAndMessaging::*,
+    },
+};
+
+// A composition target on the GL window would sit above the text. Give the
+// backdrop its own input-transparent surface directly beneath that window.
+struct Host {
+    front: isize,
+    back: isize,
+}
+impl Host {
+    fn new(front: isize) -> WinResult<Self> {
+        use std::ptr::null_mut;
+        use windows_sys::core::w;
+        // SAFETY: Both windows belong to the UI thread. STATIC is a system
+        // class. There is no redirected client bitmap or interactive content.
+        unsafe {
+            let style = WS_EX_NOACTIVATE
+                | WS_EX_TOOLWINDOW
+                | WS_EX_TRANSPARENT
+                | WS_EX_NOREDIRECTIONBITMAP
+                | WS_EX_TOPMOST
+                | WS_EX_LAYERED;
+            let back = CreateWindowExW(
+                style,
+                w!("STATIC"),
+                std::ptr::null(),
+                WS_POPUP | WS_DISABLED,
+                0,
+                0,
+                1,
+                1,
+                null_mut(),
+                null_mut(),
+                null_mut(),
+                std::ptr::null(),
+            );
+            if back.is_null() {
+                return Err(windows::core::Error::from_win32());
+            }
+            let host = Self {
+                front,
+                back: back as isize,
+            };
+            if SetLayeredWindowAttributes(back, 0, 255, LWA_ALPHA) == 0 {
+                return Err(windows::core::Error::from_win32());
+            }
+            let enabled = 1i32;
+            let result = DwmSetWindowAttribute(
+                back,
+                DWMWA_USE_HOSTBACKDROPBRUSH as u32,
+                std::ptr::from_ref(&enabled).cast(),
+                4,
+            );
+            windows::core::HRESULT(result).ok()?;
+            if SetWindowSubclass(front as _, Some(follow_front), back as usize, 0) == 0 {
+                return Err(windows::core::Error::from_win32());
+            }
+            Ok(host)
+        }
+    }
+    fn position(&self) {
+        // SAFETY: The owning Pane holds the window until its target is closed.
+        unsafe {
+            place(self.front as _, self.back as _);
+        }
+    }
+}
+unsafe fn place(front: RawWindow, back: RawWindow) {
+    let mut b = std::mem::zeroed::<RECT>();
+    if IsWindowVisible(front) == 0 || IsIconic(front) != 0 || GetWindowRect(front, &mut b) == 0 {
+        ShowWindow(back, SW_HIDE);
+        return;
+    }
+    SetWindowPos(
+        back,
+        front,
+        b.left,
+        b.top,
+        b.right - b.left,
+        b.bottom - b.top,
+        SWP_NOACTIVATE | SWP_NOOWNERZORDER | SWP_SHOWWINDOW,
+    );
+}
+// No pointers to Rust objects cross the message loop. The subclass ID is
+// the HWND of the associated, non-interactive, background surface.
+unsafe extern "system" fn follow_front(
+    front: RawWindow,
+    message: u32,
+    w: usize,
+    l: isize,
+    id: usize,
+    _: usize,
+) -> isize {
+    let back = id as RawWindow;
+    match message {
+        WM_WINDOWPOSCHANGED => place(front, back),
+        WM_NCDESTROY => {
+            RemoveWindowSubclass(front, Some(follow_front), id);
+            ShowWindow(back, SW_HIDE);
+        }
+        _ => {}
+    }
+    DefSubclassProc(front, message, w, l)
+}
+impl Drop for Host {
+    fn drop(&mut self) {
+        // SAFETY: Detach the callback before destroying our own surface.
+        unsafe {
+            RemoveWindowSubclass(self.front as _, Some(follow_front), self.back as usize);
+            DestroyWindow(self.back as _);
+        }
+    }
+}
+struct Pane {
+    host: Host,
+    target: DesktopWindowTarget,
+    surface: SpriteVisual,
+    shape: CompositionRoundedRectangleGeometry,
+}
+impl Drop for Pane {
+    fn drop(&mut self) {
+        let _ = self.target.Close();
+    }
+}
+#[derive(Default)]
+struct Controller {
+    panes: [Option<Pane>; 2],
+    ui: Option<Compositor>,
+    queue: Option<DispatcherQueueController>,
+}
+impl Controller {
+    fn resize(&mut self, hwnd: isize, id: usize, size: [u32; 2], scale: f32) -> WinResult<()> {
+        // Respect Windows' transparency preference. The GL pass already
+        // draws a translucent lens even when the native blur is unavailable.
+        if !windows::UI::ViewManagement::UISettings::new()?.AdvancedEffectsEnabled()? {
+            self.panes[id - 1] = None;
+            return Ok(());
+        }
+        if self.ui.is_none() {
+            if self.queue.is_none() && DispatcherQueue::GetForCurrentThread().is_err() {
+                let opts = DispatcherQueueOptions {
+                    dwSize: std::mem::size_of::<DispatcherQueueOptions>() as u32,
+                    threadType: DQTYPE_THREAD_CURRENT,
+                    apartmentType: DQTAT_COM_NONE,
+                };
+                // SAFETY: Bind to the current UI thread and reuse its COM apartment.
+                self.queue = Some(unsafe { CreateDispatcherQueueController(opts)? });
+            }
+            self.ui = Some(Compositor::new()?);
+        }
+        let ui = self.ui.as_ref().unwrap();
+        let pane = &mut self.panes[id - 1];
+        if pane.as_ref().is_none_or(|p| p.host.front != hwnd) {
+            *pane = None;
+            let host = Host::new(hwnd)?;
+            let interop = ui.cast::<ICompositorDesktopInterop>()?;
+            // SAFETY: The host is owned on this thread and outlives the target.
+            let target = unsafe { interop.CreateDesktopWindowTarget(HWND(host.back), false)? };
+            let surface = ui.CreateSpriteVisual()?;
+            let shape = ui.CreateRoundedRectangleGeometry()?;
+            let clip = ui.CreateGeometricClipWithGeometry(&shape)?;
+            let brush = ui.CreateHostBackdropBrush()?;
+            surface.SetBrush(&brush)?;
+            surface.SetClip(&clip)?;
+            target.SetRoot(&surface)?;
+            *pane = Some(Pane {
+                host,
+                target,
+                surface,
+                shape,
+            });
+        }
+        let pane = pane.as_ref().unwrap();
+        let w = size[0] as f32;
+        let h = size[1] as f32;
+        let rad = if id == 1 { 24. * scale } else { h / 2. };
+        pane.surface.SetSize(Vector2 { X: w, Y: h })?;
+        pane.surface.SetOpacity(0.85)?;
+        pane.shape.SetOffset(Vector2 { X: 1., Y: 1. })?;
+        pane.shape.SetSize(Vector2 {
+            X: w - 2.,
+            Y: h - 2.,
+        })?;
+        pane.shape.SetCornerRadius(Vector2 {
+            X: rad - 1.,
+            Y: rad - 1.,
+        })?;
+        pane.host.position();
+        Ok(())
+    }
+}
+impl Drop for Controller {
+    fn drop(&mut self) {
+        self.panes = [None, None];
+        if let Some(ui) = self.ui.take() {
+            let _ = ui.Close();
+        }
+        if let Some(q) = self.queue.take() {
+            let _ = q.ShutdownQueueAsync();
+        }
+    }
+}
+#[derive(Default)]
+pub(super) struct Backdrop(Arc<Mutex<Controller>>);
+impl Backdrop {
+    pub(super) fn hide(&self, active: [bool; OVERLAY_COUNT]) {
+        for (i, v) in active.iter().skip(1).enumerate() {
+            if !*v {
+                self.0.lock().panes[i] = None;
+            }
+        }
+    }
+    pub(super) fn prepare(&self, ctx: &Context, index: usize, scale: f32) {
+        let manager = self.0.clone();
+        let scale = scale * ctx.pixels_per_point();
+        let callback = eframe::egui_glow::CallbackFn::new(move |info, _painter| {
+            // SAFETY: egui_glow invokes this callback on the window's render
+            // thread with its GL context current. The DC and HWND are borrowed.
+            unsafe {
+                let dc = wglGetCurrentDC();
+                if dc.is_null() {
+                    return;
+                }
+                let hwnd = WindowFromDC(dc);
+                if hwnd.is_null() {
+                    return;
+                }
+                let region = CreateRectRgn(0, 0, -1, -1);
+                if !region.is_null() {
+                    let params = DWM_BLURBEHIND {
+                        dwFlags: DWM_BB_ENABLE | DWM_BB_BLURREGION,
+                        fEnable: 1,
+                        hRgnBlur: region,
+                        fTransitionOnMaximized: 0,
+                    };
+                    DwmEnableBlurBehindWindow(hwnd, &params);
+                    DeleteObject(region);
+                }
+                if index != 0 {
+                    let mut controller = manager.lock();
+                    if controller
+                        .resize(hwnd as isize, index, info.screen_size_px, scale)
+                        .is_err()
+                    {
+                        controller.panes[index - 1] = None;
+                    }
+                }
+            }
+        });
+        ctx.layer_painter(LayerId::background())
+            .add(egui::PaintCallback {
+                rect: ctx.screen_rect(),
+                callback: std::sync::Arc::new(callback),
+            });
+    }
+}

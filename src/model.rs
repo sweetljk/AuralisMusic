@@ -362,6 +362,16 @@ fn overlay_positions<'de, D: serde::Deserializer<'de>>(
     Ok(std::array::from_fn(|_| entries.next().flatten()))
 }
 
+#[cfg(windows)]
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum AppTheme {
+    LiquidGlass,
+    #[default]
+    #[serde(other)]
+    Classic,
+}
+
 #[derive(Clone, Serialize, Deserialize, PartialEq)]
 #[serde(default)]
 pub struct Settings {
@@ -372,6 +382,8 @@ pub struct Settings {
     pub order: Order,
     pub coverflow: bool,
     pub language: String,
+    #[cfg(windows)]
+    pub theme: AppTheme,
     pub device_name: String,
     pub words: bool,
     pub translation: bool,
@@ -417,6 +429,8 @@ impl Default for Settings {
             order: Order::Loop,
             coverflow: false,
             language: "zh".into(),
+            #[cfg(windows)]
+            theme: AppTheme::default(),
             device_name: String::new(),
             words: true,
             translation: true,
@@ -522,6 +536,27 @@ pub fn fmt_ms(ms: u64) -> String {
 #[cfg(test)]
 mod overlay_tests {
     use super::*;
+    #[cfg(windows)]
+    #[test]
+    fn theme_is_backward_compatible_and_independent_of_player_options() {
+        for value in [
+            r#"{"volume":0.42}"#,
+            r#"{"volume":0.42,"theme":"future_theme"}"#,
+        ] {
+            let mut prefs: Settings = serde_json::from_str(value).unwrap();
+            assert_eq!(prefs.theme, AppTheme::Classic);
+            assert_eq!(prefs.volume, 0.42);
+            let original = prefs.clone();
+            prefs.theme = AppTheme::LiquidGlass;
+            let json = serde_json::to_value(&prefs).unwrap();
+            assert_eq!(json["theme"], "liquid_glass");
+            let mut loaded: Settings = serde_json::from_value(json).unwrap();
+            assert_eq!(loaded.theme, AppTheme::LiquidGlass);
+            loaded.theme = AppTheme::Classic;
+            assert!(loaded == original);
+        }
+    }
+
     #[test]
     fn glass_settings_round_trip_independently_and_stay_within_slider_limits() {
         let mut prefs = Settings {

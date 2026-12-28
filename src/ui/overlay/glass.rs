@@ -27,10 +27,14 @@ impl Surface {
             );
             self.stamp = Some(stamp);
         }
-        // Keep the body neutral so the colors behind it come from the desktop.
+        // The two controls share the player's tint without altering their opacity settings.
         let inset = 1.25 / (density * c.s);
         let b = r(0., 0., c.w, c.h).shrink(inset);
-        let shade = C::from_rgb(12, 17, 26);
+        let shade = if c.liquid() {
+            C::from_rgb(19, 45, 83)
+        } else {
+            C::from_rgb(12, 17, 26)
+        };
         c.fill(
             b,
             radius - inset,

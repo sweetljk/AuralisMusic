@@ -95,7 +95,13 @@ try {
         if ($LASTEXITCODE -ne 0) { throw 'Online catalogue or QR check failed.' }
     }
     $products = @($program)
-    if ($Pack) {
+    # Every Windows build has an immutable source snapshot. -Pack also
+    # produces the stable distribution name used by the release workflow.
+    $buildVersion = (Get-Item -LiteralPath $program).VersionInfo.ProductVersion
+    if ($buildVersion -notmatch '^\d+\.\d+\.\d+$') { throw 'Missing executable version.' }
+    $history = Join-Path $out 'archives'
+    New-Item -ItemType Directory -Path $history -Force | Out-Null
+    try {
         # Include only source, bundled resources, licenses and build documentation.
         # Never archive data directories, user profiles, login tokens or local tools.
         Add-Type -AssemblyName System.IO.Compression.FileSystem
@@ -113,8 +119,23 @@ try {
         } finally {
             $archive.Dispose()
         }
-        Move-Item -LiteralPath $tempZip -Destination $sourceZip -Force
-        $products += $sourceZip
+        $baseName = "AuralisMusic-$buildVersion-windows-source"
+        $snapshot = Join-Path $history "$baseName.zip"
+        $sha = (Get-FileHash -LiteralPath $tempZip -Algorithm SHA256).Hash.ToLowerInvariant()
+        if ((Test-Path -LiteralPath $snapshot) -and (Get-FileHash -LiteralPath $snapshot).Hash -ne $sha) {
+            $snapshot = Join-Path $history "$baseName-$($sha.Substring(0,12)).zip"
+        }
+        if (!(Test-Path -LiteralPath $snapshot)) {
+            [IO.File]::Copy($tempZip, $snapshot, $false)
+        }
+        if ((Get-FileHash -LiteralPath $snapshot).Hash -ne $sha) { throw 'Source archive verification failed.' }
+        Write-Output "Archived $snapshot"
+        if ($Pack) {
+            Move-Item -LiteralPath $tempZip -Destination $sourceZip -Force
+            $products += $sourceZip
+        }
+    } finally {
+        if ($tempZip -and (Test-Path -LiteralPath $tempZip)) { Remove-Item -LiteralPath $tempZip -Force }
     }
     $checksums = foreach ($path in $products) {
         $digest = (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash.ToLowerInvariant()

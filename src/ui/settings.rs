@@ -19,7 +19,7 @@ impl Form<'_, '_> {
             self.width,
             rows as f32 * self.row_height + 64.,
         );
-        self.c.fill(b, 20., PANEL);
+        self.c.surface(b, 20., Material::Pane, PANEL);
         let x = b.left() + 20.;
         self.c.left(name, x, self.y + 27., 17., BOLD, FG);
         self.c.left(
@@ -42,7 +42,12 @@ impl Form<'_, '_> {
         self.num += 1;
         let c = &self.c;
         if c.p.clip_rect().intersects(c.rect(b)) {
-            c.line(b.left_top(), b.right_top(), 1., white(13));
+            c.line(
+                b.left_top(),
+                b.right_top(),
+                1.,
+                white(if c.liquid() { 26 } else { 13 }),
+            );
             let line_w = b.width() - w - 22.;
             c.fit(
                 name,
@@ -80,7 +85,12 @@ impl Form<'_, '_> {
             };
             let key = square(x, b.center().y, 34.);
             let hit = self.c.hit(("step", self.num, i), key);
-            self.c.fill(key, 10., white((13. + hit.hover * 17.) as u8));
+            self.c.surface(
+                key,
+                10.,
+                Material::Button,
+                white((13. + hit.hover * 17.) as u8),
+            );
             self.c.icon(icon, key.center(), 16., FG);
             if hit.click {
                 let step = if i == 0 { options.len() - 1 } else { 1 };
@@ -144,14 +154,14 @@ impl Form<'_, '_> {
         let item = self.row(name, desc, 279.);
         let cy = item.center().y;
         let b = center(item.center().x, cy, item.width(), 34.);
-        self.c.fill(b, 17., white(12));
+        self.c.surface(b, 17., Material::Inset, white(12));
         let original = *idx;
         let w = b.width() / labels.len() as f32;
         for (i, label) in labels.iter().enumerate() {
             let option = r(b.left() + i as f32 * w, b.top(), w, b.height());
             let h = self.c.hit(("choice", self.num, i), option);
             if i == *idx {
-                self.c.fill(option, 17., ACCENT)
+                self.c.surface(option, 17., Material::Primary, ACCENT)
             } else if h.hover > 0. {
                 self.c.fill(option, 17., white((12. * h.hover) as u8))
             }
@@ -173,7 +183,12 @@ impl Form<'_, '_> {
         let b = self.row(label, desc, 302.);
         let button = center(b.center().x, b.center().y, 302., 38.);
         let h = self.c.hint(("action", self.num), button, value);
-        self.c.fill(button, 13., white((14. + 11. * h.hover) as u8));
+        self.c.surface(
+            button,
+            13.,
+            Material::Button,
+            white((14. + 11. * h.hover) as u8),
+        );
         self.c.fit(
             value,
             r(b.left() + 16., b.top(), b.width() - 52., b.height()),
@@ -195,7 +210,14 @@ impl Desktop {
         let en = c.english;
         let sections = if en {
             [
-                ("General", "Language and window"),
+                (
+                    "General",
+                    if cfg!(windows) {
+                        "Theme, language and window"
+                    } else {
+                        "Language and window"
+                    },
+                ),
                 ("Playback", "Volume, sound and quality"),
                 ("Lyrics", "Timed, desktop and cockpit"),
                 ("On-screen", "Song card and Dynamic Island"),
@@ -203,7 +225,14 @@ impl Desktop {
             ]
         } else {
             [
-                ("通用", "语言和窗口"),
+                (
+                    "通用",
+                    if cfg!(windows) {
+                        "主题、语言和窗口"
+                    } else {
+                        "语言和窗口"
+                    },
+                ),
                 ("播放设置", "音量、音质和音效"),
                 ("歌词", "逐字、桌面和驾驶舱歌词"),
                 ("屏幕显示", "歌曲卡片、灵动岛"),
@@ -230,7 +259,7 @@ impl Desktop {
             SOFT,
         );
         let rail = r(b.left(), b.top() + 77., 282., b.height() - 77.);
-        c.fill(rail, 22., PANEL);
+        c.surface(rail, 22., Material::Pane, PANEL);
         for (i, (name, desc)) in sections.iter().enumerate() {
             let item = r(
                 rail.left() + 8.,
@@ -240,15 +269,11 @@ impl Desktop {
             );
             let h = c.hit(("settings-nav", i), item);
             let selected = self.setting == i;
-            c.fill(
-                item,
-                15.,
-                if selected {
-                    white(24)
-                } else {
-                    white((h.hover * 14.) as u8)
-                },
-            );
+            if selected {
+                c.surface(item, 15., Material::Selected, white(24));
+            } else {
+                c.fill(item, 15., white((h.hover * 14.) as u8));
+            }
             c.left(
                 name,
                 item.left() + 16.,
@@ -317,11 +342,43 @@ impl Desktop {
         let mut popup = None;
         match self.setting {
             0 => {
+                // Keep the About group reachable at the original window height.
+                #[cfg(windows)]
+                {
+                    f.row_height = ROW * 0.75;
+                }
                 f.group(
-                    3,
+                    if cfg!(windows) { 4 } else { 3 },
                     t!("界面", "Interface"),
-                    t!("语言和窗口", "Language and window"),
+                    if cfg!(windows) {
+                        t!("主题、语言和窗口", "Theme, language and window")
+                    } else {
+                        t!("语言和窗口", "Language and window")
+                    },
                 );
+                #[cfg(windows)]
+                {
+                    let mut theme = usize::from(prefs.theme == AppTheme::LiquidGlass);
+                    if f.choice(
+                        t!("主题", "Theme"),
+                        t!(
+                            "切换播放器和桌面小组件的外观",
+                            "Style the player and desktop widgets"
+                        ),
+                        &[
+                            t!("经典黑", "Classic Black"),
+                            t!("液态玻璃", "Liquid Glass"),
+                        ],
+                        &mut theme,
+                    ) {
+                        prefs.theme = if theme == 1 {
+                            AppTheme::LiquidGlass
+                        } else {
+                            AppTheme::Classic
+                        };
+                        f.c.ctx().request_repaint();
+                    }
+                }
                 let mut lang = usize::from(en);
                 if f.choice(
                     t!("语言", "Language"),
@@ -348,6 +405,7 @@ impl Desktop {
                     &mut prefs.accent_from_cover,
                 );
                 f.end();
+                f.row_height = ROW;
                 const PROJECT: &str = env!("CARGO_PKG_REPOSITORY");
                 const AUTHOR: &str = concat!(
                     env!("CARGO_PKG_AUTHORS"),
@@ -917,6 +975,19 @@ impl Desktop {
         let x = b.left();
         let y = b.top();
         let role = self.core.party.role;
+        if c.liquid() {
+            let height = if matches!(role, Role::Offline | Role::Connecting) {
+                392.
+            } else {
+                b.height() - 82.
+            };
+            c.surface(
+                r(x - 16., y + 81., 710., height),
+                25.,
+                Material::Pane,
+                C::TRANSPARENT,
+            );
+        }
         c.left(
             c.t("一起听歌", "Listen Together"),
             x,
@@ -972,7 +1043,7 @@ impl Desktop {
                 .map(|v| v.to_string())
                 .unwrap_or_else(|| "127.0.0.1".into());
             let addr_rect = r(x, y + 247., 291., 48.);
-            c.fill(addr_rect, 24., PANEL);
+            c.surface(addr_rect, 24., Material::Input, PANEL);
             if self.addresses.len() > 1 {
                 if c.btn(
                     "ip-prev",
@@ -1124,7 +1195,16 @@ impl Desktop {
             for (i, v) in self.core.party.members.iter().enumerate() {
                 let cy = area.top() + 31. + 61. * i as f32 - offset;
                 let icon = square(x + 24., cy, 45.);
-                c.fill(icon, 23., if v.host { ACCENT } else { FIELD });
+                c.surface(
+                    icon,
+                    23.,
+                    if v.host {
+                        Material::Primary
+                    } else {
+                        Material::Button
+                    },
+                    if v.host { ACCENT } else { FIELD },
+                );
                 c.mid(
                     &v.name.chars().next().unwrap_or('?').to_string(),
                     icon.center().x,

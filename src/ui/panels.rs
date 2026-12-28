@@ -1,12 +1,27 @@
 use super::*;
 
 fn panel(c: &Canvas, b: Rect) {
+    if c.liquid() {
+        c.surface(b, 23., Material::Flyout, C::TRANSPARENT);
+        return;
+    }
     c.blur(b.translate(vec2(0., 10.)), 23., 36., black(154));
     c.fill(b, 23., C::from_rgb(36, 36, 40));
     c.stroke(b, 23., 1.15, white(32))
 }
 fn dim(c: &Canvas) {
-    c.fill(r(0., 0., c.w, c.h), 18., black(144))
+    let screen = r(0., 0., c.w, c.h);
+    #[cfg(windows)]
+    if c.liquid() {
+        let max = c.ui.input(|i| i.viewport().maximized.unwrap_or(false));
+        c.fill(
+            screen,
+            if max { 0. } else { liquid::WINDOW_RADIUS },
+            alpha(C::from_rgb(3, 10, 27), 117),
+        );
+        return;
+    }
+    c.fill(screen, 18., black(144));
 }
 fn outside(c: &Canvas, b: Rect) -> bool {
     c.enabled && c.ui.input(|i| i.pointer.any_click()) && !b.contains(c.mouse)
@@ -365,7 +380,7 @@ impl Desktop {
             b.width() - 48.,
             b.height() - 148.,
         );
-        c.fill(inner, 12., BG);
+        c.surface(inner, 12., Material::Inset, BG);
         let lines = &DOCUMENTS[tab];
         let font = c.font(15., TEXT);
         let rect = c.rect(inner.shrink(15.));
@@ -416,7 +431,9 @@ impl Desktop {
             );
             let selected = self.core.src() == src;
             let h = c.hit(("source", i), row);
-            if selected || h.hover > 0. {
+            if selected && c.liquid() {
+                c.surface(row, 12., Material::Selected, C::TRANSPARENT);
+            } else if selected || h.hover > 0. {
                 c.fill(
                     row,
                     12.,
@@ -659,7 +676,9 @@ impl Desktop {
             },
         );
         let input = r(b.left() + 23., b.top() + 76., b.width() - 46., 46.);
-        c.fill(input, 23., FIELD);
+        if !c.liquid() {
+            c.fill(input, 23., FIELD);
+        }
         let result = c.field(
             "list-name",
             input,
@@ -1078,17 +1097,22 @@ impl Desktop {
             );
             let h = c.hit(("quality", i), item);
             let on = i == selected;
-            c.fill(
-                item,
-                13.,
-                if on {
-                    alpha(ACCENT, 26)
-                } else {
-                    white((18. * h.hover) as u8)
-                },
-            );
+            if on {
+                c.surface(item, 13., Material::Selected, alpha(ACCENT, 26));
+            } else {
+                c.fill(item, 13., white((18. * h.hover) as u8));
+            }
             let tag = square(item.left() + 34., item.center().y, 39.);
-            c.fill(tag, 11., if on { ACCENT } else { white(24) });
+            c.surface(
+                tag,
+                11.,
+                if on {
+                    Material::Primary
+                } else {
+                    Material::Button
+                },
+                if on { ACCENT } else { white(24) },
+            );
             c.mid(
                 ["SD", "HQ", "SQ"][i],
                 tag.center().x,
@@ -1162,7 +1186,7 @@ impl Desktop {
                 self.core.remember_tune(remembered)
             }
         } else {
-            c.fill(toggle, 13., white(14));
+            c.surface(toggle, 13., Material::Inset, white(14));
             c.dot(toggle.left_center() + vec2(13., 0.), 9., DIM)
         }
     }
@@ -1449,7 +1473,11 @@ impl Desktop {
                 continue;
             }
             let h = c.hit(("device", i), row);
-            c.fill(row, 15., white(if on { 22 } else { (h.hover * 14.) as u8 }));
+            if on {
+                c.surface(row, 15., Material::Selected, white(22));
+            } else {
+                c.fill(row, 15., white((h.hover * 14.) as u8));
+            }
             c.fit(
                 label,
                 r(row.left() + 17., row.top(), row.width() - 60., row.height()),

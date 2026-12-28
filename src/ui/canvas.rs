@@ -1,4 +1,4 @@
-//! Drawing and input helpers for the original dark player. Coordinates use a
+//! Drawing and input helpers shared by the player themes. Coordinates use a
 //! 1280 × 850 logical canvas which follows the window and per-monitor DPI.
 use crate::art::Art;
 use eframe::egui::{
@@ -95,6 +95,15 @@ pub fn install(ctx: &Context) {
             .insert(FontFamily::Name((*face).into()), names);
     }
     ctx.set_fonts(fonts);
+    ctx.set_visuals(classic_visuals());
+    ctx.style_mut(|s| {
+        s.animation_time = 0.15;
+        s.interaction.tooltip_delay = 0.46;
+        s.interaction.show_tooltips_only_when_still = true
+    });
+}
+
+pub(super) fn classic_visuals() -> Visuals {
     let mut visual = Visuals::dark();
     visual.panel_fill = C::TRANSPARENT;
     visual.window_fill = PANEL;
@@ -103,12 +112,7 @@ pub fn install(ctx: &Context) {
     visual.selection.stroke = Stroke::new(1.3_f32, FG);
     visual.widgets.inactive.fg_stroke.color = SOFT;
     visual.widgets.noninteractive.fg_stroke.color = DIM;
-    ctx.set_visuals(visual);
-    ctx.style_mut(|s| {
-        s.animation_time = 0.15;
-        s.interaction.tooltip_delay = 0.46;
-        s.interaction.show_tooltips_only_when_still = true
-    });
+    visual
 }
 pub fn alpha(c: C, a: u8) -> C {
     C::from_rgba_unmultiplied(c.r(), c.g(), c.b(), a)
@@ -189,7 +193,23 @@ pub enum Icon {
     Copy,
     Switch,
 }
+#[derive(Clone, Copy)]
+pub enum Material {
+    Pane,
+    Dock,
+    Flyout,
+    Input,
+    Button,
+    Inset,
+    Selected,
+    Primary,
+}
+
 pub struct Canvas<'a> {
+    #[cfg(windows)]
+    pub glass: bool,
+    #[cfg(windows)]
+    pub(super) frost: Option<super::liquid::Frost>,
     pub ui: &'a mut Ui,
     pub p: Painter,
     pub w: f32,
@@ -222,6 +242,10 @@ impl<'a> Canvas<'a> {
             )
         });
         Self {
+            #[cfg(windows)]
+            glass: false,
+            #[cfg(windows)]
+            frost: None,
             p: ui.painter().clone(),
             ui,
             w: rect.width() / s,
@@ -325,6 +349,33 @@ impl<'a> Canvas<'a> {
         }
         h
     }
+    pub fn liquid(&self) -> bool {
+        #[cfg(windows)]
+        {
+            self.glass
+        }
+        #[cfg(not(windows))]
+        {
+            false
+        }
+    }
+    pub fn ink(&self, color: C) -> C {
+        #[cfg(windows)]
+        if self.glass {
+            return super::liquid::ink(color);
+        }
+        color
+    }
+    pub fn surface(&self, b: Rect, radius: f32, kind: Material, classic: C) {
+        #[cfg(windows)]
+        if self.glass {
+            super::liquid::surface(self, b, radius, kind);
+            return;
+        }
+        #[cfg(not(windows))]
+        let _ = kind;
+        self.fill(b, radius, classic)
+    }
     pub fn radius(&self, v: f32) -> u8 {
         (v * self.s).round().clamp(0., 255.) as u8
     }
@@ -366,7 +417,7 @@ impl<'a> Canvas<'a> {
         if let Some(a) = pic {
             self.image(&a.tex, b, r, C::WHITE)
         } else {
-            self.fill(b, r, FIELD);
+            self.surface(b, r, Material::Button, FIELD);
             self.icon(Icon::Note, b.center(), b.height() * 0.4, white(72));
         }
     }
@@ -384,8 +435,22 @@ impl<'a> Canvas<'a> {
             / self.s
     }
     pub fn text(&self, t: &str, p: Pos2, align: Align2, size: f32, weight: u8, c: C) {
-        self.p
-            .text(self.point(p), align, t, self.font(size, weight), c);
+        let color = self.ink(c);
+        let galley = self
+            .p
+            .layout_no_wrap(t.to_owned(), self.font(size, weight), color);
+        let pos = align.anchor_size(self.point(p), galley.size()).min;
+        self.label(pos, galley, color);
+    }
+    pub(super) fn label(&self, pos: Pos2, galley: Arc<Galley>, color: C) {
+        if self.liquid() && color.a() > 100 {
+            self.p.galley_with_override_text_color(
+                pos + vec2(0., 0.9 * self.s),
+                galley.clone(),
+                black(color.a() / 4),
+            );
+        }
+        self.p.galley(pos, galley, color);
     }
     pub fn left(&self, t: &str, x: f32, y: f32, size: f32, weight: u8, c: C) {
         self.text(t, pos2(x, y), Align2::LEFT_CENTER, size, weight, c)
@@ -400,6 +465,7 @@ impl<'a> Canvas<'a> {
         if b.width() < 2. || !self.p.clip_rect().intersects(self.rect(b)) {
             return;
         }
+        let c = self.ink(c);
         let mut job = LayoutJob::simple(
             t.replace(['\r', '\n'], " "),
             self.font(size, weight),
@@ -416,9 +482,10 @@ impl<'a> Canvas<'a> {
             if centered { galley.size().x / 2. } else { 0. },
             galley.size().y / 2.,
         );
-        self.p.galley(pos, galley, c);
+        self.label(pos, galley, c);
     }
     pub fn wrap(&self, t: &str, b: Rect, size: f32, c: C) {
+        let c = self.ink(c);
         let g = self
             .p
             .layout(t.into(), self.font(size, TEXT), c, b.width() * self.s);
@@ -433,7 +500,16 @@ impl<'a> Canvas<'a> {
         } else {
             mix(FIELD, C::WHITE, h.hover * 0.08)
         };
-        self.fill(b, b.height() / 2., color);
+        self.surface(
+            b,
+            b.height() / 2.,
+            if active {
+                Material::Primary
+            } else {
+                Material::Button
+            },
+            color,
+        );
         self.fit(
             t,
             b.shrink2(vec2(8., 0.)),
@@ -469,7 +545,7 @@ impl<'a> Canvas<'a> {
         let id = Id::new(("field", id));
         let focus = self.ctx().memory(|m| m.has_focus(id));
         let hot = self.anim(id.with("edit"), focus || self.inside(b));
-        self.fill(b, b.height() / 2., mix(PANEL, FIELD, hot));
+        self.surface(b, b.height() / 2., Material::Input, mix(PANEL, FIELD, hot));
         if focus {
             self.stroke(b, b.height() / 2., 1., white(50))
         }
@@ -493,7 +569,7 @@ impl<'a> Canvas<'a> {
                 .id(id)
                 .desired_width(rect.width())
                 .font(font)
-                .text_color(FG)
+                .text_color(self.ink(FG))
                 .hint_text(placeholder)
                 .margin(0)
                 .frame(false)
@@ -545,7 +621,16 @@ impl<'a> Canvas<'a> {
         }
         let x = b.left() + b.width() * *fraction;
         let cy = b.center().y;
-        self.fill(r(b.left(), cy - 2., b.width(), 4.), 2., white(38));
+        let accent = if self.liquid() && accent == ACCENT {
+            FG
+        } else {
+            accent
+        };
+        self.fill(
+            r(b.left(), cy - 2., b.width(), 4.),
+            2.,
+            white(if self.liquid() { 65 } else { 38 }),
+        );
         self.fill(r(b.left(), cy - 2., (x - b.left()).max(0.), 4.), 2., accent);
         self.dot(pos2(x, cy), 6.2 + h.hover * 1.4, FG);
         old != *fraction
@@ -557,7 +642,17 @@ impl<'a> Canvas<'a> {
             *value = !*value
         }
         let on = self.anim(id.with("switch"), *value);
-        self.fill(b, b.height() / 2., mix(C::from_gray(67), ACCENT, on));
+        if self.liquid() {
+            self.surface(b, b.height() / 2., Material::Inset, C::TRANSPARENT);
+            self.fill(
+                b,
+                b.height() / 2.,
+                alpha(C::from_rgb(120, 175, 255), (on * 202.) as u8),
+            );
+            self.stroke(b, b.height() / 2., 1., white((33. + 54. * on) as u8));
+        } else {
+            self.fill(b, b.height() / 2., mix(C::from_gray(67), ACCENT, on));
+        }
         let d = b.height() / 2.;
         self.dot(
             pos2(b.left() + d + (b.width() - 2. * d) * on, b.center().y),
@@ -582,6 +677,7 @@ impl<'a> Canvas<'a> {
 
 impl Canvas<'_> {
     pub fn icon(&self, kind: Icon, at: Pos2, size: f32, color: C) {
+        let color = self.ink(color);
         let k = size / 24.;
         let w = (1.8 * k).max(1.);
         let pt = |x: f32, y: f32| at + vec2(x - 12., y - 12.) * k;

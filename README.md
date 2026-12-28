@@ -1,4 +1,4 @@
-# AuralisMusic 1.8.6
+# AuralisMusic 1.8.7
 
 <img src="assets/logo.png" alt="AuralisMusic" width="168">
 
@@ -20,7 +20,15 @@ Adapted from Sorihiko/DangoMusic under GPL-3.0.
 
 在 Windows 10 或 11 x64 上双击 `dist\AuralisMusic.exe`。只需复制这一个文件。它使用 Windows 音频设备和系统显卡的 OpenGL 驱动，不需要安装 Java、游戏、Rust、WebView 或 FFmpeg。当前 EXE 没有代码签名。可用 `Get-FileHash .\dist\AuralisMusic.exe` 和 `dist\SHA256SUMS.txt` 核对文件。
 
+#### 界面主题
+
+Windows 版可在「设置 → 通用 → 界面 → 主题」中切换「经典黑」和「液态玻璃」。初次使用和旧版升级时默认显示经典黑。选中主题后立即生效，重启后保持上次选择。英文界面对应 **Settings → General → Interface → Theme**。
+
+液态玻璃会在播放页、歌词、歌单、设置和菜单中显示半透明面板与随鼠标变化的边缘高光。歌曲卡片和灵动岛沿用各自的透明度，桌面歌词继续保持无底色。支持背景模糊的 Windows 11 电脑上，开启系统的「透明效果」后可透过主窗口看到经过柔化的桌面和其他窗口。系统不提供模糊时，主窗口会使用不透明的蓝紫渐变。菜单在支持的显卡上会单独柔化下层内容。
+
 ### Linux x86_64
+
+Linux 的安装包仍为 1.8.6，使用原有深色界面。
 
 在有图形桌面的 64 位 Linux 上选择下面任意一种包。本项目提供的二进制使用 glibc 2.35 或更高版本。只需安装或运行一种，两个包使用同一份用户数据。
 
@@ -137,6 +145,8 @@ bash scripts/check-linux.sh --formats --ui
 
 可用 `-MingwBin 'D:\mingw64\bin'` 指定编译工具目录。原工作目录若已有 `.tools`，脚本会优先读取其中的本地工具及 `build.json` 配置。依赖已缓存时可执行 `.\build.ps1 -Offline -Check -Pack`。脚本只在构建进程中调整环境，退出后还原。只编译时也可直接运行 `cargo build --release --locked`，输出在 `target\release`。
 
+每次成功运行 `build.ps1` 都会在 `dist\archives` 保存一份带版本号的源码压缩包，例如 `AuralisMusic-1.8.7-windows-source.zip`。同版本再次构建时，若压缩包内容不同，文件名会追加摘要以保留之前的备份。直接运行 Cargo 只会编译程序。
+
 | 构建参数 | 行为 |
 | --- | --- |
 | `-TargetDir 'D:\AuralisMusicBuild'` | 指定编译缓存位置。某些 MinGW 版本无法链接中文路径，源码路径含非 ASCII 字符时脚本默认把中间文件放进临时目录。也可以主动指定纯英文目录，最终产物仍在项目的 `dist` 中 |
@@ -144,7 +154,7 @@ bash scripts/check-linux.sh --formats --ui
 | `-Pack` | 将 `AuralisMusic.exe`、`AuralisMusic-source.zip` 和 `SHA256SUMS.txt` 放进 `dist`，源码包排除用户数据、工具链、测试产物及构建缓存 |
 | `-Smoke` | 用全零 PCM 测试 Windows 音频输出，把 EXE 单独复制到隔离目录，验证最小化、自动切歌、保存和退出 |
 | `-Ffmpeg '路径\ffmpeg.exe'` | 另用本地 FFmpeg 把静音样本转为九组文件，验证时长、解码和双向跳转。仅用于测试 |
-| `-ScreenTest` | 运行隔离的调试版，测试中英文界面、项目链接、复制按钮、四个浮窗的透明度，以及驾驶舱歌词的左右停靠、配色、玻璃字、译文、长句和最小化显示，截图和检查记录放到 `qa\run-*\ui`。需要桌面会话、可用音频设备和访客目录联网访问 |
+| `-ScreenTest` | 运行隔离的调试版，测试中英文界面、两种主题切换、无背景模糊时的显示、项目链接、复制按钮、四个浮窗的透明度，以及驾驶舱歌词的左右停靠、配色、玻璃字、译文、长句和最小化显示，截图和检查记录放到 `qa\run-*\ui`。需要桌面会话、可用音频设备和访客目录联网访问 |
 | `-ProviderTest` | 联网测试公开目录、封面和登录二维码。二维码数据用后丢弃，不执行扫码登录 |
 | `-Offline` | 只限制 Cargo 下载。显式启用联网检查时播放器仍会请求音乐平台 |
 

@@ -8,6 +8,7 @@ use windows_sys::Win32::Graphics::{
     Gdi::{CreateRectRgn, DeleteObject, WindowFromDC},
     OpenGL::wglGetCurrentDC,
 };
+use windows_sys::Win32::{Foundation::POINT, Graphics::Gdi::ClientToScreen};
 
 use parking_lot::Mutex;
 use std::sync::Arc;
@@ -43,7 +44,7 @@ struct Host {
     back: isize,
 }
 impl Host {
-    fn new(front: isize) -> WinResult<Self> {
+    fn new(front: isize, topmost: bool) -> WinResult<Self> {
         use std::ptr::null_mut;
         use windows_sys::core::w;
         // SAFETY: Both windows belong to the UI thread. STATIC is a system
@@ -53,8 +54,8 @@ impl Host {
                 | WS_EX_TOOLWINDOW
                 | WS_EX_TRANSPARENT
                 | WS_EX_NOREDIRECTIONBITMAP
-                | WS_EX_TOPMOST
-                | WS_EX_LAYERED;
+                | WS_EX_LAYERED
+                | if topmost { WS_EX_TOPMOST } else { 0 };
             let back = CreateWindowExW(
                 style,
                 w!("STATIC"),
@@ -102,15 +103,41 @@ impl Host {
 }
 unsafe fn place(front: RawWindow, back: RawWindow) {
     let mut b = std::mem::zeroed::<RECT>();
-    if IsWindowVisible(front) == 0 || IsIconic(front) != 0 || GetWindowRect(front, &mut b) == 0 {
+    let mut origin = POINT { x: 0, y: 0 };
+    if IsWindowVisible(front) == 0
+        || IsIconic(front) != 0
+        || GetClientRect(front, &mut b) == 0
+        || ClientToScreen(front, &mut origin) == 0
+        || b.right < 2
+        || b.bottom < 2
+    {
         ShowWindow(back, SW_HIDE);
         return;
+    }
+    // Follow the player's z-order band when Always on top changes. The
+    // transparent host must never stay above a normal or minimized player.
+    let topmost = |w| GetWindowLongPtrW(w, GWL_EXSTYLE) as u32 & WS_EX_TOPMOST != 0;
+    if topmost(front) != topmost(back) {
+        let after = if topmost(front) {
+            HWND_TOPMOST
+        } else {
+            HWND_NOTOPMOST
+        };
+        SetWindowPos(
+            back,
+            after,
+            0,
+            0,
+            0,
+            0,
+            SWP_NOACTIVATE | SWP_NOMOVE | SWP_NOSIZE | SWP_NOOWNERZORDER,
+        );
     }
     SetWindowPos(
         back,
         front,
-        b.left,
-        b.top,
+        origin.x,
+        origin.y,
         b.right - b.left,
         b.bottom - b.top,
         SWP_NOACTIVATE | SWP_NOOWNERZORDER | SWP_SHOWWINDOW,
@@ -159,12 +186,13 @@ impl Drop for Pane {
 }
 #[derive(Default)]
 struct Controller {
-    panes: [Option<Pane>; 2],
+    panes: [Option<Pane>; 3], // song card, island, main window
+    window: Option<(isize, [u32; 2], u32, Instant)>,
     ui: Option<Compositor>,
     queue: Option<DispatcherQueueController>,
 }
 impl Controller {
-    fn resize(&mut self, hwnd: isize, id: usize, size: [u32; 2], scale: f32) -> WinResult<()> {
+    fn resize(&mut self, hwnd: isize, id: usize, size: [u32; 2], radius: f32) -> WinResult<()> {
         // Respect Windows' transparency preference. The GL pass already
         // draws a translucent lens even when the native blur is unavailable.
         if !windows::UI::ViewManagement::UISettings::new()?.AdvancedEffectsEnabled()? {
@@ -187,7 +215,7 @@ impl Controller {
         let pane = &mut self.panes[id - 1];
         if pane.as_ref().is_none_or(|p| p.host.front != hwnd) {
             *pane = None;
-            let host = Host::new(hwnd)?;
+            let host = Host::new(hwnd, id != 3)?;
             let interop = ui.cast::<ICompositorDesktopInterop>()?;
             // SAFETY: The host is owned on this thread and outlives the target.
             let target = unsafe { interop.CreateDesktopWindowTarget(HWND(host.back), false)? };
@@ -208,25 +236,25 @@ impl Controller {
         let pane = pane.as_ref().unwrap();
         let w = size[0] as f32;
         let h = size[1] as f32;
-        let rad = if id == 1 { 24. * scale } else { h / 2. };
+        let inset = if radius > 0. { 1. } else { 0. };
+        let rad = (radius.min(w.min(h) * 0.5) - inset).max(0.);
         pane.surface.SetSize(Vector2 { X: w, Y: h })?;
-        pane.surface.SetOpacity(0.85)?;
-        pane.shape.SetOffset(Vector2 { X: 1., Y: 1. })?;
+        // Blend back a little detail. The system blur alone softens even
+        // broad contours, especially at the scale of a full player window.
+        pane.surface.SetOpacity(if id == 3 { 0.86 } else { 0.85 })?;
+        pane.shape.SetOffset(Vector2 { X: inset, Y: inset })?;
         pane.shape.SetSize(Vector2 {
-            X: w - 2.,
-            Y: h - 2.,
+            X: (w - 2. * inset).max(0.),
+            Y: (h - 2. * inset).max(0.),
         })?;
-        pane.shape.SetCornerRadius(Vector2 {
-            X: rad - 1.,
-            Y: rad - 1.,
-        })?;
+        pane.shape.SetCornerRadius(Vector2 { X: rad, Y: rad })?;
         pane.host.position();
         Ok(())
     }
 }
 impl Drop for Controller {
     fn drop(&mut self) {
-        self.panes = [None, None];
+        self.panes = [None, None, None];
         if let Some(ui) = self.ui.take() {
             let _ = ui.Close();
         }
@@ -238,6 +266,35 @@ impl Drop for Controller {
 #[derive(Default)]
 pub(super) struct Backdrop(Arc<Mutex<Controller>>);
 impl Backdrop {
+    // Only mutate Composition on the UI thread. Recheck system transparency
+    // at a low cadence and keep the brush alive across frames and page changes.
+    pub(super) fn player(&self, hwnd: Option<isize>, size: [u32; 2], radius: f32) -> bool {
+        let mut controller = self.0.lock();
+        let Some(hwnd) = hwnd else {
+            controller.panes[2] = None;
+            controller.window = None;
+            return false;
+        };
+        if size[0] < 2 || size[1] < 2 {
+            return false;
+        }
+        if controller
+            .window
+            .is_none_or(|(front, old_size, rad, time)| {
+                front != hwnd
+                    || old_size != size
+                    || rad != radius.to_bits()
+                    || time.elapsed() > Duration::from_secs(2)
+            })
+        {
+            controller.window = Some((hwnd, size, radius.to_bits(), Instant::now()));
+            if controller.resize(hwnd, 3, size, radius).is_err() {
+                controller.panes[2] = None;
+            }
+        }
+        controller.panes[2].is_some()
+    }
+
     pub(super) fn hide(&self, active: [bool; OVERLAY_COUNT]) {
         for (i, v) in active.iter().skip(1).enumerate() {
             if !*v {
@@ -274,7 +331,16 @@ impl Backdrop {
                 if index != 0 && index < OVERLAY_COUNT {
                     let mut controller = manager.lock();
                     if controller
-                        .resize(hwnd as isize, index, info.screen_size_px, scale)
+                        .resize(
+                            hwnd as isize,
+                            index,
+                            info.screen_size_px,
+                            if index == 1 {
+                                24. * scale
+                            } else {
+                                info.screen_size_px[1] as f32 * 0.5
+                            },
+                        )
                         .is_err()
                     {
                         controller.panes[index - 1] = None;

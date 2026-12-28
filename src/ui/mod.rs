@@ -2,6 +2,8 @@ mod browse;
 mod canvas;
 mod deck;
 mod hotkeys;
+#[cfg(windows)]
+mod liquid;
 mod overlay;
 mod panels;
 mod settings;
@@ -150,6 +152,12 @@ pub struct Desktop {
     muted: f32,
     shortcuts: hotkeys::Global,
     overlay: overlay::Overlays,
+    #[cfg(windows)]
+    window: Option<isize>,
+    #[cfg(windows)]
+    glass_active: bool,
+    #[cfg(windows)]
+    frost: liquid::Frost,
     last_size: Option<[f32; 2]>,
     fade: f32,
     #[cfg(debug_assertions)]
@@ -210,6 +218,12 @@ impl Desktop {
             muted: 0.2,
             shortcuts: Default::default(),
             overlay: Default::default(),
+            #[cfg(windows)]
+            window: liquid::window_handle(cc),
+            #[cfg(windows)]
+            glass_active: false,
+            #[cfg(windows)]
+            frost: liquid::Frost::default(),
             last_size: None,
             fade: 1.,
             #[cfg(debug_assertions)]
@@ -494,7 +508,40 @@ impl Desktop {
         let rounded = !max && crate::linux::composited();
         #[cfg(windows)]
         let rounded = !max;
-        cv.fill(all, if rounded { 19. } else { 0. }, BG);
+        #[cfg(windows)]
+        {
+            cv.glass = self.core.prefs.theme == AppTheme::LiquidGlass;
+            if cv.glass != self.glass_active {
+                liquid::visuals(cv.ctx(), cv.glass);
+                self.glass_active = cv.glass;
+                if !cv.glass {
+                    self.overlay.player_backdrop(None, [0, 0], 0.);
+                    self.frost.release_after_frame(&cv);
+                }
+            }
+            if cv.glass {
+                cv.frost = Some(self.frost.clone());
+                let radius = if rounded { liquid::WINDOW_RADIUS } else { 0. };
+                let density = cv.ctx().pixels_per_point();
+                let pixels = (cv.rect(all).size() * density).round();
+                let native = self.overlay.player_backdrop(
+                    self.window,
+                    [pixels.x as u32, pixels.y as u32],
+                    radius * cv.s * density,
+                );
+                let tint = if self.core.prefs.accent_from_cover
+                    && matches!(self.page, Page::Home | Page::Now)
+                {
+                    self.current_art().map(|art| art.accent)
+                } else {
+                    None
+                };
+                liquid::window(&cv, radius, native, tint);
+            }
+        }
+        if !cv.liquid() {
+            cv.fill(all, if rounded { 19. } else { 0. }, BG);
+        }
         let was_login = self.core.login.is_some();
         let was_popup = !matches!(self.popup, Popup::Closed);
         cv.enabled = !was_login && !was_popup;
@@ -579,9 +626,16 @@ impl Desktop {
                 cv.h - 147.
             };
             let b = center(x, y + 10. * (1. - f), width, 44.);
-            cv.blur(b, 22., 16., black(68));
-            cv.fill(b, 22., alpha(FIELD, (f * 248.) as u8));
-            cv.stroke(b, 22., 1., white(32));
+            if cv.liquid() {
+                let opacity = cv.p.opacity();
+                cv.p.multiply_opacity(f);
+                cv.surface(b, 22., Material::Flyout, C::TRANSPARENT);
+                cv.p.set_opacity(opacity);
+            } else {
+                cv.blur(b, 22., 16., black(68));
+                cv.fill(b, 22., alpha(FIELD, (f * 248.) as u8));
+                cv.stroke(b, 22., 1., white(32));
+            }
             cv.fit(
                 &t.text,
                 b.shrink2(vec2(17., 0.)),
@@ -593,8 +647,8 @@ impl Desktop {
         }
         if cv.ui.input(|i| !i.raw.hovered_files.is_empty()) {
             let a = all.shrink(14.);
-            cv.fill(a, 18., black(216));
-            cv.stroke(a, 18., 2., ACCENT);
+            cv.surface(a, 18., Material::Flyout, black(216));
+            cv.stroke(a, 18., 2., cv.ink(ACCENT));
             cv.icon(Icon::Folder, pos2(cv.w / 2., cv.h / 2. - 42.), 58., FG);
             cv.mid(
                 cv.t("松开以导入并播放", "Drop to import and play"),
@@ -635,6 +689,10 @@ impl eframe::App for Desktop {
         [0.; 4]
     }
     fn on_exit(&mut self, _gl: Option<&eframe::glow::Context>) {
+        #[cfg(windows)]
+        if let Some(gl) = _gl {
+            self.frost.release(gl);
+        }
         if let Some(size) = self.last_size {
             let _ = self.core.data.save("window.json", &size);
         }

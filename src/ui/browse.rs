@@ -101,9 +101,13 @@ impl Desktop {
             field.width(),
             (rows.len().min(7) * 38 + 57) as f32,
         );
-        c.blur(b.translate(vec2(0., 8.)), 18., 23., black(126));
-        c.fill(b, 18., PANEL);
-        c.stroke(b, 18., 1., white(22));
+        if c.liquid() {
+            c.surface(b, 18., Material::Flyout, C::TRANSPARENT);
+        } else {
+            c.blur(b.translate(vec2(0., 8.)), 18., 23., black(126));
+            c.fill(b, 18., PANEL);
+            c.stroke(b, 18., 1., white(22));
+        }
         c.left(
             c.t("最近搜索", "Recent searches"),
             b.left() + 16.,
@@ -267,30 +271,43 @@ impl Desktop {
             let x = b.left() + (i % cols) as f32 * (size + gap);
             let cell = r(x, y, size, stride - 13.);
             let h = c.hit(("grid", i), cell);
+            if c.liquid() {
+                c.surface(cell.expand(4.), 21., Material::Pane, C::TRANSPARENT);
+            }
             c.fill(cell.expand(6.), 19., white((h.hover * 18.) as u8));
             let cover = r(x, y, size, size);
             let art = self.core.art.get(&item.cover, item.src);
             c.album(art.as_ref(), cover, 17.);
             let pb = square(cover.right() - 33., cover.bottom() - 33., 40.);
             if self.waiting.as_ref() == Some(item) {
-                c.dot(pb.center(), 20., ACCENT);
+                c.dot(pb.center(), 20., c.ink(ACCENT));
                 c.spinner(pb.center(), 17., FG)
             } else if h.hover > 0.02 {
-                c.dot(pb.center(), 20. * h.hover, ACCENT);
+                if c.liquid() {
+                    c.surface(pb, 20., Material::Dock, C::TRANSPARENT);
+                } else {
+                    c.dot(pb.center(), 20. * h.hover, ACCENT);
+                }
                 c.icon(Icon::Play, pb.center() + vec2(0.9, 0.), 16. * h.hover, FG);
             }
             let name = title(c, item);
+            let padding = if c.liquid() { 7. } else { 2. };
+            let text_width = (size - 2. * padding - 1.) * c.s;
             let job = text::LayoutJob {
                 wrap: text::TextWrapping {
-                    max_width: (size - 5.) * c.s,
+                    max_width: text_width,
                     max_rows: 2,
                     break_anywhere: false,
                     ..Default::default()
                 },
-                ..text::LayoutJob::simple(name, c.font(16.5, MED), FG, (size - 5.) * c.s)
+                ..text::LayoutJob::simple(name, c.font(16.5, MED), c.ink(FG), text_width)
             };
             let text = c.p.layout_job(job);
-            c.p.galley(c.point(pos2(x + 2., cover.bottom() + 9.)), text, FG);
+            c.label(
+                c.point(pos2(x + padding, cover.bottom() + 9.)),
+                text,
+                c.ink(FG),
+            );
             if h.click {
                 if c.inside(pb) && (self.page == Page::Discover || self.page == Page::Charts) {
                     self.waiting = Some(item.clone());
@@ -346,11 +363,11 @@ impl Desktop {
                 .selected
                 .as_ref()
                 .is_some_and(|v| v.key() == card.key());
-            c.fill(
-                cell,
-                15.,
-                white(if selected { 27 } else { (h.hover * 15.) as u8 }),
-            );
+            if selected {
+                c.surface(cell, 15., Material::Selected, white(27));
+            } else {
+                c.fill(cell, 15., white((h.hover * 15.) as u8));
+            }
             let cover = square(cell.left() + 26., cell.center().y, 31.);
             if card.src == Source::Local || matches!(card.kind, Kind::Liked | Kind::Cloud) {
                 badge(c, card.kind, cover)
@@ -397,10 +414,15 @@ impl Desktop {
     pub(super) fn lists(&mut self, c: &mut Canvas, b: Rect) {
         let src = self.core.src();
         let rail = r(b.left(), b.top(), 301., b.height());
-        c.fill(rail, 24., PANEL);
+        c.surface(rail, 24., Material::Pane, PANEL);
         let nav = rail.shrink(11.);
         let sw = nav.width() / 4.;
-        c.fill(r(nav.left(), nav.top(), nav.width(), 37.), 13., white(13));
+        c.surface(
+            r(nav.left(), nav.top(), nav.width(), 37.),
+            13.,
+            Material::Inset,
+            white(13),
+        );
         for (i, name) in [
             c.t("创建", "Mine"),
             c.t("收藏", "Saved"),
@@ -419,7 +441,11 @@ impl Desktop {
             let h = c.hit(("category", i), item);
             let on = i == self.rail;
             let active = c.anim(("cat", i), on);
-            c.fill(item, 12., white((active * 30. + h.hover * 12.) as u8));
+            if on && c.liquid() {
+                c.surface(item, 12., Material::Selected, C::TRANSPARENT);
+            } else {
+                c.fill(item, 12., white((active * 30. + h.hover * 12.) as u8));
+            }
             c.mid(
                 name,
                 item.center().x,
@@ -644,7 +670,7 @@ impl Desktop {
         let top = b.top();
         if back {
             let btn = square(x + 18., top + 22., 38.);
-            c.fill(btn, 19., PANEL);
+            c.surface(btn, 19., Material::Button, PANEL);
             if c.btn("back-list", btn, Icon::Left, 18., c.t("返回", "Back"))
                 .click
             {
@@ -666,7 +692,7 @@ impl Desktop {
                 .get(&t.cover, t.src)
                 .or_else(|| songs.first().and_then(|s| self.art(s)));
             if art.is_none() && t.src == Source::Local {
-                c.fill(cover, 16., PANEL);
+                c.surface(cover, 16., Material::Pane, PANEL);
                 badge(c, t.kind, cover.shrink(14.))
             } else {
                 c.album(art.as_ref(), cover, 14.)
@@ -675,7 +701,7 @@ impl Desktop {
         }
         let sw = if c.english { 188. } else { 176. };
         let seg = r(b.right() - sw, top + 6., sw, 34.);
-        c.fill(seg, 17., PANEL);
+        c.surface(seg, 17., Material::Inset, PANEL);
         let fw = (b.width() * 0.284).clamp(173., 290.);
         let field = r(seg.left() - 15. - fw, top + 6., fw, 34.);
         let changed = c
@@ -701,7 +727,7 @@ impl Desktop {
             let h = c.hit(("cover-mode", i), rect);
             let selected = self.core.prefs.coverflow == (i == 1);
             if selected {
-                c.fill(rect, 17., ACCENT)
+                c.surface(rect, 17., Material::Primary, ACCENT)
             } else if h.hover > 0. {
                 c.fill(rect, 17., white((h.hover * 13.) as u8))
             }
@@ -761,7 +787,12 @@ impl Desktop {
         if !songs.is_empty() {
             let button = r(x, cy - 20., play_w, 40.);
             let h = c.hit("play-all", button);
-            c.fill(button, 20., mix(ACCENT, C::WHITE, h.hover * 0.14));
+            c.surface(
+                button,
+                20.,
+                Material::Primary,
+                mix(ACCENT, C::WHITE, h.hover * 0.14),
+            );
             c.icon(Icon::Play, pos2(x + 23., cy), 16., C::WHITE);
             c.left(
                 c.t("播放全部", "Play all"),
@@ -929,6 +960,9 @@ impl Desktop {
         radio: bool,
         album_page: bool,
     ) {
+        if c.liquid() {
+            c.surface(b.expand(7.), 22., Material::Pane, C::TRANSPARENT);
+        }
         let row_h = 60.;
         let head = 35.;
         let left = b.left();
@@ -969,8 +1003,8 @@ impl Desktop {
                 .is_some_and(|t| t.src == song.src && t.id == song.id);
             let h = c.hit(("song", j), row);
             if selected {
-                c.fill(row, 12., alpha(ACCENT, 27));
-                c.fill(r(left + 1., y + 14., 3., 28.), 1.5, ACCENT)
+                c.surface(row, 12., Material::Selected, alpha(ACCENT, 27));
+                c.fill(r(left + 1., y + 14., 3., 28.), 1.5, c.ink(ACCENT))
             } else if h.hover > 0. {
                 c.fill(row, 12., white((h.hover * 15.) as u8))
             }
@@ -1168,9 +1202,14 @@ impl Desktop {
             if dist < 1. {
                 c.blur(cover.translate(vec2(0., 15.)), 22., 39., black(110))
             }
-            c.fill(cover, 21., BG);
+            let base = if c.liquid() {
+                C::from_rgb(18, 33, 59)
+            } else {
+                BG
+            };
+            c.fill(cover, 21., base);
             c.album(art.as_ref(), cover, 21.);
-            c.fill(cover, 21., alpha(BG, ((1. - shade) * 255.) as u8));
+            c.fill(cover, 21., alpha(base, ((1. - shade) * 255.) as u8));
             c.stroke(cover, 21., 0.9, white((shade * 24.) as u8));
             if c.inside(cover) {
                 over = Some(i)
@@ -1226,7 +1265,7 @@ impl Desktop {
     pub(super) fn artist(&mut self, c: &mut Canvas, b: Rect, a: &ArtistRef) {
         let q = Query::Artist(a.clone());
         let back = square(b.left() + 18., b.top() + 22., 37.);
-        c.fill(back, 19., PANEL);
+        c.surface(back, 19., Material::Button, PANEL);
         if c.btn("artist-back", back, Icon::Left, 18., c.t("返回", "Back"))
             .click
         {

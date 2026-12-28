@@ -154,9 +154,13 @@ impl Desktop {
             );
             let h = c.hit(("tab", i), b);
             let f = c.anim(("tabactive", i), active);
-            c.fill(b, 22., white((f * 26. + h.hover * 12.) as u8));
-            if f > 0.1 {
-                c.stroke(b, 22., 1., white((f * 10.) as u8))
+            if active && c.liquid() {
+                c.surface(b, 22., Material::Selected, C::TRANSPARENT);
+            } else {
+                c.fill(b, 22., white((f * 26. + h.hover * 12.) as u8));
+                if f > 0.1 {
+                    c.stroke(b, 22., 1., white((f * 10.) as u8))
+                }
             }
             c.mid(
                 title,
@@ -174,7 +178,7 @@ impl Desktop {
         self.system_buttons(c);
         let gear = square(c.w - 146., 43., 42.);
         let h = c.hint("settings", gear, c.t("设置", "Settings"));
-        c.fill(gear, 21., mix(PANEL, FIELD, h.hover));
+        c.surface(gear, 21., Material::Button, mix(PANEL, FIELD, h.hover));
         c.icon(
             Icon::Gear,
             gear.center(),
@@ -217,14 +221,19 @@ impl Desktop {
         };
         let width = chip_width + 52. + name_width;
         let account = r(gear.left() - 12. - width, 22., width, 42.);
-        c.fill(account, 21., PANEL);
+        c.surface(account, 21., Material::Input, PANEL);
         let chip = r(account.right() - chip_width - 6., 28., chip_width, 30.);
         let h = c.hint(
             "sources",
             chip,
             c.t("切换音乐来源", "Switch music provider"),
         );
-        c.fill(chip, 15., mix(FIELD, C::from_gray(64), h.hover));
+        c.surface(
+            chip,
+            15.,
+            Material::Button,
+            mix(FIELD, C::from_gray(64), h.hover),
+        );
         c.left(
             label,
             chip.left() + 10.,
@@ -245,7 +254,7 @@ impl Desktop {
             let logo = &self.core.art.logo;
             c.image(&img.as_ref().unwrap_or(logo).tex, av, 16., C::WHITE);
         } else {
-            c.fill(av, 16., FIELD);
+            c.surface(av, 16., Material::Button, FIELD);
             c.icon(Icon::Account, av.center(), 18., SOFT)
         }
         if name_width > 0. {
@@ -303,78 +312,81 @@ impl Desktop {
         self.drag_area(c, r(10., 6., c.w - 20., 13.), "drag-top");
     }
     fn backdrop(&self, c: &Canvas, b: Rect) {
-        let faces = [
-            "UwU",
-            "-_-",
-            "(x_x)",
-            "^_^",
-            ";_;",
-            "XD",
-            "(^_^) ",
-            ">w<",
-            "(x_x)",
-            "=w=",
-            "(x_x)",
-            ":3",
-            "^w^",
-            "x_x",
-            "o.O",
-            "(>w<)",
-            ">_<",
-            "^_^",
-            "=w=",
-            "(x_x)",
-            crate::APP_NAME,
-            "OwO",
-            crate::APP_NAME,
-        ];
-        let spots = [
-            (0.09, 0.09, 59, 14),
-            (0.38, 0.10, 21, 22),
-            (0.85, 0.21, 49, 26),
-            (0.25, 0.30, 45, 24),
-            (0.39, 0.30, 37, 17),
-            (0.94, 0.35, 38, 32),
-            (0.07, 0.48, 29, 29),
-            (0.21, 0.47, 30, 29),
-            (0.32, 0.49, 56, 19),
-            (0.72, 0.49, 26, 25),
-            (0.95, 0.56, 43, 14),
-            (0.10, 0.65, 50, 25),
-            (0.28, 0.71, 32, 34),
-            (0.38, 0.75, 27, 26),
-            (0.61, 0.73, 32, 30),
-            (0.85, 0.74, 25, 24),
-            (0.90, 0.61, 34, 27),
-            (0.95, 0.70, 31, 24),
-            (0.87, 0.84, 56, 21),
-            (0.73, 0.61, 20, 20),
-            (0.14, 0.87, 15, 13),
-            (0.56, 0.18, 24, 18),
-            (0.48, 0.44, 16, 18),
-        ];
-        let motion = c.time as f32;
-        for (i, (x, y, size, a)) in spots.into_iter().enumerate() {
-            let time = motion * 0.29 + i as f32 * 13.1;
-            let p = pos2(
-                c.w * x + time.sin() * 11.,
-                b.top() + y * b.height() + (time * 1.1).cos() * 8.,
-            );
-            let color = if [3, 6, 17, 21].contains(&i) {
-                alpha(ACCENT, a)
-            } else {
-                white(a)
-            };
-            let offset =
-                (p - c.mouse).normalized() * (1. - p.distance(c.mouse) / 155.).clamp(0., 1.) * 20.;
-            c.text(
-                faces[i],
-                p + offset,
-                Align2::CENTER_CENTER,
-                size as f32,
-                BOLD,
-                color,
-            )
+        if !c.liquid() {
+            let faces = [
+                "UwU",
+                "-_-",
+                "(x_x)",
+                "^_^",
+                ";_;",
+                "XD",
+                "(^_^) ",
+                ">w<",
+                "(x_x)",
+                "=w=",
+                "(x_x)",
+                ":3",
+                "^w^",
+                "x_x",
+                "o.O",
+                "(>w<)",
+                ">_<",
+                "^_^",
+                "=w=",
+                "(x_x)",
+                crate::APP_NAME,
+                "OwO",
+                crate::APP_NAME,
+            ];
+            let spots = [
+                (0.09, 0.09, 59, 14),
+                (0.38, 0.10, 21, 22),
+                (0.85, 0.21, 49, 26),
+                (0.25, 0.30, 45, 24),
+                (0.39, 0.30, 37, 17),
+                (0.94, 0.35, 38, 32),
+                (0.07, 0.48, 29, 29),
+                (0.21, 0.47, 30, 29),
+                (0.32, 0.49, 56, 19),
+                (0.72, 0.49, 26, 25),
+                (0.95, 0.56, 43, 14),
+                (0.10, 0.65, 50, 25),
+                (0.28, 0.71, 32, 34),
+                (0.38, 0.75, 27, 26),
+                (0.61, 0.73, 32, 30),
+                (0.85, 0.74, 25, 24),
+                (0.90, 0.61, 34, 27),
+                (0.95, 0.70, 31, 24),
+                (0.87, 0.84, 56, 21),
+                (0.73, 0.61, 20, 20),
+                (0.14, 0.87, 15, 13),
+                (0.56, 0.18, 24, 18),
+                (0.48, 0.44, 16, 18),
+            ];
+            let motion = c.time as f32;
+            for (i, (x, y, size, a)) in spots.into_iter().enumerate() {
+                let time = motion * 0.29 + i as f32 * 13.1;
+                let p = pos2(
+                    c.w * x + time.sin() * 11.,
+                    b.top() + y * b.height() + (time * 1.1).cos() * 8.,
+                );
+                let color = if [3, 6, 17, 21].contains(&i) {
+                    alpha(ACCENT, a)
+                } else {
+                    white(a)
+                };
+                let offset = (p - c.mouse).normalized()
+                    * (1. - p.distance(c.mouse) / 155.).clamp(0., 1.)
+                    * 20.;
+                c.text(
+                    faces[i],
+                    p + offset,
+                    Align2::CENTER_CENTER,
+                    size as f32,
+                    BOLD,
+                    color,
+                )
+            }
         }
         if let Some(i) = self.core.lyric_index() {
             let line = &self.core.lines[i];
@@ -458,10 +470,14 @@ impl Desktop {
             true,
         );
         let cover = square(cx, top + 124. + size / 2., size);
-        c.blur(cover.shrink(24.), 55., 115., alpha(ACCENT, 63));
-        c.blur(cover.translate(vec2(0., 16.)), 28., 42., black(110));
-        c.fill(cover, 27., white(13));
-        c.stroke(cover, 27., 1.3, white(27));
+        if c.liquid() {
+            c.surface(cover, 27., Material::Pane, C::TRANSPARENT);
+        } else {
+            c.blur(cover.shrink(24.), 55., 115., alpha(ACCENT, 63));
+            c.blur(cover.translate(vec2(0., 16.)), 28., 42., black(110));
+            c.fill(cover, 27., white(13));
+            c.stroke(cover, 27., 1.3, white(27));
+        }
         let rows: Vec<_> = self
             .core
             .cards(&Query::Discover(src))
@@ -515,8 +531,12 @@ impl Desktop {
             72.,
         );
         let h = c.hit("start", pb);
-        c.fill(pb, 36., white((33. + h.hover * 17.) as u8));
-        c.stroke(pb, 36., 1.3, white((64. + h.hover * 40.) as u8));
+        if c.liquid() {
+            c.surface(pb, 36., Material::Selected, C::TRANSPARENT);
+        } else {
+            c.fill(pb, 36., white((33. + h.hover * 17.) as u8));
+            c.stroke(pb, 36., 1.3, white((64. + h.hover * 40.) as u8));
+        }
         let p = pos2(pb.left() + 36., pb.center().y);
         c.dot(p, 27., FG);
         if self.waiting.is_some() {
@@ -577,7 +597,7 @@ impl Desktop {
             C::from_rgb(94, 71, 61),
         ];
         let color = palette[i % 4];
-        c.fill(tb, 19., color);
+        c.fill(tb, 19., if c.liquid() { alpha(color, 131) } else { color });
         let size = tb.width();
         let p = tb.center();
         c.dot(p, size * 0.38, black(87));
@@ -688,7 +708,18 @@ impl Desktop {
                 },
             );
             let b = b.expand(1.3 * hit.hover - if hit.down { 2. } else { 0. });
-            if mode == 0 {
+            if c.liquid() && (mode == 0 || primary) {
+                c.surface(
+                    b,
+                    b.height() / 2.,
+                    if primary {
+                        Material::Selected
+                    } else {
+                        Material::Button
+                    },
+                    C::TRANSPARENT,
+                );
+            } else if mode == 0 {
                 c.fill(
                     b,
                     b.height() / 2.,
@@ -787,7 +818,7 @@ impl Desktop {
         let cy = b.center().y;
         let cx = b.center().x;
         if mode == 0 {
-            c.fill(b, 38., black(56));
+            c.surface(b, 38., Material::Input, black(56));
             c.stroke(b, 38., 1.35, white((52. + h.hover * 35.) as u8));
             let left = b.left() + offset;
             let span = b.width() - 2. * offset;
@@ -803,7 +834,15 @@ impl Desktop {
                     },
                     b.height(),
                 ));
-                c.fill(b.shrink(1.), 38., alpha(ACCENT, 60));
+                c.fill(
+                    b.shrink(1.),
+                    38.,
+                    if c.liquid() {
+                        white(34)
+                    } else {
+                        alpha(ACCENT, 60)
+                    },
+                );
                 c.restore(clip)
             }
             let phase = pos as f32 / 1000.;
@@ -820,7 +859,15 @@ impl Desktop {
                 c.fill(
                     center(ax, cy, 1.55, hh * 2.),
                     0.7,
-                    if x < frac { ACCENT } else { white(83) },
+                    if x < frac {
+                        if c.liquid() {
+                            FG
+                        } else {
+                            ACCENT
+                        }
+                    } else {
+                        white(83)
+                    },
                 )
             }
             let a = fmt_ms(pos);
@@ -828,7 +875,15 @@ impl Desktop {
             let aw = c.width(&a, 20., MED);
             let w = aw + c.width(&z, 20., MED) + 28.;
             let chip = center(cx, cy, w, 36.);
-            c.fill(chip, 12., C::from_rgb(12, 12, 14));
+            c.fill(
+                chip,
+                12.,
+                if c.liquid() {
+                    alpha(C::from_rgb(18, 36, 68), 212)
+                } else {
+                    C::from_rgb(12, 12, 14)
+                },
+            );
             c.stroke(chip, 12., 1.2, white(60));
             c.left(&a, chip.left() + 14., cy, 20., MED, FG);
             c.left(&z, chip.left() + 14. + aw, cy, 20., MED, DIM);
@@ -841,7 +896,7 @@ impl Desktop {
                 c.fill(
                     r(b.left(), cy - t / 2., b.width() * frac, t),
                     t * 0.5,
-                    if mode == 1 { ACCENT } else { FG },
+                    if mode == 1 && !c.liquid() { ACCENT } else { FG },
                 )
             }
             if h.hover > 0.03 {
@@ -929,8 +984,12 @@ impl Desktop {
         } else {
             ACCENT
         };
-        c.blur(v.shrink(22.), 68., 120., alpha(tint, 92));
-        c.blur(v.translate(vec2(0., 22.)), 27., 38., black(173));
+        if c.liquid() {
+            c.surface(v.expand(6.), 28., Material::Dock, C::TRANSPARENT);
+        } else {
+            c.blur(v.shrink(22.), 68., 120., alpha(tint, 92));
+            c.blur(v.translate(vec2(0., 22.)), 27., 38., black(173));
+        }
         c.album(art.as_ref(), v, 22.);
         if hit.click {
             self.go(Page::Now)
@@ -955,9 +1014,13 @@ impl Desktop {
     }
     pub(super) fn player_bar(&mut self, c: &mut Canvas) {
         let b = r(46., c.h - 111., c.w - 92., 92.);
-        c.blur(b.translate(vec2(0., 4.)), 46., 38., black(175));
-        c.fill(b, 46., C::from_rgb(35, 35, 39));
-        c.stroke(b, 46., 1.15, white(50));
+        if c.liquid() {
+            c.surface(b, 46., Material::Dock, C::TRANSPARENT);
+        } else {
+            c.blur(b.translate(vec2(0., 4.)), 46., 38., black(175));
+            c.fill(b, 46., C::from_rgb(35, 35, 39));
+            c.stroke(b, 46., 1.15, white(50));
+        }
         let cy = b.top() + 37.;
         let cover = square(b.left() + 46., b.center().y, 65.);
         let art = self.current_art();
@@ -1059,9 +1122,10 @@ impl Desktop {
             let x = right - 21. - (3 - i) as f32 * 49. - if i == 0 { 4. } else { 0. };
             let rect = center(x, cy, if i == 0 { 50. } else { 42. }, 36.);
             let h = c.hint(("audio", i), rect, tip);
-            c.fill(
+            c.surface(
                 rect,
                 12.,
+                Material::Button,
                 mix(C::from_rgb(49, 49, 54), C::from_gray(70), h.hover),
             );
             let tune = self.core.tune();
@@ -1138,33 +1202,35 @@ impl Desktop {
             ACCENT
         };
         let b = r(0., 0., c.w, c.h);
-        c.fill(b, 19., mix(BG, accent, 0.11));
-        let t = c.time as f32;
-        for (i, (x, y)) in [(0.27, 0.28), (0.73, 0.57), (0.31, 0.79)]
-            .into_iter()
-            .enumerate()
-        {
-            let k = t * 0.22 + i as f32 * 2.;
-            let width = c.h * 0.56;
-            let p = pos2((x + k.sin() * 0.05) * c.w, (y + k.cos() * 0.05) * c.h);
-            c.blur(
-                square(p.x, p.y, width),
-                width / 2.,
-                width * 0.95,
-                alpha(
-                    if i == 2 {
-                        mix(ACCENT, accent, 0.75)
-                    } else {
-                        accent
-                    },
-                    if i == 0 { 62 } else { 37 },
-                ),
-            )
+        if !c.liquid() {
+            c.fill(b, 19., mix(BG, accent, 0.11));
+            let t = c.time as f32;
+            for (i, (x, y)) in [(0.27, 0.28), (0.73, 0.57), (0.31, 0.79)]
+                .into_iter()
+                .enumerate()
+            {
+                let k = t * 0.22 + i as f32 * 2.;
+                let width = c.h * 0.56;
+                let p = pos2((x + k.sin() * 0.05) * c.w, (y + k.cos() * 0.05) * c.h);
+                c.blur(
+                    square(p.x, p.y, width),
+                    width / 2.,
+                    width * 0.95,
+                    alpha(
+                        if i == 2 {
+                            mix(ACCENT, accent, 0.75)
+                        } else {
+                            accent
+                        },
+                        if i == 0 { 62 } else { 37 },
+                    ),
+                )
+            }
         }
         self.drag_area(c, r(92., 8., c.w - 216., 62.), "drag-now");
         self.system_buttons(c);
         let close = square(48., 43., 46.);
-        c.fill(close, 23., white(18));
+        c.surface(close, 23., Material::Button, white(18));
         if c.btn("close-now", close, Icon::Down, 22., c.t("收起", "Collapse"))
             .click
         {
@@ -1178,6 +1244,10 @@ impl Desktop {
         let x = c.w * (0.5 - 0.27 * split);
         let size = (c.h - 450.).clamp(275., 510.).min(c.w * 0.395);
         let y = ((c.h - size - 255.) / 2.).max(75.);
+        if c.liquid() {
+            let controls = r(x - size * 0.5 - 26., y - 24., size + 52., size + 282.);
+            c.surface(controls, 37., Material::Pane, C::TRANSPARENT);
+        }
         if self.core.prefs.visualizer {
             for i in 0..102 {
                 let idx = (i as f32 / 101. * 31.).round() as usize;
@@ -1197,7 +1267,12 @@ impl Desktop {
             y + size / 2.,
             size * (0.88 + 0.12 * is_live + 0.015 * self.core.bands[2]),
         );
-        c.blur(cover.translate(vec2(0., 22.)), 38., 58., black(110));
+        if c.liquid() {
+            c.blur(cover.translate(vec2(0., 7.)), 27., 21., black(59));
+            c.stroke(cover.expand(1.), 26., 1., white(48));
+        } else {
+            c.blur(cover.translate(vec2(0., 22.)), 38., 58., black(110));
+        }
         c.album(art.as_ref(), cover, 25.);
         if c.hit("now-cover", cover).right {
             self.prompt(Popup::Menu {
@@ -1242,6 +1317,14 @@ impl Desktop {
         self.transport(c, x, ty + 172., 2, size / 2. - 12.);
         if split > 0.03 {
             let area = r(c.w * 0.49 + 75. * (1. - split), 92., c.w * 0.46, c.h - 196.);
+            if c.liquid() {
+                let mut panel = area.expand(18.);
+                panel.max.x = panel.right().min(c.w - 38.);
+                let opacity = c.p.opacity();
+                c.p.multiply_opacity(split);
+                c.surface(panel, 37., Material::Pane, C::TRANSPARENT);
+                c.p.set_opacity(opacity);
+            }
             self.full_lyrics(c, area, split)
         }
     }
@@ -1306,7 +1389,12 @@ impl Desktop {
                 c.fill(b, 13., white((h.hover * 14.) as u8))
             }
             let text_area = r(x, cy - size * 0.72, b.width() - 20., size * 1.44);
-            let color = white(((121. + scale * 124. + h.hover * 55.).min(255.) * edge) as u8);
+            let strength = if c.liquid() {
+                169. + scale * 86.
+            } else {
+                121. + scale * 124.
+            };
+            let color = white(((strength + h.hover * 55.).min(255.) * edge) as u8);
             let timed = active == i && self.core.prefs.words && !line.words.is_empty();
             if c.width(&line.text, font, BOLD) <= text_area.width() {
                 c.left(
@@ -1340,7 +1428,13 @@ impl Desktop {
                     r(x, cy + size * 0.61, b.width() - 22., size * 0.91),
                     size * 0.64,
                     MED,
-                    white(((100. + scale * 90.) * edge) as u8),
+                    white(
+                        ((if c.liquid() {
+                            141. + scale * 72.
+                        } else {
+                            100. + scale * 90.
+                        }) * edge) as u8,
+                    ),
                     false,
                 )
             }

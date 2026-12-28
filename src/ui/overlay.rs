@@ -93,6 +93,11 @@ fn capture_overlay(child: &Context, file: PathBuf) {
 }
 
 impl Overlays {
+    #[cfg(windows)]
+    pub(super) fn player_backdrop(&self, hwnd: Option<isize>, size: [u32; 2], radius: f32) -> bool {
+        self.composition.player(hwnd, size, radius)
+    }
+
     #[cfg(debug_assertions)]
     pub(super) fn capture_cockpit(&mut self, path: PathBuf) {
         self.cockpit.capture = Some(path);
@@ -288,6 +293,12 @@ impl Overlays {
                     .frame(Frame::NONE)
                     .show(child, |ui| {
                         let c = Canvas::new(ui, english, Some(scale));
+                        #[cfg(windows)]
+                        let c = {
+                            let mut c = c;
+                            c.glass = i != 0 && core.prefs.theme == AppTheme::LiquidGlass;
+                            c
+                        };
                         let area = r(0., 0., c.w, c.h);
                         let drag = c.drag(("overlay-drag", i), area);
                         #[cfg(windows)]

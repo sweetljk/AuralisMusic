@@ -9,6 +9,16 @@ const VIEWS: &[&str] = &[
     "local",
     "queue",
     "settings",
+    #[cfg(windows)]
+    "theme-glass",
+    #[cfg(windows)]
+    "theme-menu",
+    #[cfg(windows)]
+    "theme-fallback",
+    #[cfg(windows)]
+    "theme-classic",
+    #[cfg(windows)]
+    "theme-return",
     "project-link",
     "copy-project",
     "about-en",
@@ -71,6 +81,10 @@ pub struct Smoke {
     index: usize,
     pending: bool,
     project_action: bool,
+    #[cfg(windows)]
+    initial_theme: AppTheme,
+    #[cfg(windows)]
+    player_window: Option<isize>,
     raw: VecDeque<Vec<Event>>,
     started: Instant,
 }
@@ -126,6 +140,10 @@ impl Smoke {
             index: 0,
             pending: false,
             project_action: false,
+            #[cfg(windows)]
+            initial_theme: AppTheme::default(),
+            #[cfg(windows)]
+            player_window: None,
             raw: VecDeque::new(),
             started: Instant::now(),
         }
@@ -229,7 +247,37 @@ impl Smoke {
                 app.go(Page::Lists)
             }
             "queue" => app.go(Page::Queue),
-            "settings" => self.click(1134., 43.),
+            "settings" => {
+                #[cfg(windows)]
+                {
+                    self.initial_theme = app.core.prefs.theme;
+                }
+                self.click(1134., 43.)
+            }
+            #[cfg(windows)]
+            "theme-glass" => self.click(1140., 244.),
+            #[cfg(windows)]
+            "theme-menu" => app.prompt(Popup::Sources),
+            #[cfg(windows)]
+            "theme-fallback" => {
+                // Exercise the same path as an unavailable compositor without
+                // touching the system-wide transparency preference.
+                self.player_window = app.window.take();
+            }
+            #[cfg(windows)]
+            "theme-classic" => {
+                app.window = self.player_window.take();
+                self.click(1000., 244.)
+            }
+            #[cfg(windows)]
+            "theme-return" => self.click(
+                if self.initial_theme == AppTheme::LiquidGlass {
+                    1140.
+                } else {
+                    1000.
+                },
+                244.,
+            ),
             "project-link" => self.click(1080., 472.),
             "copy-project" => self.click(1124., 596.),
             "about-en" => {
@@ -489,6 +537,21 @@ impl Smoke {
             "now" => !app.core.lines.is_empty() && app.core.lyric_index().is_some(),
             "local" => app.selected.as_ref().is_some_and(|t| t.kind == Kind::Local),
             "settings" => app.page == Page::Settings,
+            #[cfg(windows)]
+            "theme-menu" => app.glass_active && matches!(app.popup, Popup::Sources),
+            #[cfg(windows)]
+            "theme-glass" | "theme-classic" | "theme-return" | "theme-fallback" => {
+                let expected = match name {
+                    "theme-glass" | "theme-fallback" => AppTheme::LiquidGlass,
+                    "theme-classic" => AppTheme::Classic,
+                    _ => self.initial_theme,
+                };
+                app.page == Page::Settings
+                    && app.core.prefs.theme == expected
+                    && app.glass_active == (expected == AppTheme::LiquidGlass)
+                    && (app.glass_active || !app.frost.allocated())
+                    && app.core.prefs.language == "zh"
+            }
             "project-link" | "copy-project" => self.project_action,
             "about-en" => {
                 app.page == Page::Settings && app.setting == 0 && app.core.prefs.language == "en"
@@ -652,6 +715,26 @@ impl Smoke {
             }) {
                 save_image(&self.root.join(format!("{name}.png")), &img);
                 self.verify(app, ctx, name);
+                #[cfg(windows)]
+                if matches!(name, "theme-glass" | "theme-fallback" | "theme-classic") {
+                    let w = img.width();
+                    let h = img.height();
+                    let clear = [(0, 0), (w - 1, 0), (0, h - 1), (w - 1, h - 1)]
+                        .iter()
+                        .all(|&p| img[p].a() == 0);
+                    // This space between the section heading and the search box
+                    // is painted by the window alone, at any display scaling.
+                    let px = img[(w * 45 / 100, h * 13 / 100)];
+                    let ok = match name {
+                        "theme-classic" => px == BG,
+                        "theme-fallback" => px.a() == 255 && px.b() > px.r(),
+                        _ => px.a() > 0 && px.b() > px.r(),
+                    };
+                    self.check(
+                        clear && ok,
+                        &format!("{name} corners and background {px:?}"),
+                    );
+                }
                 self.index += 1;
                 self.last = Instant::now();
                 self.pending = false;

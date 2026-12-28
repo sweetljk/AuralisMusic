@@ -524,7 +524,7 @@ impl Desktop {
                 let radius = if rounded { liquid::WINDOW_RADIUS } else { 0. };
                 let density = cv.ctx().pixels_per_point();
                 let pixels = (cv.rect(all).size() * density).round();
-                let native = self.overlay.player_backdrop(
+                let background = self.overlay.player_backdrop(
                     self.window,
                     [pixels.x as u32, pixels.y as u32],
                     radius * cv.s * density,
@@ -536,7 +536,7 @@ impl Desktop {
                 } else {
                     None
                 };
-                liquid::window(&cv, radius, native, tint);
+                liquid::window(&cv, radius, background, tint);
             }
         }
         if !cv.liquid() {

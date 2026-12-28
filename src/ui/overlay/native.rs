@@ -2,7 +2,9 @@
 //! clear winit's transparent flag when creating an extra viewport, even though
 //! the framebuffer contains premultiplied alpha. Enable DWM composition on
 //! the exact window bound for painting, independently of the main window.
+mod compat;
 use super::*;
+use crate::ui::liquid::Background;
 use windows_sys::Win32::Graphics::{
     Dwm::{DwmEnableBlurBehindWindow, DWM_BB_BLURREGION, DWM_BB_ENABLE, DWM_BLURBEHIND},
     Gdi::{CreateRectRgn, DeleteObject, WindowFromDC},
@@ -80,19 +82,26 @@ impl Host {
             if SetLayeredWindowAttributes(back, 0, 255, LWA_ALPHA) == 0 {
                 return Err(windows::core::Error::from_win32());
             }
-            let enabled = 1i32;
-            let result = DwmSetWindowAttribute(
-                back,
-                DWMWA_USE_HOSTBACKDROPBRUSH as u32,
-                std::ptr::from_ref(&enabled).cast(),
-                4,
-            );
-            windows::core::HRESULT(result).ok()?;
             if SetWindowSubclass(front as _, Some(follow_front), back as usize, 0) == 0 {
                 return Err(windows::core::Error::from_win32());
             }
             Ok(host)
         }
+    }
+    fn enable_modern(&self) -> WinResult<()> {
+        let enabled = 1i32;
+        // SAFETY: The host owns the HWND and the BOOL is valid for this call.
+        // Only Windows 11+ supports this attribute. Never require it for a
+        // compatibility surface.
+        let result = unsafe {
+            DwmSetWindowAttribute(
+                self.back as _,
+                DWMWA_USE_HOSTBACKDROPBRUSH as u32,
+                std::ptr::from_ref(&enabled).cast(),
+                std::mem::size_of_val(&enabled) as u32,
+            )
+        };
+        windows::core::HRESULT(result).ok()
     }
     fn position(&self) {
         // SAFETY: The owning Pane holds the window until its target is closed.
@@ -173,8 +182,34 @@ impl Drop for Host {
         }
     }
 }
+// This DWM call enables per-pixel WGL alpha. It does not supply the blur
+// on current Windows versions and must not be gated on compositor support.
+fn enable_alpha(hwnd: RawWindow) {
+    // SAFETY: The HWND is borrowed on its UI thread. DWM copies the region.
+    unsafe {
+        let region = CreateRectRgn(0, 0, -1, -1);
+        if !region.is_null() {
+            let params = DWM_BLURBEHIND {
+                dwFlags: DWM_BB_ENABLE | DWM_BB_BLURREGION,
+                fEnable: 1,
+                hRgnBlur: region,
+                fTransitionOnMaximized: 0,
+            };
+            DwmEnableBlurBehindWindow(hwnd, &params);
+            DeleteObject(region);
+        }
+    }
+}
+
+fn effects_enabled() -> bool {
+    windows::UI::ViewManagement::UISettings::new()
+        .and_then(|settings| settings.AdvancedEffectsEnabled())
+        .unwrap_or(false)
+}
+
 struct Pane {
     host: Host,
+    background: Background,
     target: DesktopWindowTarget,
     surface: SpriteVisual,
     shape: CompositionRoundedRectangleGeometry,
@@ -188,16 +223,28 @@ impl Drop for Pane {
 struct Controller {
     panes: [Option<Pane>; 3], // song card, island, main window
     window: Option<(isize, [u32; 2], u32, Instant)>,
+    background: Background,
+    preference: compat::Preference,
     ui: Option<Compositor>,
     queue: Option<DispatcherQueueController>,
 }
 impl Controller {
-    fn resize(&mut self, hwnd: isize, id: usize, size: [u32; 2], radius: f32) -> WinResult<()> {
+    fn resize(
+        &mut self,
+        hwnd: isize,
+        id: usize,
+        size: [u32; 2],
+        radius: f32,
+    ) -> WinResult<Background> {
         // Respect Windows' transparency preference. The GL pass already
         // draws a translucent lens even when the native blur is unavailable.
-        if !windows::UI::ViewManagement::UISettings::new()?.AdvancedEffectsEnabled()? {
+        if id == 3 && compat::high_contrast() {
             self.panes[id - 1] = None;
-            return Ok(());
+            return Ok(Background::HighContrast);
+        }
+        if self.preference == compat::Preference::Transparent || !effects_enabled() {
+            self.panes[id - 1] = None;
+            return Ok(Background::Translucent);
         }
         if self.ui.is_none() {
             if self.queue.is_none() && DispatcherQueue::GetForCurrentThread().is_err() {
@@ -216,6 +263,13 @@ impl Controller {
         if pane.as_ref().is_none_or(|p| p.host.front != hwnd) {
             *pane = None;
             let host = Host::new(hwnd, id != 3)?;
+            let background = self.preference.select(
+                || host.enable_modern().is_ok(),
+                || compat::enable_brush(host.back as _),
+            );
+            if background == Background::Translucent {
+                return Ok(background);
+            }
             let interop = ui.cast::<ICompositorDesktopInterop>()?;
             // SAFETY: The host is owned on this thread and outlives the target.
             let target = unsafe { interop.CreateDesktopWindowTarget(HWND(host.back), false)? };
@@ -228,6 +282,7 @@ impl Controller {
             target.SetRoot(&surface)?;
             *pane = Some(Pane {
                 host,
+                background,
                 target,
                 surface,
                 shape,
@@ -241,7 +296,16 @@ impl Controller {
         pane.surface.SetSize(Vector2 { X: w, Y: h })?;
         // Blend back a little detail. The system blur alone softens even
         // broad contours, especially at the scale of a full player window.
-        pane.surface.SetOpacity(if id == 3 { 0.86 } else { 0.85 })?;
+        // Leave 45% of the real desktop visible behind the legacy brush
+        // even if a driver accepts the policy but supplies a black texture.
+        pane.surface
+            .SetOpacity(if pane.background == Background::LegacyBlur {
+                0.55
+            } else if id == 3 {
+                0.86
+            } else {
+                0.85
+            })?;
         pane.shape.SetOffset(Vector2 { X: inset, Y: inset })?;
         pane.shape.SetSize(Vector2 {
             X: (w - 2. * inset).max(0.),
@@ -249,7 +313,13 @@ impl Controller {
         })?;
         pane.shape.SetCornerRadius(Vector2 { X: rad, Y: rad })?;
         pane.host.position();
-        Ok(())
+        Ok(pane.background)
+    }
+
+    fn clear_player(&mut self) {
+        self.panes[2] = None;
+        self.window = None;
+        self.background = Background::Translucent;
     }
 }
 impl Drop for Controller {
@@ -268,31 +338,37 @@ pub(super) struct Backdrop(Arc<Mutex<Controller>>);
 impl Backdrop {
     // Only mutate Composition on the UI thread. Recheck system transparency
     // at a low cadence and keep the brush alive across frames and page changes.
-    pub(super) fn player(&self, hwnd: Option<isize>, size: [u32; 2], radius: f32) -> bool {
+    pub(super) fn player(&self, hwnd: Option<isize>, size: [u32; 2], radius: f32) -> Background {
         let mut controller = self.0.lock();
         let Some(hwnd) = hwnd else {
-            controller.panes[2] = None;
-            controller.window = None;
-            return false;
+            controller.clear_player();
+            return controller.background;
         };
         if size[0] < 2 || size[1] < 2 {
-            return false;
+            return controller.background;
         }
-        if controller
-            .window
-            .is_none_or(|(front, old_size, rad, time)| {
-                front != hwnd
-                    || old_size != size
-                    || rad != radius.to_bits()
-                    || time.elapsed() > Duration::from_secs(2)
-            })
-        {
-            controller.window = Some((hwnd, size, radius.to_bits(), Instant::now()));
-            if controller.resize(hwnd, 3, size, radius).is_err() {
-                controller.panes[2] = None;
+        match controller.window {
+            Some((front, old_size, rad, time)) if front == hwnd => {
+                if old_size == size
+                    && rad == radius.to_bits()
+                    && time.elapsed() < Duration::from_secs(2)
+                {
+                    return controller.background;
+                }
+            }
+            _ => {
+                controller.clear_player();
+                enable_alpha(hwnd as _);
             }
         }
-        controller.panes[2].is_some()
+        controller.background = controller
+            .resize(hwnd, 3, size, radius)
+            .unwrap_or_else(|_| {
+                controller.panes[2] = None;
+                Background::Translucent
+            });
+        controller.window = Some((hwnd, size, radius.to_bits(), Instant::now()));
+        controller.background
     }
 
     pub(super) fn hide(&self, active: [bool; OVERLAY_COUNT]) {
@@ -317,17 +393,7 @@ impl Backdrop {
                 if hwnd.is_null() {
                     return;
                 }
-                let region = CreateRectRgn(0, 0, -1, -1);
-                if !region.is_null() {
-                    let params = DWM_BLURBEHIND {
-                        dwFlags: DWM_BB_ENABLE | DWM_BB_BLURREGION,
-                        fEnable: 1,
-                        hRgnBlur: region,
-                        fTransitionOnMaximized: 0,
-                    };
-                    DwmEnableBlurBehindWindow(hwnd, &params);
-                    DeleteObject(region);
-                }
+                enable_alpha(hwnd);
                 if index != 0 && index < OVERLAY_COUNT {
                     let mut controller = manager.lock();
                     if controller

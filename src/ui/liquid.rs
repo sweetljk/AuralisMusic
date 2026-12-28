@@ -174,13 +174,40 @@ fn pool(x: f32, y: f32, cx: f32, cy: f32, wx: f32, wy: f32) -> f32 {
         .powi(2)
 }
 
-pub(super) fn window(c: &Canvas, radius: f32, native: bool, tint: Option<C>) {
+// Blur and per-pixel transparency are independent capabilities. Only an
+// explicit accessibility request should make the glass film opaque.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub(super) enum Background {
+    Desktop,
+    LegacyBlur,
+    #[default]
+    Translucent,
+    HighContrast,
+}
+
+impl Background {
+    fn film(self, rgb: C, y: f32) -> C {
+        let top = (1. - y / 0.34).max(0.);
+        let bottom = ((y - 0.63) / 0.37).max(0.);
+        let shade = 0.78 * top + 0.33 * bottom;
+        let (opacity, boost, darken) = match self {
+            Self::Desktop => (117., 80., 0.22),
+            Self::LegacyBlur => (139., 69., 0.29),
+            // Keep lettering legible over a sharp background. Tint just the
+            // background, leaving text, artwork and controls at full opacity.
+            Self::Translucent => (167., 51., 0.38),
+            Self::HighContrast => return mix(rgb, NIGHT, 0.68),
+        };
+        let tint = mix(rgb, NIGHT, darken + 0.54 * shade);
+        alpha(tint, (opacity + boost * shade) as u8)
+    }
+}
+
+pub(super) fn window(c: &Canvas, radius: f32, background: Background, tint: Option<C>) {
     let frame = r(0., 0., c.w, c.h);
     let bounds = c.rect(frame);
     let radius_px = radius * c.s;
     film(&c.p, bounds, radius_px, |x, y| {
-        // Transmit desktop colors. On a system with effects disabled, the
-        // same indigo/rose lighting becomes an opaque, legible fallback.
         let mut rgb = mix(C::from_rgb(18, 49, 92), C::from_rgb(8, 17, 39), y);
         rgb = mix(
             rgb,
@@ -200,17 +227,7 @@ pub(super) fn window(c: &Canvas, radius: f32, native: bool, tint: Option<C>) {
         if let Some(color) = tint {
             rgb = mix(rgb, color, 0.37 * pool(x, y, 0.25, 0.41, 0.63, 0.81));
         }
-        if native {
-            // Give white controls headroom on bright windows while leaving
-            // the middle of the glass clear enough to see larger contours.
-            let top = (1. - y / 0.34).max(0.);
-            let bottom = ((y - 0.63) / 0.37).max(0.);
-            let shade = 0.78 * top + 0.33 * bottom;
-            let tint = mix(rgb, NIGHT, 0.22 + 0.54 * shade);
-            alpha(tint, (117. + 80. * shade) as u8)
-        } else {
-            rgb
-        }
+        background.film(rgb, y)
     });
     rim(c, frame, radius, 1.25);
 }
@@ -268,4 +285,26 @@ pub(super) fn surface(c: &Canvas, b: Rect, radius: f32, kind: Material) {
         });
     }
     rim(c, b, rad, power);
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn glass_without_blur_still_transmits_desktop_pixels() {
+        use Background::*;
+        assert_eq!(Background::default(), Translucent);
+        for row in 0..=100 {
+            let y = row as f32 / 100.;
+            for color in [C::WHITE, C::BLACK, C::from_rgb(61, 137, 222)] {
+                let opacity = |b: Background| b.film(color, y).a();
+                assert!((117..=179).contains(&opacity(Desktop)));
+                assert!(opacity(Desktop) < opacity(LegacyBlur));
+                assert!(opacity(LegacyBlur) < opacity(Translucent));
+                assert!(opacity(Translucent) <= 207);
+                assert_eq!(opacity(HighContrast), 255);
+            }
+        }
+    }
 }

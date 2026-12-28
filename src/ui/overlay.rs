@@ -94,7 +94,12 @@ fn capture_overlay(child: &Context, file: PathBuf) {
 
 impl Overlays {
     #[cfg(windows)]
-    pub(super) fn player_backdrop(&self, hwnd: Option<isize>, size: [u32; 2], radius: f32) -> bool {
+    pub(super) fn player_backdrop(
+        &self,
+        hwnd: Option<isize>,
+        size: [u32; 2],
+        radius: f32,
+    ) -> liquid::Background {
         self.composition.player(hwnd, size, radius)
     }
 

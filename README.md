@@ -1,4 +1,4 @@
-# AuralisMusic 1.8.7
+# AuralisMusic 1.8.8
 
 <img src="assets/logo.png" alt="AuralisMusic" width="168">
 
@@ -24,7 +24,11 @@ Adapted from Sorihiko/DangoMusic under GPL-3.0.
 
 Windows 版可在「设置 → 通用 → 界面 → 主题」中切换「经典黑」和「液态玻璃」。初次使用和旧版升级时默认显示经典黑。选中主题后立即生效，重启后保持上次选择。英文界面对应 **Settings → General → Interface → Theme**。
 
-液态玻璃会在播放页、歌词、歌单、设置和菜单中显示半透明面板与随鼠标变化的边缘高光。歌曲卡片和灵动岛沿用各自的透明度，桌面歌词继续保持无底色。支持背景模糊的 Windows 11 电脑上，开启系统的「透明效果」后可透过主窗口看到经过柔化的桌面和其他窗口。系统不提供模糊时，主窗口会使用不透明的蓝紫渐变。菜单在支持的显卡上会单独柔化下层内容。
+液态玻璃会在播放页、歌词、歌单、设置和菜单中显示半透明面板与随鼠标变化的边缘高光。歌曲卡片和灵动岛沿用各自的透明度，桌面歌词继续保持无底色。菜单在支持的显卡上会单独柔化下层内容。
+
+在 Windows 11 上优先使用系统背景画刷，Windows 10 上自动尝试兼容模糊。若系统关闭了「透明效果」或不提供模糊，主窗口仍使用半透明底色，可以看到后面的桌面和窗口。文字、封面和按钮的清晰度不受背景透明度影响。系统开启高对比度时使用实色背景。
+
+如果某些显卡驱动下模糊显示异常，可在启动前将当前进程的环境变量 `AURALIS_BACKDROP` 设为 `transparent`，只保留半透明。设为 `legacy` 可单独测试兼容模糊，默认自动选择。
 
 ### Linux x86_64
 
@@ -145,7 +149,7 @@ bash scripts/check-linux.sh --formats --ui
 
 可用 `-MingwBin 'D:\mingw64\bin'` 指定编译工具目录。原工作目录若已有 `.tools`，脚本会优先读取其中的本地工具及 `build.json` 配置。依赖已缓存时可执行 `.\build.ps1 -Offline -Check -Pack`。脚本只在构建进程中调整环境，退出后还原。只编译时也可直接运行 `cargo build --release --locked`，输出在 `target\release`。
 
-每次成功运行 `build.ps1` 都会在 `dist\archives` 保存一份带版本号的源码压缩包，例如 `AuralisMusic-1.8.7-windows-source.zip`。同版本再次构建时，若压缩包内容不同，文件名会追加摘要以保留之前的备份。直接运行 Cargo 只会编译程序。
+每次成功运行 `build.ps1` 都会在 `dist\archives` 保存一份带版本号的源码压缩包，例如 `AuralisMusic-1.8.8-windows-source.zip`。同版本再次构建时，若压缩包内容不同，文件名会追加摘要以保留之前的备份。直接运行 Cargo 只会编译程序。
 
 | 构建参数 | 行为 |
 | --- | --- |

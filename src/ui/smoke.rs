@@ -727,7 +727,7 @@ impl Smoke {
                     let px = img[(w * 45 / 100, h * 13 / 100)];
                     let ok = match name {
                         "theme-classic" => px == BG,
-                        "theme-fallback" => px.a() == 255 && px.b() > px.r(),
+                        "theme-fallback" => (160..=219).contains(&px.a()) && px.b() > px.r(),
                         _ => px.a() > 0 && px.b() > px.r(),
                     };
                     self.check(

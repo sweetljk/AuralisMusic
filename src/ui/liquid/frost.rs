@@ -1,5 +1,5 @@
 //! Blur and bend the player's own pixels under open menus. All samples stay
-//! on the GPU. The desktop underneath the player is handled separately by DWM.
+//! on the GPU. The desktop underneath the player is handled by the system compositor.
 use super::{Canvas, Rect};
 use eframe::{egui, egui_glow, glow as gl};
 use gl::HasContext;

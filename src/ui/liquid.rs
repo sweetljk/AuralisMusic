@@ -10,7 +10,16 @@ pub(super) const WINDOW_RADIUS: f32 = 40.;
 const ICE: C = C::from_rgb(210, 233, 255);
 const NIGHT: C = C::from_rgb(8, 19, 43);
 
-pub(super) fn window_handle(cc: &eframe::CreationContext<'_>) -> Option<isize> {
+#[cfg(target_os = "linux")]
+mod linux;
+#[cfg(target_os = "linux")]
+pub(super) use linux::{window_handle, PlayerWindow};
+
+#[cfg(windows)]
+pub(super) type PlayerWindow = Option<isize>;
+
+#[cfg(windows)]
+pub(super) fn window_handle(cc: &eframe::CreationContext<'_>) -> PlayerWindow {
     use raw_window_handle::{HasWindowHandle, RawWindowHandle};
     match cc.window_handle().ok()?.as_raw() {
         RawWindowHandle::Win32(handle) => Some(handle.hwnd.get()),
@@ -174,15 +183,15 @@ fn pool(x: f32, y: f32, cx: f32, cy: f32, wx: f32, wy: f32) -> f32 {
         .powi(2)
 }
 
-// Blur and per-pixel transparency are independent capabilities. Only an
-// explicit accessibility request should make the glass film opaque.
+// A compositor may blend individual pixels without supporting blur.
+// Use an opaque film for high contrast or a non-composited X server.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub(super) enum Background {
     Desktop,
     LegacyBlur,
     #[default]
     Translucent,
-    HighContrast,
+    Opaque,
 }
 
 impl Background {
@@ -196,7 +205,7 @@ impl Background {
             // Keep lettering legible over a sharp background. Tint just the
             // background, leaving text, artwork and controls at full opacity.
             Self::Translucent => (167., 51., 0.38),
-            Self::HighContrast => return mix(rgb, NIGHT, 0.68),
+            Self::Opaque => return mix(rgb, NIGHT, 0.68),
         };
         let tint = mix(rgb, NIGHT, darken + 0.54 * shade);
         alpha(tint, (opacity + boost * shade) as u8)
@@ -303,7 +312,7 @@ mod tests {
                 assert!(opacity(Desktop) < opacity(LegacyBlur));
                 assert!(opacity(LegacyBlur) < opacity(Translucent));
                 assert!(opacity(Translucent) <= 207);
-                assert_eq!(opacity(HighContrast), 255);
+                assert_eq!(opacity(Opaque), 255);
             }
         }
     }

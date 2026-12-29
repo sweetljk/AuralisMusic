@@ -362,7 +362,6 @@ fn overlay_positions<'de, D: serde::Deserializer<'de>>(
     Ok(std::array::from_fn(|_| entries.next().flatten()))
 }
 
-#[cfg(windows)]
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum AppTheme {
@@ -382,7 +381,6 @@ pub struct Settings {
     pub order: Order,
     pub coverflow: bool,
     pub language: String,
-    #[cfg(windows)]
     pub theme: AppTheme,
     pub device_name: String,
     pub words: bool,
@@ -429,7 +427,6 @@ impl Default for Settings {
             order: Order::Loop,
             coverflow: false,
             language: "zh".into(),
-            #[cfg(windows)]
             theme: AppTheme::default(),
             device_name: String::new(),
             words: true,
@@ -536,7 +533,6 @@ pub fn fmt_ms(ms: u64) -> String {
 #[cfg(test)]
 mod overlay_tests {
     use super::*;
-    #[cfg(windows)]
     #[test]
     fn theme_is_backward_compatible_and_independent_of_player_options() {
         for value in [

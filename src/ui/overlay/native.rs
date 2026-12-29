@@ -240,7 +240,7 @@ impl Controller {
         // draws a translucent lens even when the native blur is unavailable.
         if id == 3 && compat::high_contrast() {
             self.panes[id - 1] = None;
-            return Ok(Background::HighContrast);
+            return Ok(Background::Opaque);
         }
         if self.preference == compat::Preference::Transparent || !effects_enabled() {
             self.panes[id - 1] = None;

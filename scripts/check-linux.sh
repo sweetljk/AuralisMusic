@@ -19,6 +19,7 @@ done
 python3 -c 'import dbus, gi'
 cargo test --locked --no-run
 if $ui; then
+    python3 -c 'import Xlib'
     command -v parec >/dev/null || { echo "Missing tool: parec" >&2; exit 2; }
     cargo build --locked
 fi
@@ -71,7 +72,7 @@ pulseaudio -n --daemonize=no --exit-idle-time=-1 --disable-shm=yes --use-pid-fil
     --load="module-null-sink sink_name=alpha sink_properties=device.description=Alpha" \
     --load="module-null-sink sink_name=beta sink_properties=device.description=Beta" >"$results/pulse.log" 2>&1 &
 openbox >"$results/wm.log" 2>&1 &
-xcompmgr -a >"$results/compositor.log" 2>&1 &
+xcompmgr -n >"$results/compositor.log" 2>&1 &
 python3 scripts/linux/mpris.py >"$results/mpris.log" 2>&1 &
 for _ in $(seq 1 80); do
     if grep -q ready "$results/mpris.log" && pactl info >/dev/null 2>&1; then break; fi
@@ -85,6 +86,8 @@ echo 'pcm.!default { type null }' > "$XDG_RUNTIME_DIR/null.conf"
 PULSE_SERVER="unix:$XDG_RUNTIME_DIR/unavailable" ALSA_CONFIG_PATH="$XDG_RUNTIME_DIR/null.conf" \
     cargo test --offline --locked alsa_fallback -- --ignored --nocapture
 if "$ui"; then
+    unset AURALIS_BACKDROP
+    python3 -B scripts/linux/glass.py "$CARGO_TARGET_DIR/debug/AuralisMusic" "$results/glass"
     python3 scripts/linux/continuity.py "$CARGO_TARGET_DIR/debug/AuralisMusic"
     export case_dir="$results/ui"
     mkdir -p "$case_dir/audio"

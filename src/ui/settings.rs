@@ -210,14 +210,7 @@ impl Desktop {
         let en = c.english;
         let sections = if en {
             [
-                (
-                    "General",
-                    if cfg!(windows) {
-                        "Theme, language and window"
-                    } else {
-                        "Language and window"
-                    },
-                ),
+                ("General", "Theme, language and window"),
                 ("Playback", "Volume, sound and quality"),
                 ("Lyrics", "Timed, desktop and cockpit"),
                 ("On-screen", "Song card and Dynamic Island"),
@@ -225,14 +218,7 @@ impl Desktop {
             ]
         } else {
             [
-                (
-                    "通用",
-                    if cfg!(windows) {
-                        "主题、语言和窗口"
-                    } else {
-                        "语言和窗口"
-                    },
-                ),
+                ("通用", "主题、语言和窗口"),
                 ("播放设置", "音量、音质和音效"),
                 ("歌词", "逐字、桌面和驾驶舱歌词"),
                 ("屏幕显示", "歌曲卡片、灵动岛"),
@@ -343,20 +329,12 @@ impl Desktop {
         match self.setting {
             0 => {
                 // Keep the About group reachable at the original window height.
-                #[cfg(windows)]
-                {
-                    f.row_height = ROW * 0.75;
-                }
+                f.row_height = ROW * 0.75;
                 f.group(
-                    if cfg!(windows) { 4 } else { 3 },
+                    4,
                     t!("界面", "Interface"),
-                    if cfg!(windows) {
-                        t!("主题、语言和窗口", "Theme, language and window")
-                    } else {
-                        t!("语言和窗口", "Language and window")
-                    },
+                    t!("主题、语言和窗口", "Theme, language and window"),
                 );
-                #[cfg(windows)]
                 {
                     let mut theme = usize::from(prefs.theme == AppTheme::LiquidGlass);
                     if f.choice(

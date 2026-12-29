@@ -11,7 +11,6 @@ fn panel(c: &Canvas, b: Rect) {
 }
 fn dim(c: &Canvas) {
     let screen = r(0., 0., c.w, c.h);
-    #[cfg(windows)]
     if c.liquid() {
         let max = c.ui.input(|i| i.viewport().maximized.unwrap_or(false));
         c.fill(

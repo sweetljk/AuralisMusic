@@ -1,7 +1,7 @@
 //! Winit handles alpha blending, window level and the X Shape input region.
 //! Ask compatible compositors to blur only the rounded glass surface.
 use super::*;
-use crate::linux::{composited, with_display};
+use crate::linux::{composited, rounded_region, with_display};
 use std::{
     cell::Cell,
     sync::{Arc, OnceLock},
@@ -199,18 +199,6 @@ fn window(c: &RustConnection, root: Window, title: &str) -> Option<Window> {
     None
 }
 
-fn rounded(width: u32, height: u32, radius: f32) -> Vec<u32> {
-    let mut region = Vec::new();
-    let r = radius.min(width.min(height) as f32 / 2.);
-    for y in 0..height {
-        let d = (r - (y.min(height - y - 1) as f32 + 0.5)).max(0.);
-        let x = (r - (r * r - d * d).max(0.).sqrt()).round() as u32;
-        if width > 2 * x {
-            region.extend_from_slice(&[x, y, width - 2 * x, 1]);
-        }
-    }
-    region
-}
 fn shape(c: &RustConnection, w: Window, rects: &[Rectangle]) -> Option<()> {
     c.shape_rectangles(
         SO::SET,
@@ -327,7 +315,7 @@ impl Backdrop {
                 } else {
                     size.y / 2.
                 };
-                let region = rounded(size.x.round() as u32, size.y.round() as u32, radius);
+                let region = rounded_region([size.x.round() as u32, size.y.round() as u32], radius);
                 if !alpha {
                     let rects = region
                         .as_chunks::<4>()
@@ -411,9 +399,13 @@ mod tests {
 
     #[test]
     fn blur_does_not_cover_transparent_corners() {
-        let regions = rounded(245, 48, 24.);
+        let regions = rounded_region([245, 48], 24.);
         assert!(regions[0] > 0);
-        assert_eq!(&regions[24 * 4..25 * 4], &[0, 24, 245, 1]);
+        assert!(regions
+            .as_chunks::<4>()
+            .0
+            .iter()
+            .any(|&[x, y, w, h]| x == 0 && w == 245 && y <= 24 && y + h > 24));
         assert!(regions
             .as_chunks::<4>()
             .0

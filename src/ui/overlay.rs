@@ -297,13 +297,8 @@ impl Overlays {
                 CentralPanel::default()
                     .frame(Frame::NONE)
                     .show(child, |ui| {
-                        let c = Canvas::new(ui, english, Some(scale));
-                        #[cfg(windows)]
-                        let c = {
-                            let mut c = c;
-                            c.glass = i != 0 && core.prefs.theme == AppTheme::LiquidGlass;
-                            c
-                        };
+                        let mut c = Canvas::new(ui, english, Some(scale));
+                        c.glass = i != 0 && core.prefs.theme == AppTheme::LiquidGlass;
                         let area = r(0., 0., c.w, c.h);
                         let drag = c.drag(("overlay-drag", i), area);
                         #[cfg(windows)]

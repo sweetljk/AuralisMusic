@@ -9,15 +9,10 @@ const VIEWS: &[&str] = &[
     "local",
     "queue",
     "settings",
-    #[cfg(windows)]
     "theme-glass",
-    #[cfg(windows)]
     "theme-menu",
-    #[cfg(windows)]
     "theme-fallback",
-    #[cfg(windows)]
     "theme-classic",
-    #[cfg(windows)]
     "theme-return",
     "project-link",
     "copy-project",
@@ -81,10 +76,8 @@ pub struct Smoke {
     index: usize,
     pending: bool,
     project_action: bool,
-    #[cfg(windows)]
     initial_theme: AppTheme,
-    #[cfg(windows)]
-    player_window: Option<isize>,
+    player_window: liquid::PlayerWindow,
     raw: VecDeque<Vec<Event>>,
     started: Instant,
 }
@@ -140,10 +133,8 @@ impl Smoke {
             index: 0,
             pending: false,
             project_action: false,
-            #[cfg(windows)]
             initial_theme: AppTheme::default(),
-            #[cfg(windows)]
-            player_window: None,
+            player_window: Default::default(),
             raw: VecDeque::new(),
             started: Instant::now(),
         }
@@ -248,28 +239,21 @@ impl Smoke {
             }
             "queue" => app.go(Page::Queue),
             "settings" => {
-                #[cfg(windows)]
-                {
-                    self.initial_theme = app.core.prefs.theme;
-                }
+                self.initial_theme = app.core.prefs.theme;
                 self.click(1134., 43.)
             }
-            #[cfg(windows)]
             "theme-glass" => self.click(1140., 244.),
-            #[cfg(windows)]
             "theme-menu" => app.prompt(Popup::Sources),
-            #[cfg(windows)]
             "theme-fallback" => {
                 // Exercise the same path as an unavailable compositor without
                 // touching the system-wide transparency preference.
-                self.player_window = app.window.take();
+                app.window_background([0, 0], 0., 1.);
+                std::mem::swap(&mut self.player_window, &mut app.window);
             }
-            #[cfg(windows)]
             "theme-classic" => {
-                app.window = self.player_window.take();
+                std::mem::swap(&mut self.player_window, &mut app.window);
                 self.click(1000., 244.)
             }
-            #[cfg(windows)]
             "theme-return" => self.click(
                 if self.initial_theme == AppTheme::LiquidGlass {
                     1140.
@@ -537,9 +521,7 @@ impl Smoke {
             "now" => !app.core.lines.is_empty() && app.core.lyric_index().is_some(),
             "local" => app.selected.as_ref().is_some_and(|t| t.kind == Kind::Local),
             "settings" => app.page == Page::Settings,
-            #[cfg(windows)]
             "theme-menu" => app.glass_active && matches!(app.popup, Popup::Sources),
-            #[cfg(windows)]
             "theme-glass" | "theme-classic" | "theme-return" | "theme-fallback" => {
                 let expected = match name {
                     "theme-glass" | "theme-fallback" => AppTheme::LiquidGlass,
@@ -715,7 +697,6 @@ impl Smoke {
             }) {
                 save_image(&self.root.join(format!("{name}.png")), &img);
                 self.verify(app, ctx, name);
-                #[cfg(windows)]
                 if matches!(name, "theme-glass" | "theme-fallback" | "theme-classic") {
                     let w = img.width();
                     let h = img.height();

@@ -2,7 +2,6 @@ mod browse;
 mod canvas;
 mod deck;
 mod hotkeys;
-#[cfg(windows)]
 mod liquid;
 mod overlay;
 mod panels;
@@ -152,11 +151,8 @@ pub struct Desktop {
     muted: f32,
     shortcuts: hotkeys::Global,
     overlay: overlay::Overlays,
-    #[cfg(windows)]
-    window: Option<isize>,
-    #[cfg(windows)]
+    window: liquid::PlayerWindow,
     glass_active: bool,
-    #[cfg(windows)]
     frost: liquid::Frost,
     last_size: Option<[f32; 2]>,
     fade: f32,
@@ -218,11 +214,8 @@ impl Desktop {
             muted: 0.2,
             shortcuts: Default::default(),
             overlay: Default::default(),
-            #[cfg(windows)]
             window: liquid::window_handle(cc),
-            #[cfg(windows)]
             glass_active: false,
-            #[cfg(windows)]
             frost: liquid::Frost::default(),
             last_size: None,
             fade: 1.,
@@ -497,6 +490,22 @@ impl Desktop {
         let s = self.core.song.as_ref()?;
         self.core.art.get(&s.cover, s.src)
     }
+    fn window_background(
+        &mut self,
+        size: [u32; 2],
+        radius: f32,
+        _scale: f32,
+    ) -> liquid::Background {
+        #[cfg(windows)]
+        {
+            self.overlay
+                .player_backdrop(self.window.filter(|_| size != [0, 0]), size, radius)
+        }
+        #[cfg(target_os = "linux")]
+        {
+            self.window.apply(size, radius, _scale)
+        }
+    }
     fn paint(&mut self, ui: &mut Ui) {
         let mut cv = Canvas::new(ui, self.core.prefs.language == "en", None);
         let all = r(0., 0., cv.w, cv.h);
@@ -505,39 +514,37 @@ impl Desktop {
             self.last_size = Some([all.width() * cv.s, all.height() * cv.s])
         }
         #[cfg(target_os = "linux")]
-        let rounded = !max && crate::linux::composited();
+        let rounded = !max && self.window.can_blend();
         #[cfg(windows)]
         let rounded = !max;
-        #[cfg(windows)]
-        {
-            cv.glass = self.core.prefs.theme == AppTheme::LiquidGlass;
-            if cv.glass != self.glass_active {
-                liquid::visuals(cv.ctx(), cv.glass);
-                self.glass_active = cv.glass;
-                if !cv.glass {
-                    self.overlay.player_backdrop(None, [0, 0], 0.);
-                    self.frost.release_after_frame(&cv);
-                }
+        cv.glass = self.core.prefs.theme == AppTheme::LiquidGlass;
+        if cv.glass != self.glass_active {
+            liquid::visuals(cv.ctx(), cv.glass);
+            self.glass_active = cv.glass;
+            if !cv.glass {
+                self.window_background([0, 0], 0., 1.);
+                self.frost.release_after_frame(&cv);
             }
-            if cv.glass {
-                cv.frost = Some(self.frost.clone());
-                let radius = if rounded { liquid::WINDOW_RADIUS } else { 0. };
-                let density = cv.ctx().pixels_per_point();
-                let pixels = (cv.rect(all).size() * density).round();
-                let background = self.overlay.player_backdrop(
-                    self.window,
-                    [pixels.x as u32, pixels.y as u32],
-                    radius * cv.s * density,
-                );
-                let tint = if self.core.prefs.accent_from_cover
-                    && matches!(self.page, Page::Home | Page::Now)
-                {
-                    self.current_art().map(|art| art.accent)
-                } else {
-                    None
-                };
-                liquid::window(&cv, radius, background, tint);
-            }
+        }
+        if cv.glass {
+            cv.frost = Some(self.frost.clone());
+            let radius = if rounded { liquid::WINDOW_RADIUS } else { 0. };
+            let density = cv.ctx().pixels_per_point();
+            let pixels = (cv.rect(all).size() * density).round();
+            let background = self.window_background(
+                [pixels.x as u32, pixels.y as u32],
+                radius * cv.s * density,
+                cv.ui
+                    .input(|i| i.viewport().native_pixels_per_point.unwrap_or(density)),
+            );
+            let tint = if self.core.prefs.accent_from_cover
+                && matches!(self.page, Page::Home | Page::Now)
+            {
+                self.current_art().map(|art| art.accent)
+            } else {
+                None
+            };
+            liquid::window(&cv, radius, background, tint);
         }
         if !cv.liquid() {
             cv.fill(all, if rounded { 19. } else { 0. }, BG);
@@ -688,9 +695,10 @@ impl eframe::App for Desktop {
     fn clear_color(&self, _: &Visuals) -> [f32; 4] {
         [0.; 4]
     }
-    fn on_exit(&mut self, _gl: Option<&eframe::glow::Context>) {
-        #[cfg(windows)]
-        if let Some(gl) = _gl {
+    fn on_exit(&mut self, gl: Option<&eframe::glow::Context>) {
+        // Release borrowed Wayland resources before eframe closes the display.
+        self.window = Default::default();
+        if let Some(gl) = gl {
             self.frost.release(gl);
         }
         if let Some(size) = self.last_size {

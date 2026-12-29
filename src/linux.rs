@@ -86,6 +86,35 @@ pub fn composited() -> bool {
     })
 }
 
+// X11 blur hints and Wayland regions use the same x/y/width/height spans.
+// Merge consecutive equal rows, especially the large center of the window.
+pub fn rounded_region([width, height]: [u32; 2], radius: f32) -> Vec<u32> {
+    if width == 0 || height == 0 {
+        return Vec::new();
+    }
+    let r = radius.clamp(0., width.min(height) as f32 / 2.);
+    let mut spans = Vec::new();
+    let mut y = 0;
+    while y < height {
+        let distance = y.min(height - y - 1) as f32 + 0.5;
+        let dy = (r - distance).max(0.);
+        let x = (r - (r * r - dy * dy).max(0.).sqrt()).round() as u32;
+        let rows = if distance >= r {
+            height.saturating_sub(2 * y).max(1)
+        } else {
+            1
+        };
+        let n = spans.len();
+        if n != 0 && spans[n - 4] == x {
+            spans[n - 1] += rows;
+        } else {
+            spans.extend_from_slice(&[x, y, width - 2 * x, rows]);
+        }
+        y += rows;
+    }
+    spans
+}
+
 pub fn cursor() -> Option<Pos2> {
     with_display(|c, root| {
         let p = c.query_pointer(root).ok()?.reply().ok()?;
@@ -225,6 +254,26 @@ pub fn fonts(fonts: &mut FontDefinitions) {
 mod tests {
     use super::*;
     use ab_glyph::{Font, FontRef};
+
+    #[test]
+    fn rounded_regions_fit_and_cover_each_row_once() {
+        for [w, h] in [[1, 1], [2, 3], [245, 48], [1280, 850], [3840, 2160]] {
+            for r in [0., 0.5, 18., 40.5, 72., 2400.] {
+                let v = rounded_region([w, h], r);
+                let mut next = 0;
+                for &[x, y, width, rows] in v.as_chunks::<4>().0 {
+                    assert_eq!(next, y);
+                    assert!(width > 0 && rows > 0);
+                    assert_eq!(2 * x + width, w);
+                    next += rows;
+                }
+                assert_eq!(next, h);
+            }
+        }
+        assert!(rounded_region([0, 20], 6.).is_empty());
+        assert_eq!(rounded_region([3840, 2160], 0.), [0, 0, 3840, 2160]);
+        assert!(rounded_region([3840, 2160], 36.).len() <= 4 * 73);
+    }
 
     #[test]
     fn linux_fallback_covers_labels_lyrics_and_track_names() {

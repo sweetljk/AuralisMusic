@@ -208,9 +208,7 @@ pub enum Material {
 }
 
 pub struct Canvas<'a> {
-    #[cfg(windows)]
     pub glass: bool,
-    #[cfg(windows)]
     pub(super) frost: Option<super::liquid::Frost>,
     pub ui: &'a mut Ui,
     pub p: Painter,
@@ -244,9 +242,7 @@ impl<'a> Canvas<'a> {
             )
         });
         Self {
-            #[cfg(windows)]
             glass: false,
-            #[cfg(windows)]
             frost: None,
             p: ui.painter().clone(),
             ui,
@@ -352,30 +348,19 @@ impl<'a> Canvas<'a> {
         h
     }
     pub fn liquid(&self) -> bool {
-        #[cfg(windows)]
-        {
-            self.glass
-        }
-        #[cfg(not(windows))]
-        {
-            false
-        }
+        self.glass
     }
     pub fn ink(&self, color: C) -> C {
-        #[cfg(windows)]
         if self.glass {
             return super::liquid::ink(color);
         }
         color
     }
     pub fn surface(&self, b: Rect, radius: f32, kind: Material, classic: C) {
-        #[cfg(windows)]
         if self.glass {
             super::liquid::surface(self, b, radius, kind);
             return;
         }
-        #[cfg(not(windows))]
-        let _ = kind;
         self.fill(b, radius, classic)
     }
     pub fn radius(&self, v: f32) -> u8 {

@@ -15,6 +15,8 @@
 
 ## 下载
 
+**Linux 1.8.8 已更新液态玻璃主题。** 使用旧版 1.8.8 的用户请重新下载 AppImage 或重装 deb，版本号保持不变。
+
 | 平台 | 1.8.8 安装包 | 启动方式 |
 | --- | --- | --- |
 | Windows 10 / 11 x64 | [AuralisMusic.exe](https://github.com/sweetljk/AuralisMusic/releases/download/v1.8.8/AuralisMusic.exe) | 双击运行，免安装 |
@@ -28,7 +30,7 @@
 | 封面墙 | 排行榜 |
 | :---: | :---: |
 | ![在搜索结果中翻看专辑封面](assets/screenshots/covers.png) | ![按榜单浏览热门歌曲和新歌](assets/screenshots/chart.png) |
-| **十段均衡器** | **液态玻璃 · 仅 Windows** |
+| **十段均衡器** | **液态玻璃 · Windows** |
 | ![在播放页调节各频段增益或选择音效预设](assets/screenshots/eq.png) | ![通用设置中的液态玻璃主题与半透明播放栏](assets/screenshots/glass.png) |
 
 - **跟着歌词听**　点击封面打开逐字歌词，点击歌词跳到对应位置。切换到其他窗口时，可以让歌词留在桌面或贴在屏幕一侧。
@@ -37,15 +39,15 @@
 
 ## 第一次打开
 
+### 界面主题
+
+Windows 版和 Linux 版都可在「设置 → 通用 → 界面 → 主题」中切换「经典黑」和「液态玻璃」。尚未选择过主题时默认显示经典黑。选中主题后立即生效，重启后保持上次选择。英文界面对应 **Settings → General → Interface → Theme**。
+
+液态玻璃会在播放页、歌词、歌单、设置和菜单中显示半透明面板与随鼠标变化的边缘高光。歌曲卡片和灵动岛沿用各自的透明度，桌面歌词继续保持无底色。菜单在支持的显卡上会单独柔化下层内容。
+
 ### Windows x64
 
 在 Windows 10 或 11 x64 上双击下载的 `AuralisMusic.exe`。只需复制这一个文件。它使用 Windows 音频设备和系统显卡的 OpenGL 驱动，不需要安装 Java、游戏、Rust、WebView 或 FFmpeg。当前 EXE 没有代码签名。可用 `Get-FileHash .\AuralisMusic.exe` 和发布页的 `SHA256SUMS.txt` 核对文件。
-
-#### 界面主题
-
-Windows 版可在「设置 → 通用 → 界面 → 主题」中切换「经典黑」和「液态玻璃」。初次使用和旧版升级时默认显示经典黑。选中主题后立即生效，重启后保持上次选择。英文界面对应 **Settings → General → Interface → Theme**。
-
-液态玻璃会在播放页、歌词、歌单、设置和菜单中显示半透明面板与随鼠标变化的边缘高光。歌曲卡片和灵动岛沿用各自的透明度，桌面歌词继续保持无底色。菜单在支持的显卡上会单独柔化下层内容。
 
 在 Windows 11 上优先使用系统背景画刷，Windows 10 上自动尝试兼容模糊。若系统关闭了「透明效果」或不提供模糊，主窗口仍使用半透明底色，可以看到后面的桌面和窗口。文字、封面和按钮的清晰度不受背景透明度影响。系统开启高对比度时使用实色背景。
 
@@ -53,9 +55,15 @@ Windows 版可在「设置 → 通用 → 界面 → 主题」中切换「经典
 
 ### Linux x86_64
 
-Linux 1.8.8 沿用深色界面，内置中文备用字体，修复 PulseAudio 和 PipeWire 下因音频缓冲供给不及时引起的断音和杂音。
+在 **设置 → 通用 → 界面 → 主题** 中选择「液态玻璃」。下图是 Linux 1.8.8 在 KDE 的 KWin 合成器上运行的效果。
 
-在有图形桌面的 64 位 Linux 上选择下面任意一种包。本项目提供的二进制使用 glibc 2.35 或更高版本。只需安装或运行一种，两个包使用同一份用户数据。
+![Linux 版的液态玻璃主题，窗口后面的桌面图案经过模糊，面板和播放栏保持半透明](assets/screenshots/linux-glass.png)
+
+- **背景模糊**　X11 和 XWayland 下，播放器会向兼容的合成器发送圆角模糊区域。原生 Wayland 下优先使用标准背景效果协议（`ext-background-effect-v1`），也支持 KDE 的模糊协议。实际效果取决于桌面合成器及其设置。在 KDE 中可检查「桌面特效」中的模糊选项。
+- **兼容显示**　桌面仅支持透明时，播放器会加深半透明底色。X11 未运行合成器或窗口缺少透明通道时，使用不透明渐变。遇到驱动显示异常时，可用 `AURALIS_BACKDROP=transparent auralismusic` 跳过主窗口的模糊请求，或用 `AURALIS_BACKDROP=opaque auralismusic` 让主窗口使用不透明底色。
+- **同版本更新**　已安装旧版 1.8.8 时，请退出播放器。AppImage 用户直接替换文件并重新赋予执行权限，deb 用户在新包所在目录运行 `sudo dpkg -i ./auralismusic_1.8.8_amd64.deb`。原配置会保留。
+
+两个包均需要 glibc 2.35 或更高版本，共用同一份用户数据，任选一种即可。已保留中文备用字体和 PulseAudio、PipeWire 播放连续性修复。
 
 **Debian / Ubuntu**　进入安装包所在目录执行以下命令。安装后可在应用菜单搜索 AuralisMusic，也可在文件管理器的「打开方式」中选择它。
 
@@ -73,7 +81,7 @@ chmod +x AuralisMusic-1.8.8-x86_64.AppImage
 
 如果双击后打开了文本编辑器并显示乱码，请在终端中执行上面两行命令。如果系统无法挂载 FUSE，可执行 `./AuralisMusic-1.8.8-x86_64.AppImage --appimage-extract-and-run`。AppImage 仍使用系统提供的 OpenGL、D-Bus、ALSA、libpulse 和桌面环境。播放器优先使用系统中文字体，缺字或没有安装 Fontconfig 时可使用内置的 Auralis Han。系统文件选择器需要 `xdg-desktop-portal` 和匹配当前桌面的后端。
 
-`auralismusic --version` 可查看版本。使用 `auralismusic --profile "$HOME/音乐配置" "$HOME/Music"` 可以指定独立配置和导入目录。AppImage 也接受相同参数。下载整套文件后，可在同一目录运行 `sha256sum -c SHA256SUMS-linux.txt` 校验。
+`auralismusic --version` 可查看版本。使用 `auralismusic --profile "$HOME/音乐配置" "$HOME/Music"` 可以指定独立配置和导入目录。AppImage 也接受相同参数。从 [1.8.8 发布页](https://github.com/sweetljk/AuralisMusic/releases/tag/v1.8.8) 下载两个 Linux 安装包、[配套源码](https://github.com/sweetljk/AuralisMusic/releases/download/v1.8.8/AuralisMusic-1.8.8-source.tar.gz) 和 [Linux 校验清单](https://github.com/sweetljk/AuralisMusic/releases/download/v1.8.8/SHA256SUMS-linux.txt) 后，在同一目录运行 `sha256sum -c SHA256SUMS-linux.txt`。GitHub 自动生成的 Source code 对应最初的 Windows 发布标签。
 
 | 功能 | Linux 支持情况 |
 | --- | --- |
@@ -153,12 +161,12 @@ bash build-linux.sh --check --pack
 Linux 运行测试使用独立的 Xvfb 显示、私有 D-Bus、临时钥匙环和两个虚拟声音输出端。运行下面的命令会测试默认设备切换、拔出重连、ALSA 回退、快捷键、MPRIS 和凭据读写。
 
 ```sh
-sudo apt install dbus-x11 python3-dbus python3-gi gnome-keyring pulseaudio pulseaudio-utils \
+sudo apt install dbus-x11 python3-dbus python3-gi python3-xlib gnome-keyring pulseaudio pulseaudio-utils \
   xvfb xauth xdotool openbox xcompmgr libgl1-mesa-dri ffmpeg
 bash scripts/check-linux.sh --formats --ui
 ```
 
-`--formats` 用 FFmpeg 生成九组本地静音样本，检查解码和定位。`--ui` 将左右声道不同频率的测试信号送入虚拟输出，回录检查静音缺口和波形突变。它还使用临时配置运行调试版，在 `qa/linux-*/` 保存截图和检查记录，还会在 100%、125%、150% 缩放下拖动歌曲卡片并重启播放器，检查浮窗位置。界面测试会访问访客目录，`--offline` 仅限制 Cargo 下载。需要单独验证访客目录和扫码入口时可执行 `cargo test --locked provider::live -- --ignored --nocapture`，不会登录账号。
+`--formats` 用 FFmpeg 生成九组本地静音样本，检查解码和定位。`--ui` 将左右声道不同频率的测试信号送入虚拟输出，回录检查静音缺口和波形突变。界面测试通过改变窗口背后的颜色实测透明度，检查缩放后模糊区域的边界、重启后的主题和经典黑的恢复。调试版使用临时配置，在 `qa/linux-*/` 保存截图和检查记录，并在 100%、125%、150% 缩放下拖动歌曲卡片并重启播放器，检查浮窗位置。界面测试会访问访客目录，`--offline` 仅限制 Cargo 下载。需要单独验证访客目录和扫码入口时可执行 `cargo test --locked provider::live -- --ignored --nocapture`，不会登录账号。
 
 ### Windows
 

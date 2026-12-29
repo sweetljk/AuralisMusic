@@ -32,25 +32,25 @@ Windows 版可在「设置 → 通用 → 界面 → 主题」中切换「经典
 
 ### Linux x86_64
 
-Linux 的安装包仍为 1.8.6，使用原有深色界面。
+Linux 1.8.8 沿用深色界面，内置中文备用字体，修复 PulseAudio 和 PipeWire 下因音频缓冲供给不及时引起的断音和杂音。
 
 在有图形桌面的 64 位 Linux 上选择下面任意一种包。本项目提供的二进制使用 glibc 2.35 或更高版本。只需安装或运行一种，两个包使用同一份用户数据。
 
 **Debian / Ubuntu**　进入安装包所在目录执行以下命令。安装后可在应用菜单搜索 AuralisMusic，也可在文件管理器的「打开方式」中选择它。
 
 ```sh
-sudo apt install ./auralismusic_1.8.6_amd64.deb
+sudo apt install ./auralismusic_1.8.8_amd64.deb
 auralismusic
 ```
 
 **AppImage**　将文件保存到允许执行程序的本地目录，以普通用户身份运行。
 
 ```sh
-chmod +x AuralisMusic-1.8.6-x86_64.AppImage
-./AuralisMusic-1.8.6-x86_64.AppImage
+chmod +x AuralisMusic-1.8.8-x86_64.AppImage
+./AuralisMusic-1.8.8-x86_64.AppImage
 ```
 
-如果系统无法挂载 FUSE，可执行 `./AuralisMusic-1.8.6-x86_64.AppImage --appimage-extract-and-run`。AppImage 仍使用系统提供的 OpenGL、D-Bus、ALSA、libpulse 和桌面环境。请安装 Fontconfig 和中文字体，例如 Noto Sans CJK SC。系统文件选择器需要 `xdg-desktop-portal` 和匹配当前桌面的后端。
+如果双击后打开了文本编辑器并显示乱码，请在终端中执行上面两行命令。如果系统无法挂载 FUSE，可执行 `./AuralisMusic-1.8.8-x86_64.AppImage --appimage-extract-and-run`。AppImage 仍使用系统提供的 OpenGL、D-Bus、ALSA、libpulse 和桌面环境。播放器优先使用系统中文字体，缺字或没有安装 Fontconfig 时可使用内置的 Auralis Han。系统文件选择器需要 `xdg-desktop-portal` 和匹配当前桌面的后端。
 
 `auralismusic --version` 可查看版本。使用 `auralismusic --profile "$HOME/音乐配置" "$HOME/Music"` 可以指定独立配置和导入目录。AppImage 也接受相同参数。下载整套文件后，可在同一目录运行 `sha256sum -c SHA256SUMS.txt` 校验。
 
@@ -137,7 +137,7 @@ sudo apt install dbus-x11 python3-dbus python3-gi gnome-keyring pulseaudio pulse
 bash scripts/check-linux.sh --formats --ui
 ```
 
-`--formats` 用 FFmpeg 生成九组本地静音样本，检查解码和定位。`--ui` 使用临时配置运行调试版，在 `qa/linux-*/` 保存截图和检查记录，还会在 100%、125%、150% 缩放下拖动歌曲卡片并重启播放器，检查浮窗位置。界面测试会访问访客目录，`--offline` 仅限制 Cargo 下载。需要单独验证访客目录和扫码入口时可执行 `cargo test --locked provider::live -- --ignored --nocapture`，不会登录账号。
+`--formats` 用 FFmpeg 生成九组本地静音样本，检查解码和定位。`--ui` 将左右声道不同频率的测试信号送入虚拟输出，回录检查静音缺口和波形突变。它还使用临时配置运行调试版，在 `qa/linux-*/` 保存截图和检查记录，还会在 100%、125%、150% 缩放下拖动歌曲卡片并重启播放器，检查浮窗位置。界面测试会访问访客目录，`--offline` 仅限制 Cargo 下载。需要单独验证访客目录和扫码入口时可执行 `cargo test --locked provider::live -- --ignored --nocapture`，不会登录账号。
 
 ### Windows
 
@@ -170,4 +170,4 @@ bash scripts/check-linux.sh --formats --ui
 
 `src/ui` 为原生界面、浮窗与快捷键，`src/client` 管理播放和音乐库，`src/audio` 负责解码与音频处理，`src/provider` 实现平台适配，`src/party` 包含局域网房间。`src/lyrics.rs`、`src/store.rs`、`src/system_media.rs` 分别处理歌词、本地数据与系统媒体会话。
 
-AuralisMusic 采用 GPL-3.0，完整许可见 [LICENSE](LICENSE)。随附 Inter 字体的许可见 [Inter-LICENSE.txt](assets/fonts/Inter-LICENSE.txt)，依赖清单及随附许可见 [THIRD-PARTY.txt](THIRD-PARTY.txt)。依赖变化时，在 PowerShell 7 中使用已缓存的 Windows GNU 和 Linux x86_64 依赖运行 `scripts/notices.ps1` 更新清单。以上文本也可在「设置 → 通用 → 查看许可」中阅读。
+AuralisMusic 采用 GPL-3.0，完整许可见 [LICENSE](LICENSE)。随附字体的许可见 [Inter](assets/fonts/Inter-LICENSE.txt) 和 [Auralis Han](assets/fonts/AuralisHan-LICENSE.txt)。Linux 备用字体 Auralis Han 由 Noto Sans CJK SC Regular 精简并改名，构建时直接使用随附的字体文件。如需重新生成，可参考 [字体脚本](scripts/linux/subset-font.py)。依赖清单及随附许可见 [THIRD-PARTY.txt](THIRD-PARTY.txt)。依赖变化时，在 PowerShell 7 中使用已缓存的 Windows GNU 和 Linux x86_64 依赖运行 `scripts/notices.ps1` 更新清单。以上文本也可在「设置 → 通用 → 查看许可」中阅读。

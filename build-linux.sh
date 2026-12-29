@@ -68,7 +68,7 @@ install -Dm644 "$tmp/logo" "$app/usr/share/icons/hicolor/256x256/apps/$id.png"
 install -Dm644 "$pkg/$id.desktop" "$app/usr/share/applications/$id.desktop"
 install -Dm644 "$pkg/$id.metainfo.xml" "$app/usr/share/metainfo/$id.metainfo.xml"
 install -Dm644 LICENSE "$doc/copyright"
-install -m644 README.md THIRD-PARTY.txt assets/fonts/Inter-LICENSE.txt "$doc"
+install -m644 README.md THIRD-PARTY.txt assets/fonts/Inter-LICENSE.txt assets/fonts/AuralisHan-LICENSE.txt "$doc"
 
 deb="auralismusic_${version}_amd64.deb"
 image="$name-x86_64.AppImage"
@@ -86,8 +86,8 @@ Priority: optional
 Maintainer: sweetljk <174259232+sweetljk@users.noreply.github.com>
 Homepage: https://github.com/sweetljk/AuralisMusic
 Installed-Size: $installed
-Depends: libc6 (>= ${glibc#GLIBC_}), libgcc-s1, libasound2 | libasound2t64, libpulse0, libdbus-1-3, libgl1, libegl1, libxkbcommon0, libxkbcommon-x11-0, libx11-6, libx11-xcb1, libxcursor1, libxi6, libxrandr2, libxfixes3, libwayland-client0, libwayland-cursor0, libwayland-egl1, fontconfig, fonts-noto-cjk | fonts-wqy-microhei, ca-certificates
-Recommends: xdg-desktop-portal, xdg-desktop-portal-gtk | xdg-desktop-portal-kde, gnome-keyring, xdg-utils
+Depends: libc6 (>= ${glibc#GLIBC_}), libgcc-s1, libasound2 | libasound2t64, libpulse0, libdbus-1-3, libgl1, libegl1, libxkbcommon0, libxkbcommon-x11-0, libx11-6, libx11-xcb1, libxcursor1, libxi6, libxrandr2, libxfixes3, libwayland-client0, libwayland-cursor0, libwayland-egl1, ca-certificates
+Recommends: fontconfig, fonts-noto-cjk | fonts-wqy-microhei, xdg-desktop-portal, xdg-desktop-portal-gtk | xdg-desktop-portal-kde, gnome-keyring, xdg-utils
 Description: Desktop music player with synchronized lyrics
  Play local and online tracks with timed lyrics, a queue, per-song tuning,
  a graphic equalizer, and desktop widgets on X11 and XWayland.
@@ -124,7 +124,7 @@ chmod 755 "$tmp/$image"
 # An explicit allowlist excludes profiles, user data, caches and local tools.
 {
     printf '%s\0' .gitignore .gitattributes Cargo.toml Cargo.lock build.rs build.ps1 build-linux.sh LICENSE README.md THIRD-PARTY.txt
-    find src assets scripts packaging -type f \( -name '*.rs' -o -name '*.rc' -o -name '*.ttf' -o -name '*.png' -o -name '*.txt' -o -name '*.ps1' -o -name '*.sh' -o -name '*.py' -o -name '*.desktop' -o -name '*.xml' -o -name AppRun \) -print0
+    find src assets scripts packaging -type f \( -name '*.rs' -o -name '*.rc' -o -name '*.ttf' -o -name '*.otf' -o -name '*.png' -o -name '*.txt' -o -name '*.ps1' -o -name '*.sh' -o -name '*.py' -o -name '*.desktop' -o -name '*.xml' -o -name AppRun \) -print0
 } | while IFS= read -r -d '' file; do
     # Some Windows mounts report every file as executable.
     case "$file" in

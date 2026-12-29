@@ -79,6 +79,8 @@ pub fn install(ctx: &Context) {
             "jp",
             "kr",
             "symbols",
+            #[cfg(target_os = "linux")]
+            "han-fallback",
         ] {
             if fonts.font_data.contains_key(fallback) && !names.iter().any(|k| k == fallback) {
                 names.push(fallback.into())

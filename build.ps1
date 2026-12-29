@@ -111,7 +111,7 @@ try {
         try {
             $files = @(Get-Item -LiteralPath 'Cargo.toml','Cargo.lock','build.rs','build.ps1','build-linux.sh','.gitignore','.gitattributes','LICENSE','README.md','THIRD-PARTY.txt' -Force)
             $files += @(Get-ChildItem -LiteralPath 'src','assets','scripts','packaging' -Recurse -File |
-                Where-Object { $_.Name -eq 'AppRun' -or $_.Extension -in '.rs','.rc','.ttf','.png','.txt','.ps1','.py','.sh','.xml','.desktop' })
+                Where-Object { $_.Name -eq 'AppRun' -or $_.Extension -in '.rs','.rc','.ttf','.otf','.png','.txt','.ps1','.py','.sh','.xml','.desktop' })
             foreach ($file in ($files | Sort-Object FullName)) {
                 $name = $file.FullName.Substring($PSScriptRoot.Length + 1).Replace('\','/')
                 [void][IO.Compression.ZipFileExtensions]::CreateEntryFromFile($archive, $file.FullName, $name, [IO.Compression.CompressionLevel]::Optimal)

@@ -44,6 +44,11 @@ struct Queue {
     seek: Option<u64>,
     paused: bool,
     eof: bool,
+    // A push-based output can still have the end of the track in its server
+    // buffer when the decoder queue is empty.
+    buffered: bool,
+    #[cfg(target_os = "linux")]
+    flush: bool,
     stop: bool,
     err: Option<String>,
     // The decoder and the song outlive any individual output stream.
@@ -70,6 +75,9 @@ impl Queue {
             seek: (pos > 0).then_some(pos),
             paused,
             eof: false,
+            buffered: false,
+            #[cfg(target_os = "linux")]
+            flush: false,
             stop: false,
             err: None,
             volume: prefs.volume,
@@ -89,12 +97,18 @@ impl Queue {
         }
         self.rate = rate;
         self.stream_id = id;
+        self.buffered = false;
         self.device_notice = None;
     }
     fn reset(&mut self, pos: u64) {
         self.seek = Some(pos);
         self.pos = pos;
         self.eof = false;
+        self.buffered = false;
+        #[cfg(target_os = "linux")]
+        {
+            self.flush = true;
+        }
         self.pcm.clear();
         self.index = 0;
         self.wave.fill(0.);
@@ -106,8 +120,8 @@ struct Shared {
     // A single wake-up is enough for a burst of device changes.
     route_changed: crossbeam_channel::Sender<()>,
 }
-// Shared by WASAPI, PulseAudio and ALSA. The audio thread never waits for
-// the decoder, and a retired device can no longer advance the playback cursor.
+// Device callbacks always have to return a complete buffer. The PulseAudio
+// worker can instead submit only the frames available in the decoder queue.
 fn render<T: cpal::SizedSample + cpal::FromSample<f32>>(
     state: &Shared,
     id: u64,
@@ -117,9 +131,26 @@ fn render<T: cpal::SizedSample + cpal::FromSample<f32>>(
     buffer: &mut [T],
 ) {
     buffer.fill(T::from_sample(0.));
-    let Some(mut q) = state.inner.try_lock() else {
+    #[cfg(windows)]
+    let guard = state.inner.try_lock();
+    #[cfg(target_os = "linux")]
+    let guard = state.inner.try_lock_for(Duration::from_millis(1));
+    let Some(mut q) = guard else {
         return;
     };
+    mix_frames(&mut q, id, level, channels, slew, buffer);
+    drop(q);
+    state.wake.notify_one();
+}
+
+fn mix_frames<T: cpal::SizedSample + cpal::FromSample<f32>>(
+    q: &mut Queue,
+    id: u64,
+    level: &mut f32,
+    channels: usize,
+    slew: f32,
+    buffer: &mut [T],
+) {
     if q.stream_id != id || q.stop || q.paused {
         *level = 0.;
         return;
@@ -143,8 +174,6 @@ fn render<T: cpal::SizedSample + cpal::FromSample<f32>>(
         q.wave[n] = (l + r) * 0.5;
         q.index = (n + 1) % FFT;
     }
-    drop(q);
-    state.wake.notify_one();
 }
 fn produce(mut input: decode::Input, shared: &Shared) -> Result<()> {
     let rate = input.rate;
@@ -288,7 +317,7 @@ impl Player {
     pub fn ended(&self) -> bool {
         self.output.as_ref().is_some_and(|o| {
             let q = o.shared.inner.lock();
-            q.eof && q.pcm.is_empty() && !q.paused
+            q.eof && q.pcm.is_empty() && !q.paused && !q.buffered
         })
     }
     pub fn error(&mut self) -> Option<String> {
@@ -322,6 +351,8 @@ impl Player {
         if let Some(o) = &self.output {
             o.shared.inner.lock().reset(pos);
             o.shared.wake.notify_one();
+            #[cfg(target_os = "linux")]
+            let _ = o.shared.route_changed.try_send(());
         }
     }
     pub fn update(&self, volume: f32, normalize: bool, tune: &Tune) {
@@ -463,7 +494,25 @@ mod tests {
     #[test]
     #[ignore = "Needs a Linux audio endpoint. Device gets silence."]
     fn linux_playback() {
-        playback_test()
+        playback_test();
+
+        // Seeking into the last 35 ms leaves less than one server prebuffer.
+        // It must still start, drain and allow the next track to play.
+        let mut p = Player::new();
+        p.start(
+            tone(1),
+            &Settings {
+                volume: 0.,
+                ..Default::default()
+            },
+            &Tune::default(),
+            965,
+            false,
+        )
+        .unwrap();
+        routing::until("short clip drained", || p.ended());
+        assert!(p.error().is_none());
+        assert!(p.position() >= 990);
     }
     fn playback_test() {
         let mut p = Player::new();

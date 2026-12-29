@@ -57,6 +57,7 @@ x11rb = { version = "0.13", features = ["randr", "shape"] }
 zbus = "5"
 keyring = { version = "3.6", features = ["sync-secret-service", "crypto-rust"] }
 libpulse-binding = "2.30"
+ab_glyph = "0.2"
 
 [profile.release]
 opt-level = 3

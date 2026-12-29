@@ -1,7 +1,7 @@
 //! One worker owns the PulseAudio connection, streams and routing events.
 //! PipeWire exposes the same protocol through pipewire-pulse. If neither
 //! daemon is available, use the machine's ALSA devices through CPAL.
-use super::{render, Shared};
+use super::{mix_frames, render, Shared};
 use anyhow::{bail, ensure, Context as _, Result};
 use cpal::{
     platform::{AlsaDevice, AlsaHost, AlsaStream},
@@ -13,7 +13,8 @@ use libpulse_binding as pulse;
 use pulse::{
     callbacks::ListResult,
     context::{subscribe::InterestMaskSet, Context, State},
-    mainloop::standard::Mainloop,
+    mainloop::standard::{IterateResult, Mainloop},
+    operation::{Operation, State as OperationState},
     stream::{self, Stream},
 };
 use std::{
@@ -25,7 +26,10 @@ use std::{
 };
 
 const RATE: u32 = 48_000;
-const BLOCK: usize = 480 * 2;
+const CHANNELS: usize = 2;
+const BLOCK: usize = RATE as usize / 100 * CHANNELS; // 10 ms of interleaved samples
+const BUFFER: usize = BLOCK * 9;
+const FLOAT_BYTES: usize = std::mem::size_of::<f32>();
 const WAIT: Duration = Duration::from_millis(750);
 
 struct Sink {
@@ -95,9 +99,18 @@ impl Server {
     }
 
     fn pump(&mut self) -> Result<()> {
+        // A request, its deferred callbacks and writing the reply can take
+        // several dispatches. Sleeping after every single dispatch starves
+        // PipeWire in particular. Bound each burst so controls still run.
+        for _ in 0..32 {
+            match self.mainloop.iterate(false) {
+                IterateResult::Success(0) => break,
+                IterateResult::Success(_) => {}
+                _ => bail!("音频服务连接中断"),
+            }
+        }
         ensure!(
-            self.mainloop.iterate(false).is_success()
-                && !matches!(self.context.get_state(), State::Failed | State::Terminated),
+            !matches!(self.context.get_state(), State::Failed | State::Terminated),
             "音频服务连接中断"
         );
         Ok(())
@@ -153,14 +166,14 @@ impl Server {
     fn open(&mut self, name: &str) -> Result<Stream> {
         let spec = pulse::sample::Spec {
             format: pulse::sample::Format::F32le,
-            channels: 2,
+            channels: CHANNELS as u8,
             rate: RATE,
         };
         let attrs = pulse::def::BufferAttr {
             maxlength: u32::MAX,
-            tlength: (BLOCK * 4 * 6) as u32,
+            tlength: (BUFFER * FLOAT_BYTES) as u32,
             prebuf: u32::MAX,
-            minreq: (BLOCK * 4) as u32,
+            minreq: (BLOCK * FLOAT_BYTES) as u32,
             fragsize: u32::MAX,
         };
         let mut stream =
@@ -197,6 +210,7 @@ pub fn devices() -> Vec<String> {
 }
 
 struct Playback {
+    drain: Option<Operation<dyn FnMut(bool)>>,
     stream: Stream,
     server: Server,
     name: String,
@@ -216,6 +230,7 @@ impl Playback {
         let stream = server.open(name)?;
         Ok(Self {
             server,
+            drain: None,
             stream,
             name: name.to_string(),
             level: 0.,
@@ -238,43 +253,66 @@ impl Playback {
                 .select(if self.startup_fallback { "" } else { requested })
                 .context("未找到声音输出设备")?;
             if name != self.name {
+                self.drain = None;
                 self.stream = self.server.open(name)?;
                 self.name = name.to_owned();
                 self.level = 0.;
             }
         }
-        let paused = shared.inner.lock().paused;
+        let (paused, flush) = {
+            let mut q = shared.inner.lock();
+            (q.paused, std::mem::take(&mut q.flush))
+        };
+        if flush {
+            if let Some(mut drain) = self.drain.take() {
+                drain.cancel();
+            }
+            self.stream.flush(None);
+            self.level = 0.;
+        }
         if paused != self.stream.is_corked()? {
             if paused {
+                // Keep queued audio for resume. A seek explicitly flushes it.
                 self.stream.cork(None);
-                self.stream.flush(None);
-                self.level = 0.;
             } else {
                 self.stream.uncork(None);
             }
         }
         if paused {
+            self.server.pump()?;
             return Ok(Duration::from_millis(80));
         }
-        // Drivers can negotiate a buffer smaller than the requested block.
-        // Fill the last partial block too, respecting stereo frame alignment.
-        let available = self.stream.writable_size().context("音频流不可写")?;
-        let mut left = (available / 8 * 2).min(BLOCK * 6);
-        while left > 0 {
-            let count = left.min(BLOCK);
-            left -= count;
-            let mut samples = [0f32; BLOCK];
-            render(
-                shared,
-                id,
-                &mut self.level,
-                2,
-                1. / (RATE as f32 * 0.0075),
-                &mut samples[..count],
-            );
-            let mut bytes = [0u8; BLOCK * 4];
-            for (out, sample) in bytes
-                .as_chunks_mut::<4>()
+
+        let bytes = self.stream.writable_size().context("音频流不可写")?;
+        let frames = (bytes / (FLOAT_BYTES * CHANNELS)).min(BUFFER / CHANNELS);
+        let mut samples = [0f32; BUFFER];
+        let (count, finish) = {
+            // This worker is not a real-time device callback. Wait for the
+            // short queue lock instead of injecting a silent block. Decode,
+            // resampling and all server IO take place outside this lock.
+            let mut q = shared.inner.lock();
+            if q.stream_id != id || q.stop || q.paused || q.flush {
+                return Ok(Duration::from_millis(1));
+            }
+            let count = frames.min(q.pcm.len()) * CHANNELS;
+            if count > 0 {
+                mix_frames(
+                    &mut q,
+                    id,
+                    &mut self.level,
+                    CHANNELS,
+                    1. / (RATE as f32 * 0.0075),
+                    &mut samples[..count],
+                );
+                q.buffered = true;
+            }
+            (count, q.eof && q.pcm.is_empty() && q.buffered)
+        };
+        if count > 0 {
+            shared.wake.notify_one();
+            let mut data = [0u8; BUFFER * FLOAT_BYTES];
+            for (out, sample) in data
+                .as_chunks_mut::<FLOAT_BYTES>()
                 .0
                 .iter_mut()
                 .zip(&samples[..count])
@@ -282,8 +320,23 @@ impl Playback {
                 out.copy_from_slice(&sample.to_le_bytes());
             }
             self.stream
-                .write_copy(&bytes[..count * 4], 0, stream::SeekMode::Relative)?;
+                .write_copy(&data[..count * FLOAT_BYTES], 0, stream::SeekMode::Relative)?;
         }
+
+        // Very short clips may never fill prebuf. Start them explicitly and
+        // let the server play the final buffer before advancing the playlist.
+        if finish {
+            let drain = self.drain.get_or_insert_with(|| {
+                self.stream.trigger(None);
+                self.stream.drain(None)
+            });
+            if drain.get_state() != OperationState::Running {
+                shared.inner.lock().buffered = false;
+                self.drain = None;
+            }
+        }
+        // Flush requests to the server now, before the next worker sleep.
+        self.server.pump()?;
         Ok(Duration::from_millis(4))
     }
 }

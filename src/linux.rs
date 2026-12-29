@@ -159,12 +159,30 @@ fn font_match(pattern: &str) -> Option<(PathBuf, u32)> {
         .args(["-f", "%{file}\n%{index}", pattern])
         .output()
         .ok()?;
+    if !output.status.success() {
+        return None;
+    }
     let output = String::from_utf8(output.stdout).ok()?;
     let (path, index) = output.split_once('\n')?;
     // Fontconfig may put a named variation instance in the upper 16 bits.
     Some((PathBuf::from(path), index.parse::<u32>().ok()? & 0xffff))
 }
+const HAN_FALLBACK: &[u8] = include_bytes!("../assets/fonts/AuralisHan-Regular.otf");
+
+fn usable_font(bytes: &[u8], index: u32, han: bool) -> bool {
+    use ab_glyph::{Font, FontRef};
+    // fc-match can succeed with a Latin face for a Chinese request. Reject
+    // unsupported formats and invalid indices before egui loads the entire set.
+    FontRef::try_from_slice_and_index(bytes, index)
+        .is_ok_and(|font| !han || "音乐歌词".chars().all(|ch| font.glyph_id(ch).0 != 0))
+}
+
 pub fn fonts(fonts: &mut FontDefinitions) {
+    // Keep the system faces first and fill any missing glyphs per character.
+    fonts.font_data.insert(
+        "han-fallback".into(),
+        Arc::new(FontData::from_static(HAN_FALLBACK)),
+    );
     for (key, pattern, fallback, index) in [
         (
             "han",
@@ -189,12 +207,43 @@ pub fn fonts(fonts: &mut FontDefinitions) {
             .into_iter()
             .chain([(fallback.into(), index)])
             .find_map(|(path, index)| {
-                let mut font = FontData::from_owned(std::fs::read(path).ok()?);
+                let bytes = std::fs::read(path).ok()?;
+                if !usable_font(&bytes, index, key != "symbols") {
+                    return None;
+                }
+                let mut font = FontData::from_owned(bytes);
                 font.index = index;
                 Some(font)
             });
         if let Some(font) = font {
             fonts.font_data.insert(key.into(), Arc::new(font));
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use ab_glyph::{Font, FontRef};
+
+    #[test]
+    fn linux_fallback_covers_labels_lyrics_and_track_names() {
+        assert!(usable_font(HAN_FALLBACK, 0, true));
+        let font = FontRef::try_from_slice(HAN_FALLBACK).unwrap();
+        for ch in
+            "首页推荐播放列表设置歌词音频输出设备登录简体中文繁體中文樂曲かな한글《》…".chars()
+        {
+            let id = font.glyph_id(ch);
+            assert!(font.outline(id).is_some(), "missing glyph for {ch}");
+        }
+    }
+
+    #[test]
+    fn linux_rejects_invalid_or_latin_only_han_substitutes() {
+        let inter = include_bytes!("../assets/fonts/Inter-Regular-cut.ttf");
+        assert!(usable_font(inter, 0, false));
+        assert!(!usable_font(inter, 0, true));
+        assert!(!usable_font(HAN_FALLBACK, 1000, true));
+        assert!(!usable_font(b"invalid", 0, false));
     }
 }

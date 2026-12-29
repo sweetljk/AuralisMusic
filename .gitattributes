@@ -5,4 +5,5 @@
 *.xml text eol=lf
 *.png binary
 *.ttf binary
+*.otf binary
 AppRun text eol=lf

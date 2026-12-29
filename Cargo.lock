@@ -6,6 +6,7 @@ version = 4
 name = "AuralisMusic"
 version = "1.8.8"
 dependencies = [
+ "ab_glyph",
  "aes",
  "anyhow",
  "base64 0.22.1",

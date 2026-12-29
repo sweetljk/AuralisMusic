@@ -18,7 +18,10 @@ for tool in dbus-run-session xvfb-run xdotool xcompmgr openbox gnome-keyring-dae
 done
 python3 -c 'import dbus, gi'
 cargo test --locked --no-run
-if $ui; then cargo build --locked; fi
+if $ui; then
+    command -v parec >/dev/null || { echo "Missing tool: parec" >&2; exit 2; }
+    cargo build --locked
+fi
 
 mkdir -p qa
 export results
@@ -82,6 +85,7 @@ echo 'pcm.!default { type null }' > "$XDG_RUNTIME_DIR/null.conf"
 PULSE_SERVER="unix:$XDG_RUNTIME_DIR/unavailable" ALSA_CONFIG_PATH="$XDG_RUNTIME_DIR/null.conf" \
     cargo test --offline --locked alsa_fallback -- --ignored --nocapture
 if "$ui"; then
+    python3 scripts/linux/continuity.py "$CARGO_TARGET_DIR/debug/AuralisMusic"
     export case_dir="$results/ui"
     mkdir -p "$case_dir/audio"
     cp assets/logo.png "$case_dir/audio/cover.png"

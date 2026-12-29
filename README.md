@@ -1,24 +1,45 @@
-# AuralisMusic 1.8.8
+<p align="center">
+  <img src="assets/logo.png" width="128" alt="AuralisMusic 紫蓝音波图标">
+</p>
+<h1 align="center">AuralisMusic</h1>
+<p align="center">为 Windows 和 Linux 打造的 Rust 桌面音乐播放器</p>
+<p align="center">
+  <a href="https://github.com/sweetljk/AuralisMusic/releases/tag/v1.8.8"><strong>下载 1.8.8</strong></a>　·　
+  <a href="#使用播放器">使用指南</a>　·　
+  <a href="#默认快捷键">快捷键</a>　·　
+  <a href="#从源码构建">源码构建</a>　·　
+  <a href="LICENSE">GPL-3.0</a>
+</p>
 
-<img src="assets/logo.png" alt="AuralisMusic" width="168">
+![经典黑主题下的推荐歌单和底部播放栏](assets/screenshots/discover.png)
 
-**作者**　[sweetljk](https://github.com/sweetljk)　·　[项目主页](https://github.com/sweetljk/AuralisMusic)　·　[GPL-3.0](LICENSE)
+## 下载
 
-AuralisMusic 是用 Rust 编写的 Windows 和 Linux 桌面音乐播放器，支持本地音乐、多平台登录、逐字歌词、桌面浮窗和局域网一起听歌。
+| 平台 | 1.8.8 安装包 | 启动方式 |
+| --- | --- | --- |
+| Windows 10 / 11 x64 | [AuralisMusic.exe](https://github.com/sweetljk/AuralisMusic/releases/download/v1.8.8/AuralisMusic.exe) | 双击运行，免安装 |
+| Debian / Ubuntu amd64 | [下载 deb](https://github.com/sweetljk/AuralisMusic/releases/download/v1.8.8/auralismusic_1.8.8_amd64.deb) | 安装后从应用菜单启动 |
+| Linux x86_64 | [下载 AppImage](https://github.com/sweetljk/AuralisMusic/releases/download/v1.8.8/AuralisMusic-1.8.8-x86_64.AppImage) | 添加执行权限后运行 |
 
-## 项目来源与致谢
+首次使用可以直接拖入本地音乐文件夹，无需登录。在线音乐支持网易云音乐、QQ 音乐和酷狗音乐，可分别扫码登录。
 
-本项目由 sweetljk 基于原作者 [Sorihiko](https://github.com/Sorihiko) 的 [DangoMusic](https://github.com/Sorihiko/DangoMusic) 1.8.0 改写，原项目采用 GPL-3.0。参考提交为 [`c3999de4c01fb627f91a1d5a9a23fdd5b17b661a`](https://github.com/Sorihiko/DangoMusic/commit/c3999de4c01fb627f91a1d5a9a23fdd5b17b661a)。
+## 界面一览
 
-Adapted from Sorihiko/DangoMusic under GPL-3.0.
+| 封面墙 | 排行榜 |
+| :---: | :---: |
+| ![在搜索结果中翻看专辑封面](assets/screenshots/covers.png) | ![按榜单浏览热门歌曲和新歌](assets/screenshots/chart.png) |
+| **十段均衡器** | **液态玻璃 · 仅 Windows** |
+| ![在播放页调节各频段增益或选择音效预设](assets/screenshots/eq.png) | ![通用设置中的液态玻璃主题与半透明播放栏](assets/screenshots/glass.png) |
 
-2026-12-27 更新。桌面版使用 AuralisMusic 名称和渐变紫蓝音波图标，独立实现 Windows 和 Linux 播放器、界面、音源客户端和浮窗。桌面版由 sweetljk 维护，与原项目独立发布。
+- **跟着歌词听**　点击封面打开逐字歌词，点击歌词跳到对应位置。切换到其他窗口时，可以让歌词留在桌面或贴在屏幕一侧。
+- **调节声音**　为单曲设置速度和音调，选择均衡器预设，或让播放器自动跟随系统输出设备。
+- **和朋友一起听**　在同一局域网创建房间，分享邀请码，同步播放进度、暂停和切歌。
 
 ## 第一次打开
 
 ### Windows x64
 
-在 Windows 10 或 11 x64 上双击 `dist\AuralisMusic.exe`。只需复制这一个文件。它使用 Windows 音频设备和系统显卡的 OpenGL 驱动，不需要安装 Java、游戏、Rust、WebView 或 FFmpeg。当前 EXE 没有代码签名。可用 `Get-FileHash .\dist\AuralisMusic.exe` 和 `dist\SHA256SUMS.txt` 核对文件。
+在 Windows 10 或 11 x64 上双击下载的 `AuralisMusic.exe`。只需复制这一个文件。它使用 Windows 音频设备和系统显卡的 OpenGL 驱动，不需要安装 Java、游戏、Rust、WebView 或 FFmpeg。当前 EXE 没有代码签名。可用 `Get-FileHash .\AuralisMusic.exe` 和发布页的 `SHA256SUMS.txt` 核对文件。
 
 #### 界面主题
 
@@ -52,7 +73,7 @@ chmod +x AuralisMusic-1.8.8-x86_64.AppImage
 
 如果双击后打开了文本编辑器并显示乱码，请在终端中执行上面两行命令。如果系统无法挂载 FUSE，可执行 `./AuralisMusic-1.8.8-x86_64.AppImage --appimage-extract-and-run`。AppImage 仍使用系统提供的 OpenGL、D-Bus、ALSA、libpulse 和桌面环境。播放器优先使用系统中文字体，缺字或没有安装 Fontconfig 时可使用内置的 Auralis Han。系统文件选择器需要 `xdg-desktop-portal` 和匹配当前桌面的后端。
 
-`auralismusic --version` 可查看版本。使用 `auralismusic --profile "$HOME/音乐配置" "$HOME/Music"` 可以指定独立配置和导入目录。AppImage 也接受相同参数。下载整套文件后，可在同一目录运行 `sha256sum -c SHA256SUMS.txt` 校验。
+`auralismusic --version` 可查看版本。使用 `auralismusic --profile "$HOME/音乐配置" "$HOME/Music"` 可以指定独立配置和导入目录。AppImage 也接受相同参数。下载整套文件后，可在同一目录运行 `sha256sum -c SHA256SUMS-linux.txt` 校验。
 
 | 功能 | Linux 支持情况 |
 | --- | --- |
@@ -171,3 +192,11 @@ bash scripts/check-linux.sh --formats --ui
 `src/ui` 为原生界面、浮窗与快捷键，`src/client` 管理播放和音乐库，`src/audio` 负责解码与音频处理，`src/provider` 实现平台适配，`src/party` 包含局域网房间。`src/lyrics.rs`、`src/store.rs`、`src/system_media.rs` 分别处理歌词、本地数据与系统媒体会话。
 
 AuralisMusic 采用 GPL-3.0，完整许可见 [LICENSE](LICENSE)。随附字体的许可见 [Inter](assets/fonts/Inter-LICENSE.txt) 和 [Auralis Han](assets/fonts/AuralisHan-LICENSE.txt)。Linux 备用字体 Auralis Han 由 Noto Sans CJK SC Regular 精简并改名，构建时直接使用随附的字体文件。如需重新生成，可参考 [字体脚本](scripts/linux/subset-font.py)。依赖清单及随附许可见 [THIRD-PARTY.txt](THIRD-PARTY.txt)。依赖变化时，在 PowerShell 7 中使用已缓存的 Windows GNU 和 Linux x86_64 依赖运行 `scripts/notices.ps1` 更新清单。以上文本也可在「设置 → 通用 → 查看许可」中阅读。
+
+## 项目来源与致谢
+
+本项目由 sweetljk 基于原作者 [Sorihiko](https://github.com/Sorihiko) 的 [DangoMusic](https://github.com/Sorihiko/DangoMusic) 1.8.0 改写，原项目采用 GPL-3.0。参考提交为 [`c3999de4c01fb627f91a1d5a9a23fdd5b17b661a`](https://github.com/Sorihiko/DangoMusic/commit/c3999de4c01fb627f91a1d5a9a23fdd5b17b661a)。
+
+Adapted from Sorihiko/DangoMusic under GPL-3.0.
+
+桌面版使用 AuralisMusic 名称和渐变紫蓝音波图标，独立实现 Windows 和 Linux 播放器、界面、音源客户端和浮窗。桌面版由 [sweetljk](https://github.com/sweetljk) 维护，与原项目独立发布。

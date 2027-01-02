@@ -2,33 +2,35 @@
   <img src="assets/logo.png" width="128" alt="AuralisMusic 紫蓝音波图标">
 </p>
 <h1 align="center">AuralisMusic</h1>
-<p align="center">Rust 桌面音乐播放器 · Windows / Linux / macOS（测试版）</p>
+<p align="center">用 Rust 编写的跨平台桌面音乐播放器，支持 Windows、Linux 和 macOS（测试版）。</p>
+<p align="center">本地播放 · 多音源扫码登录 · 逐字歌词 · 驾驶舱歌词 · 局域网一起听歌</p>
 <p align="center">
-  <a href="https://github.com/sweetljk/AuralisMusic/releases/tag/v1.8.8"><strong>下载 AuralisMusic 1.8.8</strong></a>　·　
-  <a href="#使用播放器">使用指南</a>　·　
-  <a href="#默认快捷键">快捷键</a>　·　
+  <a href="#下载"><strong>下载安装包</strong></a> ·
+  <a href="https://github.com/sweetljk/AuralisMusic/releases/tag/v1.8.8">1.8.8 更新说明</a> ·
+  <a href="#使用播放器">使用指南</a> ·
+  <a href="#默认快捷键">快捷键</a> ·
   <a href="#从源码构建">源码构建</a>　·　
   <a href="LICENSE">GPL-3.0</a>
 </p>
 
-![经典黑主题下的推荐歌单和底部播放栏](assets/screenshots/discover.png)
-
 ## 下载
 
-**1.8.8 新增 macOS 通用安装包。** Apple 芯片和 Intel Mac 使用同一个安装包。三个平台均可在「设置 → 通用」切换经典黑与液态玻璃。
+三个平台均可在「设置 → 通用」切换经典黑与液态玻璃主题。macOS 测试版提供通用安装包，适用于 Apple 芯片和 Intel Mac。
 
 | 平台 | 1.8.8 安装包 | 启动方式 |
 | --- | --- | --- |
 | Windows 10 / 11 x64 | [AuralisMusic.exe](https://github.com/sweetljk/AuralisMusic/releases/download/v1.8.8/AuralisMusic.exe) | 双击运行，免安装 |
-| macOS 12 及以上（测试版） | [下载 DMG](https://github.com/sweetljk/AuralisMusic/releases/download/v1.8.8/AuralisMusic-1.8.8-macos-universal.dmg) · [下载 ZIP](https://github.com/sweetljk/AuralisMusic/releases/download/v1.8.8/AuralisMusic-1.8.8-macos-universal.zip) | 将应用拖到“应用程序”，详见 [Mac 安装说明](#macos) |
-| Debian / Ubuntu amd64 | [下载 deb](https://github.com/sweetljk/AuralisMusic/releases/download/v1.8.8/auralismusic_1.8.8_amd64.deb) | 安装后从应用菜单启动 |
+| Linux · Debian / Ubuntu amd64 | [下载 deb](https://github.com/sweetljk/AuralisMusic/releases/download/v1.8.8/auralismusic_1.8.8_amd64.deb) | 安装后从应用菜单启动 |
 | Linux x86_64 | [下载 AppImage](https://github.com/sweetljk/AuralisMusic/releases/download/v1.8.8/AuralisMusic-1.8.8-x86_64.AppImage) | 添加执行权限后运行 |
+| macOS 12 及以上（测试版） | [下载 DMG](https://github.com/sweetljk/AuralisMusic/releases/download/v1.8.8/AuralisMusic-1.8.8-macos-universal.dmg) · [下载 ZIP](https://github.com/sweetljk/AuralisMusic/releases/download/v1.8.8/AuralisMusic-1.8.8-macos-universal.zip) | 将应用拖到“应用程序”，详见 [Mac 安装说明](#macos) |
 
 Linux 早期 1.8.8 版本的用户可重新下载 AppImage 或重装 deb，获取液态玻璃主题以及中文显示和音频修复。
 
 首次使用可以直接拖入本地音乐文件夹，无需登录。在线音乐支持网易云音乐、QQ 音乐和酷狗音乐，可分别扫码登录。
 
 ## 界面一览
+
+![经典黑主题下的推荐歌单和底部播放栏](assets/screenshots/discover.png)
 
 | 封面墙 | 排行榜 |
 | :---: | :---: |

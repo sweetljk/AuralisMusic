@@ -16,9 +16,15 @@ fn window(title: &str) -> Option<Retained<NSWindow>> {
 #[derive(Default)]
 pub(super) struct Backdrop {
     views: [RefCell<Option<FrostedView>>; OVERLAY_COUNT],
+    blur: bool,
 }
 
 impl Backdrop {
+    pub(super) fn set_blur(&mut self, requested: bool) -> bool {
+        let blur = requested && !reduce_transparency();
+        std::mem::replace(&mut self.blur, blur) != blur
+    }
+
     pub(super) fn hide(&self, active: [bool; OVERLAY_COUNT]) {
         for (view, show) in self.views.iter().zip(active) {
             if !show {
@@ -43,7 +49,10 @@ impl Backdrop {
         }
         self.views[index].take();
         // Both lyric surfaces are transparent right up to the glyphs.
-        if index == 0 || reduce_transparency() {
+        if index == 0
+            || !self.blur
+            || std::env::var("AURALIS_BACKDROP").as_deref() == Ok("transparent")
+        {
             return true;
         }
         let Some(content) = window.contentView() else {

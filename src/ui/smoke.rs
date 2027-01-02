@@ -10,6 +10,14 @@ const VIEWS: &[&str] = &[
     "queue",
     "settings",
     "theme-glass",
+    #[cfg(target_os = "macos")]
+    "glass-more",
+    #[cfg(target_os = "macos")]
+    "glass-blur",
+    #[cfg(target_os = "macos")]
+    "glass-sharp",
+    #[cfg(target_os = "macos")]
+    "glass-default",
     "theme-menu",
     "theme-fallback",
     "theme-classic",
@@ -244,6 +252,12 @@ impl Smoke {
                 self.click(1134., 43.)
             }
             "theme-glass" => self.click(1140., 244.),
+            #[cfg(target_os = "macos")]
+            "glass-more" => self.click(1110., 293.),
+            #[cfg(target_os = "macos")]
+            "glass-blur" | "glass-sharp" => self.click(1188., 342.),
+            #[cfg(target_os = "macos")]
+            "glass-default" => self.click(1045., 293.),
             "theme-menu" => app.prompt(Popup::Sources),
             "theme-fallback" => {
                 // Exercise the same path as an unavailable compositor without
@@ -522,6 +536,14 @@ impl Smoke {
             "now" => !app.core.lines.is_empty() && app.core.lyric_index().is_some(),
             "local" => app.selected.as_ref().is_some_and(|t| t.kind == Kind::Local),
             "settings" => app.page == Page::Settings,
+            #[cfg(target_os = "macos")]
+            "glass-more" | "glass-blur" | "glass-sharp" | "glass-default" => {
+                let target = if name == "glass-default" { 0.58 } else { 0.75 };
+                app.glass_active
+                    && (app.core.prefs.player_transparency - target).abs() < 0.011
+                    && app.core.prefs.system_blur == (name == "glass-blur")
+                    && app.window.blur_matches(app.core.prefs.system_blur)
+            }
             "theme-menu" => app.glass_active && matches!(app.popup, Popup::Sources),
             "theme-glass" | "theme-classic" | "theme-return" | "theme-fallback" => {
                 let expected = match name {
@@ -698,7 +720,16 @@ impl Smoke {
             }) {
                 save_image(&self.root.join(format!("{name}.png")), &img);
                 self.verify(app, ctx, name);
-                if matches!(name, "theme-glass" | "theme-fallback" | "theme-classic") {
+                if matches!(
+                    name,
+                    "theme-glass"
+                        | "theme-fallback"
+                        | "theme-classic"
+                        | "glass-more"
+                        | "glass-default"
+                        | "glass-blur"
+                        | "glass-sharp"
+                ) {
                     let w = img.width();
                     let h = img.height();
                     let clear = [(0, 0), (w - 1, 0), (0, h - 1), (w - 1, h - 1)]
@@ -707,10 +738,25 @@ impl Smoke {
                     // This space between the section heading and the search box
                     // is painted by the window alone, at any display scaling.
                     let px = img[(w * 45 / 100, h * 13 / 100)];
+                    #[cfg(not(target_os = "macos"))]
                     let ok = match name {
                         "theme-classic" => px == BG,
                         "theme-fallback" => (160..=219).contains(&px.a()) && px.b() > px.r(),
                         _ => px.a() > 0 && px.b() > px.r(),
+                    };
+                    #[cfg(target_os = "macos")]
+                    let (clear, ok) = if !app.window.can_blend() {
+                        (!clear, px.a() == 255)
+                    } else if name == "theme-classic" {
+                        (clear, px == BG)
+                    } else {
+                        // Sample the surface itself, before AppKit blends it.
+                        let transmission = app.window.transmission(&app.core.prefs);
+                        let alpha = (255. * (1. - transmission)).round() as u8;
+                        (
+                            clear,
+                            (alpha..=alpha + 19).contains(&px.a()) && px.b() > px.r(),
+                        )
                     };
                     self.check(
                         clear && ok,

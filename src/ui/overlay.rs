@@ -125,6 +125,13 @@ impl Overlays {
         self.visible[i] = false
     }
     pub fn show(&mut self, ctx: &Context, core: &mut Client) {
+        #[cfg(target_os = "macos")]
+        if self
+            .composition
+            .set_blur(core.prefs.theme == AppTheme::Classic || core.prefs.system_blur)
+        {
+            self.prepared.fill(None);
+        }
         #[cfg(target_os = "linux")]
         if !crate::linux::x11() {
             return;

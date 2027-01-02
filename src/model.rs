@@ -371,6 +371,9 @@ pub enum AppTheme {
     Classic,
 }
 
+#[cfg(any(test, target_os = "macos"))]
+pub const GLASS_RANGE: (f32, f32) = (0.25, 0.80);
+
 #[derive(Clone, Serialize, Deserialize, PartialEq)]
 #[serde(default)]
 pub struct Settings {
@@ -382,6 +385,10 @@ pub struct Settings {
     pub coverflow: bool,
     pub language: String,
     pub theme: AppTheme,
+    #[cfg(any(test, target_os = "macos"))]
+    pub player_transparency: f32,
+    #[cfg(any(test, target_os = "macos"))]
+    pub system_blur: bool,
     pub device_name: String,
     pub words: bool,
     pub translation: bool,
@@ -428,6 +435,10 @@ impl Default for Settings {
             coverflow: false,
             language: "zh".into(),
             theme: AppTheme::default(),
+            #[cfg(any(test, target_os = "macos"))]
+            player_transparency: 0.58,
+            #[cfg(any(test, target_os = "macos"))]
+            system_blur: false,
             device_name: String::new(),
             words: true,
             translation: true,
@@ -496,6 +507,10 @@ impl Settings {
         }
         self.quality = self.quality.min(2);
         self.volume = self.volume.clamp(0., 1.);
+        #[cfg(any(test, target_os = "macos"))]
+        {
+            self.player_transparency = self.player_transparency.clamp(GLASS_RANGE.0, GLASS_RANGE.1);
+        }
         self.font_size = self.font_size.clamp(13., 60.);
         self.overlay_scale = self.overlay_scale.clamp(0.6, 2.);
         self.lyric_color = self.lyric_color.min(5);
@@ -546,6 +561,31 @@ pub fn fmt_ms(ms: u64) -> String {
 #[cfg(test)]
 mod overlay_tests {
     use super::*;
+    #[test]
+    fn macos_glass_migrates_old_profiles_and_keeps_widget_settings() {
+        let mut prefs: Settings = serde_json::from_str(
+            r#"{"theme":"liquid_glass","card_transparency":0.44,"island_transparency":0.77}"#,
+        )
+        .unwrap();
+        assert_eq!(prefs.player_transparency, 0.58);
+        assert!(!prefs.system_blur);
+        prefs.player_transparency = 0.75;
+        prefs.system_blur = true;
+        let mut prefs: Settings =
+            serde_json::from_value(serde_json::to_value(&prefs).unwrap()).unwrap();
+        assert_eq!(prefs.player_transparency, 0.75);
+        assert!(prefs.system_blur);
+        for (input, expected) in [(-1., 0.25), (1.1, 0.80)] {
+            prefs.player_transparency = input;
+            prefs.validate();
+            assert_eq!(prefs.player_transparency, expected);
+            assert_eq!(
+                (prefs.card_transparency, prefs.island_transparency),
+                (0.44, 0.77)
+            );
+        }
+    }
+
     #[test]
     fn theme_is_backward_compatible_and_independent_of_player_options() {
         for value in [

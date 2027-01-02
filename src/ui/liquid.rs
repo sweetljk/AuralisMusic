@@ -192,8 +192,12 @@ fn pool(x: f32, y: f32, cx: f32, cy: f32, wx: f32, wy: f32) -> f32 {
 // Use an opaque film for high contrast or a non-composited X server.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub(super) enum Background {
+    #[cfg(any(test, not(target_os = "macos")))]
     Desktop,
+    #[cfg(any(test, not(target_os = "macos")))]
     LegacyBlur,
+    #[cfg(any(test, target_os = "macos"))]
+    ClearGlass(u8),
     #[default]
     Translucent,
     Opaque,
@@ -205,8 +209,14 @@ impl Background {
         let bottom = ((y - 0.63) / 0.37).max(0.);
         let shade = 0.78 * top + 0.33 * bottom;
         let (opacity, boost, darken) = match self {
+            #[cfg(any(test, not(target_os = "macos")))]
             Self::Desktop => (117., 80., 0.22),
+            #[cfg(any(test, not(target_os = "macos")))]
             Self::LegacyBlur => (139., 69., 0.29),
+            // Leave the middle at the requested transmission. The top and
+            // bottom gain just enough tint to separate the controls.
+            #[cfg(any(test, target_os = "macos"))]
+            Self::ClearGlass(transmission) => (255. - f32::from(transmission), 24., 0.57),
             // Keep lettering legible over a sharp background. Tint just the
             // background, leaving text, artwork and controls at full opacity.
             Self::Translucent => (167., 51., 0.38),
@@ -304,6 +314,22 @@ pub(super) fn surface(c: &Canvas, b: Rect, radius: f32, kind: Material) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn macos_clear_glass_preserves_desktop_contrast_at_every_height() {
+        let color = C::from_rgb(77, 112, 184);
+        let glass = |transparency: f32| Background::ClearGlass((transparency * 255.).round() as u8);
+        let default = Settings::default().player_transparency;
+        for row in 0..=100 {
+            let y = row as f32 / 100.;
+            let opacity = |t| glass(t).film(color, y).a();
+            assert!(opacity(GLASS_RANGE.1) < opacity(default));
+            assert!(opacity(default) < opacity(GLASS_RANGE.0));
+            assert!((107..=126).contains(&opacity(default)));
+            assert!(opacity(GLASS_RANGE.1) >= 51 && opacity(GLASS_RANGE.0) <= 210);
+        }
+        assert_eq!(glass(default).film(color, 0.5).a(), 107);
+    }
 
     #[test]
     fn glass_without_blur_still_transmits_desktop_pixels() {

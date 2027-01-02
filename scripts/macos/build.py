@@ -139,20 +139,43 @@ def snapshot(folder, version):
     return dest
 
 
-def package(app, target, version, flavor, source, create_dmg):
+def set_finder_icon(app):
+    # A regular ICNS can still get an extra plate in Finder. Ask AppKit to
+    # attach the same image as a custom icon to the new staging folder only.
+    # Keep Finder metadata outside the signed Contents tree.
+    icon = app / "Contents/Resources" / f"{APP}.icns"
+    run("/usr/bin/osascript", "-l", "JavaScript", "-e", """
+        ObjC.import('AppKit')
+        function run(argv) {
+            const image = $.NSImage.alloc.initWithContentsOfFile(argv[1])
+            if (!$.NSWorkspace.sharedWorkspace.setIconForFileOptions(image, argv[0], 0)) {
+                throw new Error('Could not attach Finder icon')
+            }
+        }
+    """, app, icon)
+    if not (app / "Icon\r").is_file():
+        raise RuntimeError("Finder did not create a custom icon")
+
+
+def native_zip(app, archive):
+    # Preserve both the bundle's Finder flags and its custom icon resource
+    # fork when the user opens the archive with Archive Utility.
+    run("ditto", "-c", "-k", "--rsrc", "--sequesterRsrc", "--keepParent", app, archive)
+
+
+def package(app, target, version, flavor, source, create_dmg, create_zip=native_zip):
     stem = f"{APP}-{version}-macos-{flavor}"
     archive = target / f"{stem}.zip"
     disk = target / f"{stem}.dmg"
     code = target / f"{APP}-{version}-macos-source.tar.gz"
     shutil.copyfile(source, code)
-    with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
-        for path in sorted(app.rglob("*")):
-            if path.is_file():
-                z.write(path, path.relative_to(app.parent).as_posix())
+    create_zip(app, archive)
     with zipfile.ZipFile(archive) as z:
         mode = z.getinfo(f"{APP}.app/Contents/MacOS/{APP}").external_attr >> 16
         if z.testzip() or not mode & 0o111:
             raise RuntimeError("ZIP failed CRC or execution mode validation")
+        if not any(p.startswith("__MACOSX/") and p.endswith("/._Icon\r") for p in z.namelist()):
+            raise RuntimeError("ZIP is missing its Finder icon resource")
     create_dmg(app, disk)
     files = [disk, archive, code]
     sums = target / "SHA256SUMS-macos.txt"
@@ -162,7 +185,7 @@ def package(app, target, version, flavor, source, create_dmg):
 
 def native_dmg(app, disk):
     with tempfile.TemporaryDirectory(dir=disk.parent) as staging:
-        run("ditto", app, Path(staging) / app.name)
+        run("ditto", "--rsrc", "--extattr", app, Path(staging) / app.name)
         (Path(staging) / "Applications").symlink_to("/Applications")
         run("hdiutil", "create", "-volname", APP, "-srcfolder", staging,
             "-fs", "HFS+", "-format", "UDZO", disk)
@@ -195,6 +218,7 @@ def main():
         app = stage / f"{APP}.app"
         exe = assemble(app, version, builds)
         run("codesign", "--force", "--sign", "-", "--timestamp=none", app)
+        set_finder_icon(app)
         run("codesign", "--verify", "--deep", "--strict", "--all-architectures", app)
         if not output(exe, "--version").startswith(f"{APP} {version} (macOS "):
             raise RuntimeError("Version check failed")

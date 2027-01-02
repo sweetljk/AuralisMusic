@@ -29,10 +29,23 @@ hdiutil verify "$disk"
 hdiutil attach -readonly -nobrowse -mountpoint "$volume" "$disk"
 attached=true
 [[ "$(readlink "$volume/Applications")" == /Applications ]]
-ditto -x -k "$archive" "$scratch/zip"
+ditto -x -k --rsrc "$archive" "$scratch/zip"
 for app in "$volume/AuralisMusic.app" "$scratch/zip/AuralisMusic.app"; do
     plutil -lint "$app/Contents/Info.plist"
     codesign --verify --deep --strict --all-architectures --verbose=2 "$app"
+    icon="$app/"$'Icon\r'
+    [[ -f "$icon" && ! -x "$icon" ]]
+    # Check the actual Finder resource, without relying on the cached preview.
+    python3 - "$app" "$icon" <<'PY'
+from pathlib import Path
+import subprocess, sys
+app, icon = map(Path, sys.argv[1:])
+flags = bytes.fromhex(subprocess.check_output(
+    ["xattr", "-px", "com.apple.FinderInfo", app], text=True))
+assert int.from_bytes(flags[8:10], "big") & 0x0400
+assert b"icns" in (icon / "..namedfork/rsrc").read_bytes()
+print("PASS custom Finder icon and folder flag")
+PY
     exe="$app/Contents/MacOS/AuralisMusic"
     [[ -x "$exe" ]]
     archs=$(file -b "$exe")

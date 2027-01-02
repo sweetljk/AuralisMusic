@@ -1,7 +1,8 @@
-"""Rebuild the optional Linux font asset from fonts-noto-cjk 20220127.
+"""Rebuild a Linux/macOS font asset from fonts-noto-cjk 20220127.
 
 Usage: python3 scripts/linux/subset-font.py /path/to/NotoSansCJK-Regular.ttc
-Uses fontTools 4.69.1. The resulting asset is checked in for offline builds.
+Pass NotoSansCJK-Bold.ttc to rebuild the matching macOS bold face.
+Uses fontTools 4.69.1. Both assets are checked in for offline builds.
 """
 from pathlib import Path
 import sys
@@ -9,8 +10,12 @@ from fontTools import subset
 from fontTools.ttLib import TTFont
 
 font = TTFont(sys.argv[1], fontNumber=2, recalcTimestamp=False)
-if font["name"].getDebugName(6) != "NotoSansCJKsc-Regular":
-    raise SystemExit("Expected Noto Sans CJK SC Regular at index 2")
+style = {"NotoSansCJKsc-Regular": "Regular", "NotoSansCJKsc-Bold": "Bold"}.get(
+    font["name"].getDebugName(6))
+if style is None:
+    raise SystemExit("Expected Noto Sans CJK SC Regular or Bold at index 2")
+postscript = f"AuralisHan-{style}"
+full = f"Auralis Han {style}"
 options = subset.Options()
 options.hinting = False
 options.layout_features = []
@@ -22,14 +27,13 @@ subsetter = subset.Subsetter(options=options)
 subsetter.populate(unicodes=font.getBestCmap())
 subsetter.subset(font)
 for record in font["name"].names:
-    label = {1: "Auralis Han", 3: "AuralisHan-Regular", 4: "Auralis Han Regular",
-             6: "AuralisHan-Regular"}.get(record.nameID)
+    label = {1: "Auralis Han", 3: postscript, 4: full, 6: postscript}.get(record.nameID)
     if label:
         record.string = label.encode(record.getEncoding())
 cff = font["CFF "].cff
-cff.fontNames[0] = "AuralisHan-Regular"
+cff.fontNames[0] = postscript
 cff[0].FamilyName = "Auralis Han"
-cff[0].FullName = "Auralis Han Regular"
-out = Path(__file__).resolve().parents[2] / "assets/fonts/AuralisHan-Regular.otf"
+cff[0].FullName = full
+out = Path(__file__).resolve().parents[2] / f"assets/fonts/{postscript}.otf"
 font.save(out)
 print(out, len(font.getBestCmap()), "code points")

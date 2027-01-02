@@ -5,18 +5,33 @@ use objc2::MainThreadMarker;
 use objc2_app_kit::{NSEvent, NSScreen};
 use std::sync::Arc;
 
+/// Show the original multiscale alpha image in the running app's Dock tile.
+/// This changes only our tile, never the user's Dock or installed bundle.
+pub fn install_dock_icon(mtm: MainThreadMarker) {
+    use objc2::AnyThread;
+    use objc2_app_kit::{NSApplication, NSImage, NSImageView};
+    use objc2_foundation::{NSBundle, NSString};
+
+    let image = NSBundle::mainBundle()
+        .pathForResource_ofType(
+            Some(&NSString::from_str(crate::APP_NAME)),
+            Some(&NSString::from_str("icns")),
+        )
+        .and_then(|path| NSImage::initWithContentsOfFile(NSImage::alloc(), &path));
+    if let Some(image) = image {
+        let tile = NSApplication::sharedApplication(mtm).dockTile();
+        let view = NSImageView::imageViewWithImage(&image, mtm);
+        view.setFrameSize(tile.size());
+        tile.setContentView(Some(&view));
+        tile.display();
+    }
+}
+
 pub fn fonts(fonts: &mut FontDefinitions) {
-    fonts.font_data.insert(
-        "han-fallback".into(),
-        Arc::new(FontData::from_static(include_bytes!(
-            "../assets/fonts/AuralisHan-Regular.otf"
-        ))),
-    );
     // System font collections can be optional downloads. Validate both the
     // face and a representative glyph before passing any of them to egui.
     use ab_glyph::{Font, FontRef};
     for (name, file, glyph) in [
-        ("han", "PingFang.ttc", '歌'),
         ("kr", "AppleSDGothicNeo.ttc", '한'),
         ("symbols", "Apple Symbols.ttf", '♪'),
     ] {
@@ -112,6 +127,10 @@ use objc2_app_kit::{
 
 pub fn reduce_transparency() -> bool {
     NSWorkspace::sharedWorkspace().accessibilityDisplayShouldReduceTransparency()
+}
+
+pub fn increase_contrast() -> bool {
+    NSWorkspace::sharedWorkspace().accessibilityDisplayShouldIncreaseContrast()
 }
 
 /// A native backdrop behind the OpenGL surface. No screen recording is involved.

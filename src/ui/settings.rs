@@ -288,6 +288,8 @@ impl Desktop {
             b.width() - rail.width() - 24.,
             rail.height(),
         );
+        let glass_options =
+            cfg!(target_os = "macos") && self.core.prefs.theme == AppTheme::LiquidGlass;
         let heights = if self.setting == 0 {
             [3, 3, 0]
         } else if self.setting == 1 {
@@ -304,6 +306,9 @@ impl Desktop {
             .sum();
         if self.setting == 2 {
             total += COCKPIT_ITEMS as f32 * COCKPIT_ROW + 84.;
+        }
+        if self.setting == 0 && glass_options {
+            total += 2. * ROW * 0.75;
         }
         let shift = self.page_scroll.value(c, "settings", area, total);
         let clip = c.clip(area);
@@ -331,7 +336,7 @@ impl Desktop {
                 // Keep the About group reachable at the original window height.
                 f.row_height = ROW * 0.75;
                 f.group(
-                    4,
+                    if glass_options { 6 } else { 4 },
                     t!("界面", "Interface"),
                     t!("主题、语言和窗口", "Theme, language and window"),
                 );
@@ -356,6 +361,42 @@ impl Desktop {
                         };
                         f.c.ctx().request_repaint();
                     }
+                }
+                #[cfg(target_os = "macos")]
+                if glass_options {
+                    let tag = pc(prefs.player_transparency);
+                    let hint = if crate::macos::reduce_transparency() {
+                        t!(
+                            "系统已开启「降低透明度」",
+                            "Reduce Transparency is enabled in macOS"
+                        )
+                    } else if crate::macos::increase_contrast() {
+                        t!(
+                            "系统已开启「增强对比度」，实际透明度最高为 35%",
+                            "Increase Contrast limits transparency to 35%"
+                        )
+                    } else {
+                        t!(
+                            "只调整主窗口背景，文字和封面保持清晰",
+                            "Keep text and artwork fully visible"
+                        )
+                    };
+                    f.slider(
+                        t!("背景透明度", "Background transparency"),
+                        hint,
+                        &mut prefs.player_transparency,
+                        GLASS_RANGE,
+                        0.01,
+                        &tag,
+                    );
+                    f.toggle(
+                        t!("系统模糊", "System blur"),
+                        t!(
+                            "柔化主窗口、歌曲卡片和灵动岛背后的画面",
+                            "Soften the desktop behind the player and widgets"
+                        ),
+                        &mut prefs.system_blur,
+                    );
                 }
                 let mut lang = usize::from(en);
                 if f.choice(

@@ -24,17 +24,59 @@ pub const BOLD: u8 = 2;
 pub const DISPLAY: u8 = 3;
 const FAMILIES: [&str; 4] = ["body", "medium", "semibold", "display"];
 
+// Pin both SC faces before any system symbol or Hangul font. The first face in a
+// system collection need not be Simplified Chinese or have the requested weight.
+#[cfg(any(test, target_os = "macos"))]
+fn macos_han(fonts: &mut FontDefinitions) {
+    let faces: [(&str, &'static [u8]); 2] = [
+        (
+            "han",
+            include_bytes!("../../assets/fonts/AuralisHan-Regular.otf"),
+        ),
+        (
+            "han-bold",
+            include_bytes!("../../assets/fonts/AuralisHan-Bold.otf"),
+        ),
+    ];
+    for (name, data) in faces {
+        // epaint already normalizes both faces to the same em. Only correct
+        // the vertical gap between the CJK ink center and Inter's cap line.
+        let font = FontData::from_static(data).tweak(FontTweak {
+            y_offset_factor: -0.04,
+            ..Default::default()
+        });
+        fonts.font_data.insert(name.into(), Arc::new(font));
+    }
+}
+
+#[cfg(any(test, target_os = "macos"))]
+fn macos_ink_offset(galley: &Galley) -> f32 {
+    // Center the ink of one full-height CJK line as a unit. Preserve the
+    // baseline for short marks, Latin text and multiple lines of lyrics.
+    let ink = galley.mesh_bounds;
+    let height = galley.size().y;
+    if galley.rows.len() == 1
+        && ink.height() >= height * 0.6
+        && galley
+            .text()
+            .chars()
+            .any(|c| ('\u{3400}'..='\u{9fff}').contains(&c))
+    {
+        (0.5 * height - ink.center().y).clamp(-1.5, 1.5)
+    } else {
+        0.
+    }
+}
+
 pub fn install(ctx: &Context) {
     let mut fonts = FontDefinitions::default();
-    let base = fonts
-        .families
-        .get(&FontFamily::Proportional)
-        .unwrap()
-        .clone();
     #[cfg(target_os = "linux")]
     crate::linux::fonts(&mut fonts);
     #[cfg(target_os = "macos")]
-    crate::macos::fonts(&mut fonts);
+    {
+        macos_han(&mut fonts);
+        crate::macos::fonts(&mut fonts);
+    }
     #[cfg(windows)]
     {
         let root = std::path::PathBuf::from(
@@ -64,6 +106,17 @@ pub fn install(ctx: &Context) {
             }
         }
     }
+    ctx.set_fonts(player_fonts(fonts));
+    ctx.set_visuals(classic_visuals());
+    ctx.style_mut(|s| {
+        s.animation_time = 0.15;
+        s.interaction.tooltip_delay = 0.46;
+        s.interaction.show_tooltips_only_when_still = true
+    });
+}
+
+fn player_fonts(mut fonts: FontDefinitions) -> FontDefinitions {
+    let base = fonts.families[&FontFamily::Proportional].clone();
     let inter: [&'static [u8]; 4] = [
         include_bytes!("../../assets/fonts/Inter-Regular-cut.ttf"),
         include_bytes!("../../assets/fonts/Inter-Medium-cut.ttf"),
@@ -98,13 +151,7 @@ pub fn install(ctx: &Context) {
             .families
             .insert(FontFamily::Name((*face).into()), names);
     }
-    ctx.set_fonts(fonts);
-    ctx.set_visuals(classic_visuals());
-    ctx.style_mut(|s| {
-        s.animation_time = 0.15;
-        s.interaction.tooltip_delay = 0.46;
-        s.interaction.show_tooltips_only_when_still = true
-    });
+    fonts
 }
 
 pub(super) fn classic_visuals() -> Visuals {
@@ -432,11 +479,17 @@ impl<'a> Canvas<'a> {
         self.label(pos, galley, color);
     }
     pub(super) fn label(&self, pos: Pos2, galley: Arc<Galley>, color: C) {
+        #[cfg(target_os = "macos")]
+        let pos = pos + vec2(0., macos_ink_offset(&galley));
         if self.liquid() && color.a() > 100 {
             self.p.galley_with_override_text_color(
                 pos + vec2(0., 0.9 * self.s),
                 galley.clone(),
-                black(color.a() / 4),
+                black(if cfg!(target_os = "macos") {
+                    color.a() / 2
+                } else {
+                    color.a() / 4
+                }),
             );
         }
         self.p.galley(pos, galley, color);
@@ -534,6 +587,11 @@ impl<'a> Canvas<'a> {
         let id = Id::new(("field", id));
         let focus = self.ctx().memory(|m| m.has_focus(id));
         let hot = self.anim(id.with("edit"), focus || self.inside(b));
+        #[cfg(target_os = "macos")]
+        if self.liquid() && search {
+            // Keep the search hint legible even over text in a bright window.
+            self.fill(b, b.height() / 2., alpha(BG, 103));
+        }
         self.surface(b, b.height() / 2., Material::Input, mix(PANEL, FIELD, hot));
         if focus {
             self.stroke(b, b.height() / 2., 1., white(50))
@@ -564,6 +622,12 @@ impl<'a> Canvas<'a> {
                 .frame(false)
                 .vertical_align(Align::Center)
                 .char_limit(160);
+            #[cfg(target_os = "macos")]
+            let edit = if self.liquid() && search {
+                edit.hint_text(RichText::new(placeholder).color(self.ink(SOFT)))
+            } else {
+                edit
+            };
             let resp = self.ui.put(rect, edit);
             if request_focus {
                 resp.request_focus()
@@ -909,6 +973,72 @@ impl Canvas<'_> {
                 circ(12., 13., 8.6);
                 seg(12., 1., 12., 10.)
             }
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn macos_chinese_labels_use_one_baseline_across_weights_and_scales() {
+        let mut fonts = FontDefinitions::default();
+        macos_han(&mut fonts);
+        let fonts = player_fonts(fonts);
+        for (weight, name) in FAMILIES.iter().enumerate() {
+            let family = FontFamily::Name((*name).into());
+            let han = if weight >= 2 { "han-bold" } else { "han" };
+            assert_eq!(fonts.families[&family][1], han);
+        }
+        let ctx = Context::default();
+        ctx.set_fonts(fonts);
+        for density in [1., 1.25, 1.5, 2.] {
+            let mut input = RawInput::default();
+            input
+                .viewports
+                .get_mut(&ViewportId::ROOT)
+                .unwrap()
+                .native_pixels_per_point = Some(density);
+            let _ = ctx.run(input, |ctx| {
+                assert_eq!(ctx.pixels_per_point(), density);
+                ctx.fonts(|f| {
+                    for (name, size) in FAMILIES.iter().zip([13.5, 16., 17., 45.]) {
+                        let font = FontId::new(size, FontFamily::Name((*name).into()));
+                        let sample =
+                            "首页推荐排行榜歌单一起听歌选点什么来听下午好看看推荐登录网易云";
+                        let line = f.layout_no_wrap(sample.into(), font.clone(), FG);
+                        let glyphs = &line.rows[0].glyphs;
+                        assert_eq!(glyphs.len(), sample.chars().count());
+                        for g in glyphs {
+                            assert_eq!(g.pos.y, glyphs[0].pos.y);
+                            assert_eq!(g.advance_width, glyphs[0].advance_width);
+                            assert!((g.advance_width - size).abs() * density <= 0.51);
+                            assert!(g.uv_rect.size.y > 0.);
+                        }
+                        let mid = |label: &str| {
+                            let g = f.layout_no_wrap(label.into(), font.clone(), FG);
+                            (g.mesh_bounds.center().y + macos_ink_offset(&g) - g.size().y * 0.5)
+                                * density
+                        };
+                        let nav = ["首页", "推荐", "排行榜", "歌单", "一起听歌"].map(mid);
+                        let latin = mid("ABCM");
+                        for title in [
+                            "下午好",
+                            "选点什么来听",
+                            "看看推荐",
+                            "网易云",
+                            "Auralis 音乐",
+                        ] {
+                            assert!(mid(title).abs() <= 0.51, "{name} {density} {title}");
+                        }
+                        for offset in nav {
+                            assert!((offset - nav[0]).abs() <= 1.01);
+                            assert!((offset - latin).abs() <= 2.01);
+                        }
+                    }
+                });
+            });
         }
     }
 }

@@ -37,9 +37,14 @@ fn build_icons(out: &Path) -> image::ImageResult<()> {
         if apple && !size.is_power_of_two() {
             continue;
         }
-        let scaled = if size == 16 {
-            // A half-pixel inset aligns the two outer gaps with pixel centers.
-            let inset = side / (2 * size);
+        let scaled = if size == 16 || (apple && size <= 64) {
+            // Leave a full pixel around small Mac icons. At the other
+            // platforms' smallest size, align the gaps with pixel centers.
+            let inset = if apple {
+                side.div_ceil(size - 2)
+            } else {
+                side / (2 * size)
+            };
             let width = side + 2 * inset;
             let mut padded = image::Rgba32FImage::new(width, width);
             imageops::replace(&mut padded, &square, inset.into(), inset.into());
@@ -49,7 +54,9 @@ fn build_icons(out: &Path) -> image::ImageResult<()> {
         };
         let pixels = RgbaImage::from_fn(size, size, |x, y| {
             let [r, g, b, a] = scaled.get_pixel(x, y).0;
-            if a <= 4. / 255. {
+            // Lanczos can leave faint edge pixels even outside the artwork.
+            let border = x == 0 || y == 0 || x + 1 == size || y + 1 == size;
+            if a <= 4. / 255. || (apple && border) {
                 return Rgba([0; 4]);
             }
             let channel = |c: f32| (c / a * 255.).round() as u8;

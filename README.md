@@ -67,7 +67,8 @@
 
 | 功能 | Mac 版操作 |
 | --- | --- |
-| 液态玻璃 | 通过 AppKit 的 `NSVisualEffectView` 柔化窗口背后的画面。系统启用「降低透明度」时主窗口改用不透明底色。可用 `AURALIS_BACKDROP=transparent` 或 `opaque` 单独排查背景问题 |
+| 液态玻璃 | 在「设置 → 通用」选择「液态玻璃」，背景透明度默认 58%，可调至 25%～80%。默认能看清窗口后方的内容，打开「系统模糊」可柔化主窗口、歌曲卡片和灵动岛后面的画面。系统开启「降低透明度」时主窗口使用不透明底色，开启「增强对比度」时透明度最高为 35% |
+| 图标 | Finder 和 Dock 使用透明底的紫蓝音波。安装时请复制整个应用，ZIP 建议使用 macOS 自带的归档实用工具解压，保留 Finder 自定义图标。选中图标时系统仍会显示选中高亮 |
 | 桌面显示 | 桌面歌词和驾驶舱歌词保留透明底，歌曲卡片、灵动岛有独立的玻璃背景。位置按显示器可用区域计算，避开 Dock 与菜单栏 |
 | 其他播放器 | 该选项默认关闭。开启后只查询正在运行的“音乐”和 Spotify，可能出现「自动化」授权提示。拒绝授权后仍可使用本地播放 |
 | 登录与房间 | 登录状态由 macOS 钥匙串保存。「一起听歌」使用局域网，系统可能要求允许本地网络访问 |
@@ -243,7 +244,7 @@ bash scripts/check-linux.sh --formats --ui
 
 `src/ui` 为原生界面、浮窗与快捷键，`src/client` 管理播放和音乐库，`src/audio` 负责解码与音频处理，`src/provider` 实现平台适配，`src/party` 包含局域网房间。`src/lyrics.rs`、`src/store.rs`、`src/system_media.rs` 分别处理歌词、本地数据与系统媒体会话。
 
-AuralisMusic 采用 GPL-3.0，完整许可见 [LICENSE](LICENSE)。随附字体的许可见 [Inter](assets/fonts/Inter-LICENSE.txt) 和 [Auralis Han](assets/fonts/AuralisHan-LICENSE.txt)。Linux 和 macOS 的备用字体 Auralis Han 由 Noto Sans CJK SC Regular 精简并改名，构建时直接使用随附的字体文件。如需重新生成，可参考 [字体脚本](scripts/linux/subset-font.py)。依赖清单及随附许可见 [THIRD-PARTY.txt](THIRD-PARTY.txt)。依赖变化时，在 PowerShell 7 中使用已缓存的 Windows GNU、Linux x86_64 和两个 macOS 目标的依赖运行 `scripts/notices.ps1` 更新清单。以上文本也可在「设置 → 通用 → 查看许可」中阅读。
+AuralisMusic 采用 GPL-3.0，完整许可见 [LICENSE](LICENSE)。随附字体的许可见 [Inter](assets/fonts/Inter-LICENSE.txt) 和 [Auralis Han](assets/fonts/AuralisHan-LICENSE.txt)。Auralis Han 由 Noto Sans CJK SC 的 Regular 和 Bold 字重精简并改名。macOS 使用内置常规和粗体字形，Linux 在系统字体缺字时使用内置常规字形。如需重新生成，可参考 [字体脚本](scripts/linux/subset-font.py)。依赖清单及随附许可见 [THIRD-PARTY.txt](THIRD-PARTY.txt)。依赖变化时，在 PowerShell 7 中使用已缓存的 Windows GNU、Linux x86_64 和两个 macOS 目标的依赖运行 `scripts/notices.ps1` 更新清单。以上文本也可在「设置 → 通用 → 查看许可」中阅读。
 
 ## 项目来源与致谢
 

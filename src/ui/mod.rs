@@ -505,9 +505,13 @@ impl Desktop {
             self.overlay
                 .player_backdrop(self.window.filter(|_| size != [0, 0]), size, radius)
         }
-        #[cfg(unix)]
+        #[cfg(target_os = "linux")]
         {
             self.window.apply(size, radius, _scale)
+        }
+        #[cfg(target_os = "macos")]
+        {
+            self.window.apply(size, radius, _scale, &self.core.prefs)
         }
     }
     fn paint(&mut self, ui: &mut Ui) {

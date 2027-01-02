@@ -2,9 +2,9 @@
   <img src="assets/logo.png" width="128" alt="AuralisMusic 紫蓝音波图标">
 </p>
 <h1 align="center">AuralisMusic</h1>
-<p align="center">Rust 桌面音乐播放器 · Windows / Linux / macOS 测试版</p>
+<p align="center">Rust 桌面音乐播放器 · Windows / Linux / macOS（测试版）</p>
 <p align="center">
-  <a href="https://github.com/sweetljk/AuralisMusic/releases/tag/v1.8.8"><strong>下载 Windows / Linux 1.8.8</strong></a>　·　
+  <a href="https://github.com/sweetljk/AuralisMusic/releases/tag/v1.8.8"><strong>下载 AuralisMusic 1.8.8</strong></a>　·　
   <a href="#使用播放器">使用指南</a>　·　
   <a href="#默认快捷键">快捷键</a>　·　
   <a href="#从源码构建">源码构建</a>　·　
@@ -15,15 +15,16 @@
 
 ## 下载
 
-**Linux 1.8.8 已更新液态玻璃主题。** 使用旧版 1.8.8 的用户请重新下载 AppImage 或重装 deb，版本号保持不变。
+**1.8.8 新增 macOS 通用安装包。** Apple 芯片和 Intel Mac 使用同一个安装包。三个平台均可在「设置 → 通用」切换经典黑与液态玻璃。
 
 | 平台 | 1.8.8 安装包 | 启动方式 |
 | --- | --- | --- |
 | Windows 10 / 11 x64 | [AuralisMusic.exe](https://github.com/sweetljk/AuralisMusic/releases/download/v1.8.8/AuralisMusic.exe) | 双击运行，免安装 |
+| macOS 12 及以上（测试版） | [下载 DMG](https://github.com/sweetljk/AuralisMusic/releases/download/v1.8.8/AuralisMusic-1.8.8-macos-universal.dmg) · [下载 ZIP](https://github.com/sweetljk/AuralisMusic/releases/download/v1.8.8/AuralisMusic-1.8.8-macos-universal.zip) | 将应用拖到“应用程序”，详见 [Mac 安装说明](#macos) |
 | Debian / Ubuntu amd64 | [下载 deb](https://github.com/sweetljk/AuralisMusic/releases/download/v1.8.8/auralismusic_1.8.8_amd64.deb) | 安装后从应用菜单启动 |
 | Linux x86_64 | [下载 AppImage](https://github.com/sweetljk/AuralisMusic/releases/download/v1.8.8/AuralisMusic-1.8.8-x86_64.AppImage) | 添加执行权限后运行 |
 
-**macOS 1.8.8 为本地测试版**，支持 Apple 芯片与 Intel 两种构建目标。安装方法见下方 [macOS 使用说明](#macos)，GitHub Release 暂未提供 Mac 安装包。
+Linux 早期 1.8.8 版本的用户可重新下载 AppImage 或重装 deb，获取液态玻璃主题以及中文显示和音频修复。
 
 首次使用可以直接拖入本地音乐文件夹，无需登录。在线音乐支持网易云音乐、QQ 音乐和酷狗音乐，可分别扫码登录。
 
@@ -63,7 +64,7 @@
 2. 从“应用程序”启动。第一次测试可以拖入自己的音频文件，在「设置 → 播放设置」里切换输出，在「设置 → 通用」里切换主题。
 3. 播放由 CoreAudio 输出。选择「跟随系统默认设备」时会跟随系统切换。固定设备在播放中断开时，应用会保留进度并等待设备回来。若启动播放时上次保存的设备已不在列表中，会暂时使用默认输出。
 
-本地包使用临时签名，未经 Apple Developer ID 签名和公证。若系统提示无法验证开发者，请先核对来源和校验文件，再参考 [Apple 关于打开未知开发者 App 的说明](https://support.apple.com/zh-cn/guide/mac-help/mh40616/mac)。无需更改全局安全设置。
+Mac 测试版使用临时签名，未经 Apple Developer ID 签名和公证。若系统提示无法验证开发者，请先核对来源和校验文件，再参考 [Apple 关于打开未知开发者 App 的说明](https://support.apple.com/zh-cn/guide/mac-help/mh40616/mac)。无需更改全局安全设置。
 
 | 功能 | Mac 版操作 |
 | --- | --- |
@@ -73,7 +74,9 @@
 | 其他播放器 | 该选项默认关闭。开启后只查询正在运行的“音乐”和 Spotify，可能出现「自动化」授权提示。拒绝授权后仍可使用本地播放 |
 | 登录与房间 | 登录状态由 macOS 钥匙串保存。「一起听歌」使用局域网，系统可能要求允许本地网络访问 |
 
-这份本地构建在 Windows 与 WSL 上交叉编译。原生启动、声音输出、钥匙串、界面与系统权限仍需在 Mac 上验证。
+[Mac 配套源码](https://github.com/sweetljk/AuralisMusic/releases/download/v1.8.8/AuralisMusic-1.8.8-macos-source.tar.gz) 对应提交 [a943ad3](https://github.com/sweetljk/AuralisMusic/commit/a943ad32839103813f6d8ca78aa9ceeb52827bc6)。在下载目录运行 `shasum -a 256 AuralisMusic-1.8.8-macos-universal.dmg`，与 [SHA256SUMS-macos.txt](https://github.com/sweetljk/AuralisMusic/releases/download/v1.8.8/SHA256SUMS-macos.txt) 中对应文件的值核对。使用 ZIP 时将文件名后缀改为 `.zip`。
+
+此版在 Windows 与 WSL 上交叉编译。已完成双架构编译、安装包校验和模拟环境下的界面检查，尚未完成 Mac 实机复测。
 
 ### Linux x86_64
 

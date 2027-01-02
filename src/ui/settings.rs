@@ -412,6 +412,12 @@ impl Desktop {
                             "aarch64" => "Rust · Linux ARM64",
                             _ => "Rust · Linux",
                         }
+                    } else if cfg!(target_os = "macos") {
+                        if cfg!(target_arch = "aarch64") {
+                            "Rust · macOS Apple Silicon"
+                        } else {
+                            "Rust · macOS Intel"
+                        }
                     } else {
                         "Rust · Windows x64"
                     },
@@ -515,6 +521,11 @@ impl Desktop {
                     t!("其他播放器", "Other players"),
                     if cfg!(target_os = "linux") {
                         t!("系统媒体 · MPRIS", "System media · MPRIS")
+                    } else if cfg!(target_os = "macos") {
+                        t!(
+                            "音乐 / Spotify · 需允许自动化",
+                            "Music / Spotify · Automation permission"
+                        )
                     } else {
                         t!("Windows 媒体", "Windows media")
                     },
@@ -721,7 +732,7 @@ impl Desktop {
                 );
                 f.toggle(
                     t!("玻璃字", "Glass text"),
-                    if cfg!(target_os = "linux") {
+                    if cfg!(unix) {
                         t!(
                             "半透明字形搭配玻璃高光和光晕",
                             "Translucent letters with glass highlights and glow"
@@ -855,10 +866,17 @@ impl Desktop {
                 );
                 f.desktop_toggle(
                     t!("全局快捷键", "Global shortcuts"),
-                    t!(
-                        "仅含 Ctrl 或 Alt 的组合键可在窗口外使用，保留 Ctrl+F",
-                        "Ctrl or Alt combinations, except Ctrl+F"
-                    ),
+                    if cfg!(target_os = "macos") {
+                        t!(
+                            "使用 Cmd、Ctrl 或 Option 组合键，保留 Cmd+F 等应用快捷键",
+                            "Use Cmd, Ctrl or Option combinations. App shortcuts stay local."
+                        )
+                    } else {
+                        t!(
+                            "仅含 Ctrl 或 Alt 的组合键可在窗口外使用，保留 Ctrl+F",
+                            "Ctrl or Alt combinations, except Ctrl+F"
+                        )
+                    },
                     &mut prefs.desktop_keys,
                 );
                 let names = if en {

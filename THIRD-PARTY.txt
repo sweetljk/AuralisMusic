@@ -1,5 +1,5 @@
-AuralisMusic | Windows x64 and Linux x86_64
-AuralisMusic is distributed under GPL-3.0. Inter is provided under OFL 1.1.
+AuralisMusic | Windows x64, Linux x86_64, macOS arm64 and x86_64
+AuralisMusic is distributed under GPL-3.0. Inter and Auralis Han are provided under OFL 1.1.
 The following index includes direct, indirect and build-time Rust dependencies.
 Each line lists the crate, version, declared license, source and any bundled license documents.
 
@@ -45,6 +45,8 @@ bitflags 2.13.2 | MIT OR Apache-2.0 | https://crates.io/crates/bitflags/2.13.2 |
 blake2 0.10.6 | MIT OR Apache-2.0 | https://crates.io/crates/blake2/0.10.6 | L007 L037
 block-buffer 0.10.4 | MIT OR Apache-2.0 | https://crates.io/crates/block-buffer/0.10.4 | L007 L038
 block-padding 0.3.3 | MIT OR Apache-2.0 | https://crates.io/crates/block-padding/0.3.3 | L007 L038
+block2 0.5.1 | MIT | https://crates.io/crates/block2/0.5.1 |
+block2 0.6.2 | MIT | https://crates.io/crates/block2/0.6.2 |
 blocking 1.7.0 | Apache-2.0 OR MIT | https://crates.io/crates/blocking/1.7.0 | L010 L004
 brotli 9.1.6 | BSD-3-Clause AND MIT | https://crates.io/crates/brotli/9.1.6 | L014 L039
 brotli-decompressor 6.4.2 | BSD-3-Clause/MIT | https://crates.io/crates/brotli-decompressor/6.4.2 | L014
@@ -60,42 +62,51 @@ cbc 0.1.2 | MIT OR Apache-2.0 | https://crates.io/crates/cbc/0.1.2 | L007 L046
 cc 1.15.0 | MIT OR Apache-2.0 | https://crates.io/crates/cc/1.15.0 | L010 L047
 cfg_aliases 0.2.2 | MIT | https://crates.io/crates/cfg_aliases/0.2.2 | L048
 cfg-if 1.0.5 | MIT OR Apache-2.0 | https://crates.io/crates/cfg-if/1.0.5 | L010 L047
-chacha20 0.10.2 | MIT OR Apache-2.0 | https://crates.io/crates/chacha20/0.10.2 | L007 L049
-chacha20 0.9.1 | Apache-2.0 OR MIT | https://crates.io/crates/chacha20/0.9.1 | L007 L050
+cgl 0.3.2 | MIT / Apache-2.0 | https://crates.io/crates/cgl/0.3.2 | L010 L049
+chacha20 0.10.2 | MIT OR Apache-2.0 | https://crates.io/crates/chacha20/0.10.2 | L007 L050
+chacha20 0.9.1 | Apache-2.0 OR MIT | https://crates.io/crates/chacha20/0.9.1 | L007 L051
 chacha20poly1305 0.10.1 | Apache-2.0 OR MIT | https://crates.io/crates/chacha20poly1305/0.10.1 | L007 L009
-chrono 0.4.46 | MIT OR Apache-2.0 | https://crates.io/crates/chrono/0.4.46 | L051
-cipher 0.4.4 | MIT OR Apache-2.0 | https://crates.io/crates/cipher/0.4.4 | L007 L052
+chrono 0.4.46 | MIT OR Apache-2.0 | https://crates.io/crates/chrono/0.4.46 | L052
+cipher 0.4.4 | MIT OR Apache-2.0 | https://crates.io/crates/cipher/0.4.4 | L007 L053
 clipboard-win 5.5.0 | BSL-1.0 | https://crates.io/crates/clipboard-win/5.5.0 |
-codespan-reporting 0.12.0 | Apache-2.0 | https://crates.io/crates/codespan-reporting/0.12.0 | L053
-color_quant 1.1.0 | MIT | https://crates.io/crates/color_quant/1.1.0 | L054
+codespan-reporting 0.12.0 | Apache-2.0 | https://crates.io/crates/codespan-reporting/0.12.0 | L054
+color_quant 1.1.0 | MIT | https://crates.io/crates/color_quant/1.1.0 | L055
 compression-codecs 0.4.49 | MIT OR Apache-2.0 | https://crates.io/crates/compression-codecs/0.4.49 | L010 L026
 compression-core 0.4.34 | MIT OR Apache-2.0 | https://crates.io/crates/compression-core/0.4.34 | L010 L026
 concurrent-queue 2.5.0 | Apache-2.0 OR MIT | https://crates.io/crates/concurrent-queue/2.5.0 | L010 L004
-const-oid 0.9.6 | Apache-2.0 OR MIT | https://crates.io/crates/const-oid/0.9.6 | L007 L055
-core_detect 1.0.0 | MIT/Apache-2.0 | https://crates.io/crates/core_detect/1.0.0 | L056 L057
-cpal 0.15.3 | Apache-2.0 | https://crates.io/crates/cpal/0.15.3 | L053
-cpufeatures 0.2.17 | MIT OR Apache-2.0 | https://crates.io/crates/cpufeatures/0.2.17 | L007 L058
-cpufeatures 0.3.2 | MIT OR Apache-2.0 | https://crates.io/crates/cpufeatures/0.3.2 | L007 L059
-crc32fast 1.5.6 | MIT OR Apache-2.0 | https://crates.io/crates/crc32fast/1.5.6 | L060 L061
-crossbeam-channel 0.5.17 | MIT OR Apache-2.0 | https://crates.io/crates/crossbeam-channel/0.5.17 | L010 L062 L063
-crossbeam-utils 0.8.23 | MIT OR Apache-2.0 | https://crates.io/crates/crossbeam-utils/0.8.23 | L010 L062
-crypto-common 0.1.7 | MIT OR Apache-2.0 | https://crates.io/crates/crypto-common/0.1.7 | L007 L064
+const-oid 0.9.6 | Apache-2.0 OR MIT | https://crates.io/crates/const-oid/0.9.6 | L007 L056
+core_detect 1.0.0 | MIT/Apache-2.0 | https://crates.io/crates/core_detect/1.0.0 | L057 L058
+core-foundation 0.10.1 | MIT OR Apache-2.0 | https://crates.io/crates/core-foundation/0.10.1 | L010 L049
+core-foundation 0.9.4 | MIT OR Apache-2.0 | https://crates.io/crates/core-foundation/0.9.4 | L010 L049
+core-foundation-sys 0.8.7 | MIT OR Apache-2.0 | https://crates.io/crates/core-foundation-sys/0.8.7 | L010 L049
+core-graphics 0.23.2 | MIT OR Apache-2.0 | https://crates.io/crates/core-graphics/0.23.2 | L059 L010 L049
+core-graphics-types 0.1.3 | MIT OR Apache-2.0 | https://crates.io/crates/core-graphics-types/0.1.3 | L010 L049
+coreaudio-rs 0.14.2 | MIT/Apache-2.0 | https://crates.io/crates/coreaudio-rs/0.14.2 | L010 L060
+cpal 0.15.3 | Apache-2.0 | https://crates.io/crates/cpal/0.15.3 | L054
+cpufeatures 0.2.17 | MIT OR Apache-2.0 | https://crates.io/crates/cpufeatures/0.2.17 | L007 L061
+cpufeatures 0.3.2 | MIT OR Apache-2.0 | https://crates.io/crates/cpufeatures/0.3.2 | L007 L062
+crc32fast 1.5.6 | MIT OR Apache-2.0 | https://crates.io/crates/crc32fast/1.5.6 | L063 L064
+crossbeam-channel 0.5.17 | MIT OR Apache-2.0 | https://crates.io/crates/crossbeam-channel/0.5.17 | L010 L065 L066
+crossbeam-utils 0.8.23 | MIT OR Apache-2.0 | https://crates.io/crates/crossbeam-utils/0.8.23 | L010 L065
+crypto-common 0.1.7 | MIT OR Apache-2.0 | https://crates.io/crates/crypto-common/0.1.7 | L007 L067
 ctr 0.9.2 | MIT OR Apache-2.0 | https://crates.io/crates/ctr/0.9.2 | L007 L046
-cursor-icon 1.2.0 | MIT OR Apache-2.0 OR Zlib | https://crates.io/crates/cursor-icon/1.2.0 | L065 L066 L067
-curve25519-dalek 4.1.3 | BSD-3-Clause | https://crates.io/crates/curve25519-dalek/4.1.3 | L068
+cursor-icon 1.2.0 | MIT OR Apache-2.0 OR Zlib | https://crates.io/crates/cursor-icon/1.2.0 | L068 L069 L070
+curve25519-dalek 4.1.3 | BSD-3-Clause | https://crates.io/crates/curve25519-dalek/4.1.3 | L071
 curve25519-dalek-derive 0.1.1 | MIT/Apache-2.0 | https://crates.io/crates/curve25519-dalek-derive/0.1.1 | L010 L004
 dasp_sample 0.11.0 | MIT OR Apache-2.0 | https://crates.io/crates/dasp_sample/0.11.0 |
-data-encoding 2.11.1 | MIT | https://crates.io/crates/data-encoding/2.11.1 | L069
-dbus 0.9.12 | Apache-2.0/MIT | https://crates.io/crates/dbus/0.9.12 | L070 L071
-dbus-secret-service 4.2.1 | MIT OR Apache-2.0 | https://crates.io/crates/dbus-secret-service/4.2.1 | L010 L072
-der 0.7.10 | Apache-2.0 OR MIT | https://crates.io/crates/der/0.7.10 | L007 L073
-digest 0.10.7 | MIT OR Apache-2.0 | https://crates.io/crates/digest/0.10.7 | L007 L074
+data-encoding 2.11.1 | MIT | https://crates.io/crates/data-encoding/2.11.1 | L072
+dbus 0.9.12 | Apache-2.0/MIT | https://crates.io/crates/dbus/0.9.12 | L073 L074
+dbus-secret-service 4.2.1 | MIT OR Apache-2.0 | https://crates.io/crates/dbus-secret-service/4.2.1 | L010 L075
+der 0.7.10 | Apache-2.0 OR MIT | https://crates.io/crates/der/0.7.10 | L007 L076
+digest 0.10.7 | MIT OR Apache-2.0 | https://crates.io/crates/digest/0.10.7 | L007 L077
+dispatch 0.2.0 | MIT | https://crates.io/crates/dispatch/0.2.0 |
+dispatch2 0.3.1 | Zlib OR Apache-2.0 OR MIT | https://crates.io/crates/dispatch2/0.3.1 |
 displaydoc 0.2.7 | MIT OR Apache-2.0 | https://crates.io/crates/displaydoc/0.2.7 | L010 L004
-dlib 0.5.3 | MIT | https://crates.io/crates/dlib/0.5.3 | L075
-document-features 0.2.12 | MIT OR Apache-2.0 | https://crates.io/crates/document-features/0.2.12 | L076 L077
-downcast-rs 1.2.1 | MIT/Apache-2.0 | https://crates.io/crates/downcast-rs/1.2.1 | L034 L078
-dpi 0.1.2 | Apache-2.0 AND MIT | https://crates.io/crates/dpi/0.1.2 | L079 L080
-ecb 0.1.2 | MIT | https://crates.io/crates/ecb/0.1.2 | L081
+dlib 0.5.3 | MIT | https://crates.io/crates/dlib/0.5.3 | L078
+document-features 0.2.12 | MIT OR Apache-2.0 | https://crates.io/crates/document-features/0.2.12 | L079 L080
+downcast-rs 1.2.1 | MIT/Apache-2.0 | https://crates.io/crates/downcast-rs/1.2.1 | L034 L081
+dpi 0.1.2 | Apache-2.0 AND MIT | https://crates.io/crates/dpi/0.1.2 | L082 L083
+ecb 0.1.2 | MIT | https://crates.io/crates/ecb/0.1.2 | L084
 ecolor 0.32.3 | MIT OR Apache-2.0 | https://crates.io/crates/ecolor/0.32.3 |
 eframe 0.32.3 | MIT OR Apache-2.0 | https://crates.io/crates/eframe/0.32.3 |
 egui 0.32.3 | MIT OR Apache-2.0 | https://crates.io/crates/egui/0.32.3 |
@@ -103,108 +114,113 @@ egui_glow 0.32.3 | MIT OR Apache-2.0 | https://crates.io/crates/egui_glow/0.32.3
 egui-wgpu 0.32.3 | MIT OR Apache-2.0 | https://crates.io/crates/egui-wgpu/0.32.3 |
 egui-winit 0.32.3 | MIT OR Apache-2.0 | https://crates.io/crates/egui-winit/0.32.3 |
 emath 0.32.3 | MIT OR Apache-2.0 | https://crates.io/crates/emath/0.32.3 |
-encoding_rs 0.8.44 | (Apache-2.0 OR MIT) AND BSD-3-Clause | https://crates.io/crates/encoding_rs/0.8.44 | L082 L021 L083 L084
+encoding_rs 0.8.44 | (Apache-2.0 OR MIT) AND BSD-3-Clause | https://crates.io/crates/encoding_rs/0.8.44 | L085 L021 L086 L087
 endi 1.1.1 | MIT | https://crates.io/crates/endi/1.1.1 | L004
-enumflags2 0.7.12 | MIT OR Apache-2.0 | https://crates.io/crates/enumflags2/0.7.12 | L085 L086
-enumflags2_derive 0.7.12 | MIT OR Apache-2.0 | https://crates.io/crates/enumflags2_derive/0.7.12 | L087 L088
+enumflags2 0.7.12 | MIT OR Apache-2.0 | https://crates.io/crates/enumflags2/0.7.12 | L088 L089
+enumflags2_derive 0.7.12 | MIT OR Apache-2.0 | https://crates.io/crates/enumflags2_derive/0.7.12 | L090 L091
 epaint 0.32.3 | MIT OR Apache-2.0 | https://crates.io/crates/epaint/0.32.3 |
-epaint_default_fonts 0.32.3 | (MIT OR Apache-2.0) AND OFL-1.1 AND Ubuntu-font-1.0 | https://crates.io/crates/epaint_default_fonts/0.32.3 | L089 L090 L091 L092
-equivalent 1.0.3 | Apache-2.0 OR MIT | https://crates.io/crates/equivalent/1.0.3 | L010 L093
-errno 0.3.15 | MIT OR Apache-2.0 | https://crates.io/crates/errno/0.3.15 | L010 L094
-error-code 3.4.0 | BSL-1.0 | https://crates.io/crates/error-code/3.4.0 | L095
+epaint_default_fonts 0.32.3 | (MIT OR Apache-2.0) AND OFL-1.1 AND Ubuntu-font-1.0 | https://crates.io/crates/epaint_default_fonts/0.32.3 | L092 L093 L094 L095
+equivalent 1.0.3 | Apache-2.0 OR MIT | https://crates.io/crates/equivalent/1.0.3 | L010 L096
+errno 0.3.15 | MIT OR Apache-2.0 | https://crates.io/crates/errno/0.3.15 | L010 L097
+error-code 3.4.0 | BSL-1.0 | https://crates.io/crates/error-code/3.4.0 | L098
 event-listener 5.4.2 | Apache-2.0 OR MIT | https://crates.io/crates/event-listener/5.4.2 | L010 L004
 event-listener-strategy 0.5.4 | Apache-2.0 OR MIT | https://crates.io/crates/event-listener-strategy/0.5.4 | L010 L004
-extended 0.1.0 | MIT | https://crates.io/crates/extended/0.1.0 | L096
+extended 0.1.0 | MIT | https://crates.io/crates/extended/0.1.0 | L099
 fastrand 2.5.0 | Apache-2.0 OR MIT | https://crates.io/crates/fastrand/2.5.0 | L010 L004
-fax 0.2.7 | MIT | https://crates.io/crates/fax/0.2.7 | L097
-fdeflate 0.3.7 | MIT OR Apache-2.0 | https://crates.io/crates/fdeflate/0.3.7 | L015 L098
+fax 0.2.7 | MIT | https://crates.io/crates/fax/0.2.7 | L100
+fdeflate 0.3.7 | MIT OR Apache-2.0 | https://crates.io/crates/fdeflate/0.3.7 | L015 L101
 find-msvc-tools 0.1.18 | MIT OR Apache-2.0 | https://crates.io/crates/find-msvc-tools/0.1.18 | L010 L047
-flate2 1.1.11 | MIT OR Apache-2.0 | https://crates.io/crates/flate2/1.1.11 | L010 L099
-foldhash 0.1.5 | Zlib | https://crates.io/crates/foldhash/0.1.5 | L100
-form_urlencoded 1.2.3 | MIT OR Apache-2.0 | https://crates.io/crates/form_urlencoded/1.2.3 | L010 L101
-futures-channel 0.3.34 | MIT OR Apache-2.0 | https://crates.io/crates/futures-channel/0.3.34 | L102 L103
-futures-core 0.3.34 | MIT OR Apache-2.0 | https://crates.io/crates/futures-core/0.3.34 | L102 L103
-futures-io 0.3.34 | MIT OR Apache-2.0 | https://crates.io/crates/futures-io/0.3.34 | L102 L103
+flate2 1.1.11 | MIT OR Apache-2.0 | https://crates.io/crates/flate2/1.1.11 | L010 L102
+foldhash 0.1.5 | Zlib | https://crates.io/crates/foldhash/0.1.5 | L103
+foreign-types 0.5.0 | MIT/Apache-2.0 | https://crates.io/crates/foreign-types/0.5.0 | L063 L104
+foreign-types-macros 0.2.4 | MIT/Apache-2.0 | https://crates.io/crates/foreign-types-macros/0.2.4 | L063 L104
+foreign-types-shared 0.3.1 | MIT/Apache-2.0 | https://crates.io/crates/foreign-types-shared/0.3.1 | L063 L104
+form_urlencoded 1.2.3 | MIT OR Apache-2.0 | https://crates.io/crates/form_urlencoded/1.2.3 | L010 L105
+futures-channel 0.3.34 | MIT OR Apache-2.0 | https://crates.io/crates/futures-channel/0.3.34 | L106 L107
+futures-core 0.3.34 | MIT OR Apache-2.0 | https://crates.io/crates/futures-core/0.3.34 | L106 L107
+futures-io 0.3.34 | MIT OR Apache-2.0 | https://crates.io/crates/futures-io/0.3.34 | L106 L107
 futures-lite 2.7.0 | Apache-2.0 OR MIT | https://crates.io/crates/futures-lite/2.7.0 | L010 L004 L029
-futures-macro 0.3.34 | MIT OR Apache-2.0 | https://crates.io/crates/futures-macro/0.3.34 | L102 L103
-futures-sink 0.3.34 | MIT OR Apache-2.0 | https://crates.io/crates/futures-sink/0.3.34 | L102 L103
-futures-task 0.3.34 | MIT OR Apache-2.0 | https://crates.io/crates/futures-task/0.3.34 | L102 L103
-futures-util 0.3.34 | MIT OR Apache-2.0 | https://crates.io/crates/futures-util/0.3.34 | L102 L103
-generic-array 0.14.7 | MIT | https://crates.io/crates/generic-array/0.14.7 | L104
+futures-macro 0.3.34 | MIT OR Apache-2.0 | https://crates.io/crates/futures-macro/0.3.34 | L106 L107
+futures-sink 0.3.34 | MIT OR Apache-2.0 | https://crates.io/crates/futures-sink/0.3.34 | L106 L107
+futures-task 0.3.34 | MIT OR Apache-2.0 | https://crates.io/crates/futures-task/0.3.34 | L106 L107
+futures-util 0.3.34 | MIT OR Apache-2.0 | https://crates.io/crates/futures-util/0.3.34 | L106 L107
+generic-array 0.14.7 | MIT | https://crates.io/crates/generic-array/0.14.7 | L108
 gethostname 1.1.0 | Apache-2.0 | https://crates.io/crates/gethostname/1.1.0 | L010
-getrandom 0.2.17 | MIT OR Apache-2.0 | https://crates.io/crates/getrandom/0.2.17 | L105 L106
-getrandom 0.3.4 | MIT OR Apache-2.0 | https://crates.io/crates/getrandom/0.3.4 | L105 L107
-getrandom 0.4.4 | MIT OR Apache-2.0 | https://crates.io/crates/getrandom/0.4.4 | L105 L108
-ghash 0.5.1 | Apache-2.0 OR MIT | https://crates.io/crates/ghash/0.5.1 | L007 L109
-gif 0.14.2 | MIT OR Apache-2.0 | https://crates.io/crates/gif/0.14.2 | L056 L110
+getrandom 0.2.17 | MIT OR Apache-2.0 | https://crates.io/crates/getrandom/0.2.17 | L109 L110
+getrandom 0.3.4 | MIT OR Apache-2.0 | https://crates.io/crates/getrandom/0.3.4 | L109 L111
+getrandom 0.4.4 | MIT OR Apache-2.0 | https://crates.io/crates/getrandom/0.4.4 | L109 L112
+ghash 0.5.1 | Apache-2.0 OR MIT | https://crates.io/crates/ghash/0.5.1 | L007 L113
+gif 0.14.2 | MIT OR Apache-2.0 | https://crates.io/crates/gif/0.14.2 | L057 L114
 gl_generator 0.14.0 | Apache-2.0 | https://crates.io/crates/gl_generator/0.14.0 |
-glow 0.16.0 | MIT OR Apache-2.0 OR Zlib | https://crates.io/crates/glow/0.16.0 | L027 L028 L111
-glutin 0.32.3 | Apache-2.0 | https://crates.io/crates/glutin/0.32.3 | L112
-glutin_egl_sys 0.7.1 | Apache-2.0 | https://crates.io/crates/glutin_egl_sys/0.7.1 | L112
-glutin_glx_sys 0.6.1 | Apache-2.0 | https://crates.io/crates/glutin_glx_sys/0.6.1 | L112
-glutin_wgl_sys 0.6.1 | Apache-2.0 | https://crates.io/crates/glutin_wgl_sys/0.6.1 | L112
-glutin-winit 0.5.0 | MIT | https://crates.io/crates/glutin-winit/0.5.0 | L113
-half 2.7.1 | MIT OR Apache-2.0 | https://crates.io/crates/half/2.7.1 | L001 L114
-hashbrown 0.15.5 | MIT OR Apache-2.0 | https://crates.io/crates/hashbrown/0.15.5 | L010 L115
-hashbrown 0.17.2 | MIT OR Apache-2.0 | https://crates.io/crates/hashbrown/0.17.2 | L010 L115
-heck 0.5.0 | MIT OR Apache-2.0 | https://crates.io/crates/heck/0.5.0 | L010 L116
-hex 0.4.3 | MIT OR Apache-2.0 | https://crates.io/crates/hex/0.4.3 | L060 L117
+global-hotkey 0.11.0 | Apache-2.0 OR MIT | https://crates.io/crates/global-hotkey/0.11.0 | L010 L115 L116
+glow 0.16.0 | MIT OR Apache-2.0 OR Zlib | https://crates.io/crates/glow/0.16.0 | L027 L028 L117
+glutin 0.32.3 | Apache-2.0 | https://crates.io/crates/glutin/0.32.3 | L118
+glutin_egl_sys 0.7.1 | Apache-2.0 | https://crates.io/crates/glutin_egl_sys/0.7.1 | L118
+glutin_glx_sys 0.6.1 | Apache-2.0 | https://crates.io/crates/glutin_glx_sys/0.6.1 | L118
+glutin_wgl_sys 0.6.1 | Apache-2.0 | https://crates.io/crates/glutin_wgl_sys/0.6.1 | L118
+glutin-winit 0.5.0 | MIT | https://crates.io/crates/glutin-winit/0.5.0 | L119
+half 2.7.1 | MIT OR Apache-2.0 | https://crates.io/crates/half/2.7.1 | L001 L120
+hashbrown 0.15.5 | MIT OR Apache-2.0 | https://crates.io/crates/hashbrown/0.15.5 | L010 L121
+hashbrown 0.17.2 | MIT OR Apache-2.0 | https://crates.io/crates/hashbrown/0.17.2 | L010 L121
+heck 0.5.0 | MIT OR Apache-2.0 | https://crates.io/crates/heck/0.5.0 | L010 L122
+hex 0.4.3 | MIT OR Apache-2.0 | https://crates.io/crates/hex/0.4.3 | L063 L123
 hexf-parse 0.2.1 | CC0-1.0 | https://crates.io/crates/hexf-parse/0.2.1 |
-hkdf 0.12.4 | MIT OR Apache-2.0 | https://crates.io/crates/hkdf/0.12.4 | L118 L119
-hmac 0.12.1 | MIT OR Apache-2.0 | https://crates.io/crates/hmac/0.12.1 | L007 L074
-http 1.6.0 | MIT OR Apache-2.0 | https://crates.io/crates/http/1.6.0 | L120 L121
-http-body 1.1.0 | MIT | https://crates.io/crates/http-body/1.1.0 | L122
-http-body-util 0.1.5 | MIT | https://crates.io/crates/http-body-util/0.1.5 | L122
-httparse 1.10.1 | MIT OR Apache-2.0 | https://crates.io/crates/httparse/1.10.1 | L010 L123
-hyper 1.13.1 | MIT | https://crates.io/crates/hyper/1.13.1 | L124
-hyper-rustls 0.27.11 | Apache-2.0 OR ISC OR MIT | https://crates.io/crates/hyper-rustls/0.27.11 | L010 L125 L126
-hyper-util 0.1.22 | MIT | https://crates.io/crates/hyper-util/0.1.22 | L127
-iana-time-zone 0.1.65 | MIT OR Apache-2.0 | https://crates.io/crates/iana-time-zone/0.1.65 | L128 L129
-icu_collections 2.4.0 | Unicode-3.0 | https://crates.io/crates/icu_collections/2.4.0 | L130
-icu_locale_core 2.4.0 | Unicode-3.0 | https://crates.io/crates/icu_locale_core/2.4.0 | L130
-icu_normalizer 2.4.0 | Unicode-3.0 | https://crates.io/crates/icu_normalizer/2.4.0 | L130
-icu_normalizer_data 2.4.0 | Unicode-3.0 | https://crates.io/crates/icu_normalizer_data/2.4.0 | L130
-icu_properties 2.4.0 | Unicode-3.0 | https://crates.io/crates/icu_properties/2.4.0 | L130
-icu_properties_data 2.4.0 | Unicode-3.0 | https://crates.io/crates/icu_properties_data/2.4.0 | L130
-icu_provider 2.4.0 | Unicode-3.0 | https://crates.io/crates/icu_provider/2.4.0 | L130
-idna 1.1.0 | MIT OR Apache-2.0 | https://crates.io/crates/idna/1.1.0 | L010 L131
-idna_adapter 1.2.2 | Apache-2.0 OR MIT | https://crates.io/crates/idna_adapter/1.2.2 | L010 L132
-if-addrs 0.13.4 | MIT OR BSD-3-Clause | https://crates.io/crates/if-addrs/0.13.4 | L133 L134
-image 0.25.10 | MIT OR Apache-2.0 | https://crates.io/crates/image/0.25.10 | L015 L098
-image-webp 0.2.5 | MIT OR Apache-2.0 | https://crates.io/crates/image-webp/0.2.5 | L015 L098
-indexmap 2.15.0 | Apache-2.0 OR MIT | https://crates.io/crates/indexmap/2.15.0 | L010 L135
-inout 0.1.4 | MIT OR Apache-2.0 | https://crates.io/crates/inout/0.1.4 | L007 L136
-ipnet 2.12.3 | MIT OR Apache-2.0 | https://crates.io/crates/ipnet/2.12.3 | L137 L138
+hkdf 0.12.4 | MIT OR Apache-2.0 | https://crates.io/crates/hkdf/0.12.4 | L124 L125
+hmac 0.12.1 | MIT OR Apache-2.0 | https://crates.io/crates/hmac/0.12.1 | L007 L077
+http 1.6.0 | MIT OR Apache-2.0 | https://crates.io/crates/http/1.6.0 | L126 L127
+http-body 1.1.0 | MIT | https://crates.io/crates/http-body/1.1.0 | L128
+http-body-util 0.1.5 | MIT | https://crates.io/crates/http-body-util/0.1.5 | L128
+httparse 1.10.1 | MIT OR Apache-2.0 | https://crates.io/crates/httparse/1.10.1 | L010 L129
+hyper 1.13.1 | MIT | https://crates.io/crates/hyper/1.13.1 | L130
+hyper-rustls 0.27.11 | Apache-2.0 OR ISC OR MIT | https://crates.io/crates/hyper-rustls/0.27.11 | L010 L131 L132
+hyper-util 0.1.22 | MIT | https://crates.io/crates/hyper-util/0.1.22 | L133
+iana-time-zone 0.1.65 | MIT OR Apache-2.0 | https://crates.io/crates/iana-time-zone/0.1.65 | L134 L135
+icu_collections 2.4.0 | Unicode-3.0 | https://crates.io/crates/icu_collections/2.4.0 | L136
+icu_locale_core 2.4.0 | Unicode-3.0 | https://crates.io/crates/icu_locale_core/2.4.0 | L136
+icu_normalizer 2.4.0 | Unicode-3.0 | https://crates.io/crates/icu_normalizer/2.4.0 | L136
+icu_normalizer_data 2.4.0 | Unicode-3.0 | https://crates.io/crates/icu_normalizer_data/2.4.0 | L136
+icu_properties 2.4.0 | Unicode-3.0 | https://crates.io/crates/icu_properties/2.4.0 | L136
+icu_properties_data 2.4.0 | Unicode-3.0 | https://crates.io/crates/icu_properties_data/2.4.0 | L136
+icu_provider 2.4.0 | Unicode-3.0 | https://crates.io/crates/icu_provider/2.4.0 | L136
+idna 1.1.0 | MIT OR Apache-2.0 | https://crates.io/crates/idna/1.1.0 | L010 L137
+idna_adapter 1.2.2 | Apache-2.0 OR MIT | https://crates.io/crates/idna_adapter/1.2.2 | L010 L138
+if-addrs 0.13.4 | MIT OR BSD-3-Clause | https://crates.io/crates/if-addrs/0.13.4 | L139 L140
+image 0.25.10 | MIT OR Apache-2.0 | https://crates.io/crates/image/0.25.10 | L015 L101
+image-webp 0.2.5 | MIT OR Apache-2.0 | https://crates.io/crates/image-webp/0.2.5 | L015 L101
+indexmap 2.15.0 | Apache-2.0 OR MIT | https://crates.io/crates/indexmap/2.15.0 | L010 L141
+inout 0.1.4 | MIT OR Apache-2.0 | https://crates.io/crates/inout/0.1.4 | L007 L142
+ipnet 2.12.3 | MIT OR Apache-2.0 | https://crates.io/crates/ipnet/2.12.3 | L143 L144
 itoa 1.0.19 | MIT OR Apache-2.0 | https://crates.io/crates/itoa/1.0.19 | L018 L004
 jobserver 0.1.36 | MIT OR Apache-2.0 | https://crates.io/crates/jobserver/0.1.36 | L010 L047
-keyring 3.6.3 | MIT OR Apache-2.0 | https://crates.io/crates/keyring/3.6.3 | L139 L140
+keyboard-types 0.8.3 | MIT OR Apache-2.0 | https://crates.io/crates/keyboard-types/0.8.3 | L057 L145
+keyring 3.6.3 | MIT OR Apache-2.0 | https://crates.io/crates/keyring/3.6.3 | L146 L147
 khronos_api 3.1.0 | Apache-2.0 | https://crates.io/crates/khronos_api/3.1.0 |
 lazy_static 1.5.1 | MIT OR Apache-2.0 | https://crates.io/crates/lazy_static/1.5.1 | L010 L004
-libc 0.2.192 | MIT OR Apache-2.0 | https://crates.io/crates/libc/0.2.192 | L018 L141
-libdbus-sys 0.2.7 | Apache-2.0/MIT | https://crates.io/crates/libdbus-sys/0.2.7 | L070 L071
-libloading 0.8.9 | ISC | https://crates.io/crates/libloading/0.8.9 | L142
-libm 0.2.16 | MIT | https://crates.io/crates/libm/0.2.16 | L143
-libpulse-binding 2.30.1 | MIT OR Apache-2.0 | https://crates.io/crates/libpulse-binding/2.30.1 | L010 L144
-libpulse-sys 1.23.0 | MIT OR Apache-2.0 | https://crates.io/crates/libpulse-sys/1.23.0 | L010 L144
-linux-raw-sys 0.12.1 | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT | https://crates.io/crates/linux-raw-sys/0.12.1 | L145 L010 L146 L004
-linux-raw-sys 0.4.15 | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT | https://crates.io/crates/linux-raw-sys/0.4.15 | L145 L010 L146 L004
-litemap 0.8.3 | Unicode-3.0 | https://crates.io/crates/litemap/0.8.3 | L130
-litrs 1.1.0 | MIT OR Apache-2.0 | https://crates.io/crates/litrs/1.1.0 | L018 L147
-lock_api 0.4.14 | MIT OR Apache-2.0 | https://crates.io/crates/lock_api/0.4.14 | L010 L148
+libc 0.2.192 | MIT OR Apache-2.0 | https://crates.io/crates/libc/0.2.192 | L018 L148
+libdbus-sys 0.2.7 | Apache-2.0/MIT | https://crates.io/crates/libdbus-sys/0.2.7 | L073 L074
+libloading 0.8.9 | ISC | https://crates.io/crates/libloading/0.8.9 | L149
+libm 0.2.16 | MIT | https://crates.io/crates/libm/0.2.16 | L150
+libpulse-binding 2.30.1 | MIT OR Apache-2.0 | https://crates.io/crates/libpulse-binding/2.30.1 | L010 L151
+libpulse-sys 1.23.0 | MIT OR Apache-2.0 | https://crates.io/crates/libpulse-sys/1.23.0 | L010 L151
+linux-raw-sys 0.12.1 | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT | https://crates.io/crates/linux-raw-sys/0.12.1 | L152 L010 L153 L004
+linux-raw-sys 0.4.15 | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT | https://crates.io/crates/linux-raw-sys/0.4.15 | L152 L010 L153 L004
+litemap 0.8.3 | Unicode-3.0 | https://crates.io/crates/litemap/0.8.3 | L136
+litrs 1.1.0 | MIT OR Apache-2.0 | https://crates.io/crates/litrs/1.1.0 | L018 L154
+lock_api 0.4.14 | MIT OR Apache-2.0 | https://crates.io/crates/lock_api/0.4.14 | L010 L155
 log 0.4.35 | MIT OR Apache-2.0 | https://crates.io/crates/log/0.4.35 | L010 L036
-lru-slab 0.1.3 | MIT OR Apache-2.0 OR Zlib | https://crates.io/crates/lru-slab/0.1.3 | L021 L149 L150
-md-5 0.10.6 | MIT OR Apache-2.0 | https://crates.io/crates/md-5/0.10.6 | L007 L151
+lru-slab 0.1.3 | MIT OR Apache-2.0 OR Zlib | https://crates.io/crates/lru-slab/0.1.3 | L021 L156 L157
+md-5 0.10.6 | MIT OR Apache-2.0 | https://crates.io/crates/md-5/0.10.6 | L007 L158
 memchr 2.8.4 | Unlicense OR MIT | https://crates.io/crates/memchr/2.8.4 | L012 L013
-memmap2 0.9.12 | MIT OR Apache-2.0 | https://crates.io/crates/memmap2/0.9.12 | L152 L153
-memoffset 0.9.1 | MIT | https://crates.io/crates/memoffset/0.9.1 | L154
-miniz_oxide 0.8.9 | MIT OR Zlib OR Apache-2.0 | https://crates.io/crates/miniz_oxide/0.8.9 | L155 L015 L156 L157
-miniz_oxide 0.9.1 | MIT OR Zlib OR Apache-2.0 | https://crates.io/crates/miniz_oxide/0.9.1 | L155 L015 L156 L157
-mio 1.2.6 | MIT | https://crates.io/crates/mio/1.2.6 | L158
-moxcms 0.8.2 | BSD-3-Clause OR Apache-2.0 | https://crates.io/crates/moxcms/0.8.2 | L159 L160
-multiversion_no_op 1.0.0 | Apache-2.0 OR MIT | https://crates.io/crates/multiversion_no_op/1.0.0 | L161 L021 L083
+memmap2 0.9.12 | MIT OR Apache-2.0 | https://crates.io/crates/memmap2/0.9.12 | L159 L160
+memoffset 0.9.1 | MIT | https://crates.io/crates/memoffset/0.9.1 | L161
+miniz_oxide 0.8.9 | MIT OR Zlib OR Apache-2.0 | https://crates.io/crates/miniz_oxide/0.8.9 | L162 L015 L163 L164
+miniz_oxide 0.9.1 | MIT OR Zlib OR Apache-2.0 | https://crates.io/crates/miniz_oxide/0.9.1 | L162 L015 L163 L164
+mio 1.2.6 | MIT | https://crates.io/crates/mio/1.2.6 | L165
+moxcms 0.8.2 | BSD-3-Clause OR Apache-2.0 | https://crates.io/crates/moxcms/0.8.2 | L166 L167
+multiversion_no_op 1.0.0 | Apache-2.0 OR MIT | https://crates.io/crates/multiversion_no_op/1.0.0 | L168 L021 L086
 naga 25.0.1 | MIT OR Apache-2.0 | https://crates.io/crates/naga/25.0.1 |
-nix 0.29.0 | MIT | https://crates.io/crates/nix/0.29.0 | L162
-nohash-hasher 0.2.0 | Apache-2.0 OR MIT | https://crates.io/crates/nohash-hasher/0.2.0 | L021 L163
+nix 0.29.0 | MIT | https://crates.io/crates/nix/0.29.0 | L169
+nohash-hasher 0.2.0 | Apache-2.0 OR MIT | https://crates.io/crates/nohash-hasher/0.2.0 | L021 L170
 num 0.4.3 | MIT OR Apache-2.0 | https://crates.io/crates/num/0.4.3 | L010 L036
 num-bigint 0.4.8 | MIT OR Apache-2.0 | https://crates.io/crates/num-bigint/0.4.8 | L010 L036
 num-bigint-dig 0.8.6 | MIT/Apache-2.0 | https://crates.io/crates/num-bigint-dig/0.8.6 | L010 L036
@@ -214,104 +230,125 @@ num-integer 0.1.47 | MIT OR Apache-2.0 | https://crates.io/crates/num-integer/0.
 num-iter 0.1.46 | MIT OR Apache-2.0 | https://crates.io/crates/num-iter/0.1.46 | L010 L036
 num-rational 0.4.2 | MIT OR Apache-2.0 | https://crates.io/crates/num-rational/0.4.2 | L010 L036
 num-traits 0.2.19 | MIT OR Apache-2.0 | https://crates.io/crates/num-traits/0.2.19 | L010 L036
+objc-sys 0.3.5 | MIT | https://crates.io/crates/objc-sys/0.3.5 |
+objc2 0.5.3 | MIT | https://crates.io/crates/objc2/0.5.3 |
+objc2 0.6.5 | MIT | https://crates.io/crates/objc2/0.6.5 |
+objc2-app-kit 0.2.2 | MIT | https://crates.io/crates/objc2-app-kit/0.2.2 |
+objc2-app-kit 0.3.2 | Zlib OR Apache-2.0 OR MIT | https://crates.io/crates/objc2-app-kit/0.3.2 |
+objc2-audio-toolbox 0.3.2 | Zlib OR Apache-2.0 OR MIT | https://crates.io/crates/objc2-audio-toolbox/0.3.2 |
+objc2-core-audio 0.3.2 | Zlib OR Apache-2.0 OR MIT | https://crates.io/crates/objc2-core-audio/0.3.2 |
+objc2-core-audio-types 0.3.2 | Zlib OR Apache-2.0 OR MIT | https://crates.io/crates/objc2-core-audio-types/0.3.2 |
+objc2-core-data 0.2.2 | MIT | https://crates.io/crates/objc2-core-data/0.2.2 |
+objc2-core-foundation 0.3.2 | Zlib OR Apache-2.0 OR MIT | https://crates.io/crates/objc2-core-foundation/0.3.2 |
+objc2-core-graphics 0.3.2 | Zlib OR Apache-2.0 OR MIT | https://crates.io/crates/objc2-core-graphics/0.3.2 |
+objc2-core-image 0.2.2 | MIT | https://crates.io/crates/objc2-core-image/0.2.2 |
+objc2-encode 4.1.0 | MIT | https://crates.io/crates/objc2-encode/4.1.0 |
+objc2-foundation 0.2.2 | MIT | https://crates.io/crates/objc2-foundation/0.2.2 |
+objc2-foundation 0.3.2 | MIT | https://crates.io/crates/objc2-foundation/0.3.2 |
+objc2-io-surface 0.3.2 | Zlib OR Apache-2.0 OR MIT | https://crates.io/crates/objc2-io-surface/0.3.2 |
+objc2-metal 0.2.2 | MIT | https://crates.io/crates/objc2-metal/0.2.2 |
+objc2-quartz-core 0.2.2 | MIT | https://crates.io/crates/objc2-quartz-core/0.2.2 |
+objc2-quartz-core 0.3.2 | Zlib OR Apache-2.0 OR MIT | https://crates.io/crates/objc2-quartz-core/0.3.2 |
 once_cell 1.21.4 | MIT OR Apache-2.0 | https://crates.io/crates/once_cell/1.21.4 | L010 L004
-opaque-debug 0.3.1 | MIT OR Apache-2.0 | https://crates.io/crates/opaque-debug/0.3.1 | L007 L164
+opaque-debug 0.3.1 | MIT OR Apache-2.0 | https://crates.io/crates/opaque-debug/0.3.1 | L007 L171
 openssl-probe 0.2.2 | MIT OR Apache-2.0 | https://crates.io/crates/openssl-probe/0.2.2 | L010 L047
 ordered-stream 0.2.1 | MIT OR Apache-2.0 | https://crates.io/crates/ordered-stream/0.2.1 | L010 L004
 owned_ttf_parser 0.25.3 | Apache-2.0 | https://crates.io/crates/owned_ttf_parser/0.25.3 | L001
-parking 2.2.1 | Apache-2.0 OR MIT | https://crates.io/crates/parking/2.2.1 | L010 L004 L165
-parking_lot 0.12.5 | MIT OR Apache-2.0 | https://crates.io/crates/parking_lot/0.12.5 | L010 L148
-parking_lot_core 0.9.12 | MIT OR Apache-2.0 | https://crates.io/crates/parking_lot_core/0.9.12 | L010 L148
-pem-rfc7468 0.7.0 | Apache-2.0 OR MIT | https://crates.io/crates/pem-rfc7468/0.7.0 | L007 L166
-percent-encoding 2.3.2 | MIT OR Apache-2.0 | https://crates.io/crates/percent-encoding/2.3.2 | L010 L131
+parking 2.2.1 | Apache-2.0 OR MIT | https://crates.io/crates/parking/2.2.1 | L010 L004 L172
+parking_lot 0.12.5 | MIT OR Apache-2.0 | https://crates.io/crates/parking_lot/0.12.5 | L010 L155
+parking_lot_core 0.9.12 | MIT OR Apache-2.0 | https://crates.io/crates/parking_lot_core/0.9.12 | L010 L155
+pem-rfc7468 0.7.0 | Apache-2.0 OR MIT | https://crates.io/crates/pem-rfc7468/0.7.0 | L007 L173
+percent-encoding 2.3.2 | MIT OR Apache-2.0 | https://crates.io/crates/percent-encoding/2.3.2 | L010 L137
 pin-project-lite 0.2.19 | Apache-2.0 OR MIT | https://crates.io/crates/pin-project-lite/0.2.19 | L015 L004
 piper 0.2.5 | MIT OR Apache-2.0 | https://crates.io/crates/piper/0.2.5 | L010 L004
-pkcs1 0.7.5 | Apache-2.0 OR MIT | https://crates.io/crates/pkcs1/0.7.5 | L007 L167
-pkcs8 0.10.2 | Apache-2.0 OR MIT | https://crates.io/crates/pkcs8/0.10.2 | L007 L073
+pkcs1 0.7.5 | Apache-2.0 OR MIT | https://crates.io/crates/pkcs1/0.7.5 | L007 L174
+pkcs8 0.10.2 | Apache-2.0 OR MIT | https://crates.io/crates/pkcs8/0.10.2 | L007 L076
 pkg-config 0.3.34 | MIT OR Apache-2.0 | https://crates.io/crates/pkg-config/0.3.34 | L010 L047
-png 0.18.1 | MIT OR Apache-2.0 | https://crates.io/crates/png/0.18.1 | L010 L168
+png 0.18.1 | MIT OR Apache-2.0 | https://crates.io/crates/png/0.18.1 | L010 L175
 polling 3.12.0 | Apache-2.0 OR MIT | https://crates.io/crates/polling/3.12.0 | L010 L004
-pollster 0.4.0 | Apache-2.0/MIT | https://crates.io/crates/pollster/0.4.0 | L010 L169
-poly1305 0.8.0 | Apache-2.0 OR MIT | https://crates.io/crates/poly1305/0.8.0 | L007 L170
-polyval 0.6.2 | Apache-2.0 OR MIT | https://crates.io/crates/polyval/0.6.2 | L007 L171
-potential_utf 0.1.6 | Unicode-3.0 | https://crates.io/crates/potential_utf/0.1.6 | L130
-ppv-lite86 0.2.21 | MIT OR Apache-2.0 | https://crates.io/crates/ppv-lite86/0.2.21 | L172 L173
-primal-check 0.3.4 | MIT OR Apache-2.0 | https://crates.io/crates/primal-check/0.3.4 | L010 L174
+pollster 0.4.0 | Apache-2.0/MIT | https://crates.io/crates/pollster/0.4.0 | L010 L176
+poly1305 0.8.0 | Apache-2.0 OR MIT | https://crates.io/crates/poly1305/0.8.0 | L007 L177
+polyval 0.6.2 | Apache-2.0 OR MIT | https://crates.io/crates/polyval/0.6.2 | L007 L178
+potential_utf 0.1.6 | Unicode-3.0 | https://crates.io/crates/potential_utf/0.1.6 | L136
+ppv-lite86 0.2.21 | MIT OR Apache-2.0 | https://crates.io/crates/ppv-lite86/0.2.21 | L179 L180
+primal-check 0.3.4 | MIT OR Apache-2.0 | https://crates.io/crates/primal-check/0.3.4 | L010 L181
 proc-macro-crate 3.5.0 | MIT OR Apache-2.0 | https://crates.io/crates/proc-macro-crate/3.5.0 | L003 L004
 proc-macro2 1.0.107 | MIT OR Apache-2.0 | https://crates.io/crates/proc-macro2/1.0.107 | L018 L004
 profiling 1.0.18 | MIT OR Apache-2.0 | https://crates.io/crates/profiling/1.0.18 |
-pxfm 0.2.3 | BSD-3-Clause OR Apache-2.0 | https://crates.io/crates/pxfm/0.2.3 | L159 L160
-qrcode 0.14.1 | MIT OR Apache-2.0 | https://crates.io/crates/qrcode/0.14.1 | L021 L175
-quick-error 2.0.1 | MIT/Apache-2.0 | https://crates.io/crates/quick-error/2.0.1 | L060 L176
-quick-xml 0.41.0 | MIT | https://crates.io/crates/quick-xml/0.41.0 | L177
-quinn 0.11.12 | MIT OR Apache-2.0 | https://crates.io/crates/quinn/0.11.12 | L053 L178
-quinn-proto 0.11.19 | MIT OR Apache-2.0 | https://crates.io/crates/quinn-proto/0.11.19 | L053 L178
-quinn-udp 0.5.16 | MIT OR Apache-2.0 | https://crates.io/crates/quinn-udp/0.5.16 | L053 L178
+pxfm 0.2.3 | BSD-3-Clause OR Apache-2.0 | https://crates.io/crates/pxfm/0.2.3 | L166 L167
+qrcode 0.14.1 | MIT OR Apache-2.0 | https://crates.io/crates/qrcode/0.14.1 | L021 L182
+quick-error 2.0.1 | MIT/Apache-2.0 | https://crates.io/crates/quick-error/2.0.1 | L063 L183
+quick-xml 0.41.0 | MIT | https://crates.io/crates/quick-xml/0.41.0 | L184
+quinn 0.11.12 | MIT OR Apache-2.0 | https://crates.io/crates/quinn/0.11.12 | L054 L185
+quinn-proto 0.11.19 | MIT OR Apache-2.0 | https://crates.io/crates/quinn-proto/0.11.19 | L054 L185
+quinn-udp 0.5.16 | MIT OR Apache-2.0 | https://crates.io/crates/quinn-udp/0.5.16 | L054 L185
 quote 1.0.47 | MIT OR Apache-2.0 | https://crates.io/crates/quote/1.0.47 | L018 L004
-rand 0.10.5 | MIT OR Apache-2.0 | https://crates.io/crates/rand/0.10.5 | L179 L180 L181
-rand 0.8.8 | MIT OR Apache-2.0 | https://crates.io/crates/rand/0.8.8 | L182 L180 L181
-rand 0.9.5 | MIT OR Apache-2.0 | https://crates.io/crates/rand/0.9.5 | L182 L180 L181
-rand_chacha 0.3.1 | MIT OR Apache-2.0 | https://crates.io/crates/rand_chacha/0.3.1 | L182 L105 L181
-rand_chacha 0.9.0 | MIT OR Apache-2.0 | https://crates.io/crates/rand_chacha/0.9.0 | L182 L180 L181
-rand_core 0.10.1 | MIT OR Apache-2.0 | https://crates.io/crates/rand_core/0.10.1 | L183 L184 L185
-rand_core 0.6.4 | MIT OR Apache-2.0 | https://crates.io/crates/rand_core/0.6.4 | L182 L184 L181
-rand_core 0.9.5 | MIT OR Apache-2.0 | https://crates.io/crates/rand_core/0.9.5 | L182 L184 L181
-rand_pcg 0.10.3 | MIT OR Apache-2.0 | https://crates.io/crates/rand_pcg/0.10.3 | L182 L184 L186
-raw-window-handle 0.6.2 | MIT OR Apache-2.0 OR Zlib | https://crates.io/crates/raw-window-handle/0.6.2 | L015 L187 L188
+rand 0.10.5 | MIT OR Apache-2.0 | https://crates.io/crates/rand/0.10.5 | L186 L187 L188
+rand 0.8.8 | MIT OR Apache-2.0 | https://crates.io/crates/rand/0.8.8 | L189 L187 L188
+rand 0.9.5 | MIT OR Apache-2.0 | https://crates.io/crates/rand/0.9.5 | L189 L187 L188
+rand_chacha 0.3.1 | MIT OR Apache-2.0 | https://crates.io/crates/rand_chacha/0.3.1 | L189 L109 L188
+rand_chacha 0.9.0 | MIT OR Apache-2.0 | https://crates.io/crates/rand_chacha/0.9.0 | L189 L187 L188
+rand_core 0.10.1 | MIT OR Apache-2.0 | https://crates.io/crates/rand_core/0.10.1 | L190 L191 L192
+rand_core 0.6.4 | MIT OR Apache-2.0 | https://crates.io/crates/rand_core/0.6.4 | L189 L191 L188
+rand_core 0.9.5 | MIT OR Apache-2.0 | https://crates.io/crates/rand_core/0.9.5 | L189 L191 L188
+rand_pcg 0.10.3 | MIT OR Apache-2.0 | https://crates.io/crates/rand_pcg/0.10.3 | L189 L191 L193
+raw-window-handle 0.6.2 | MIT OR Apache-2.0 OR Zlib | https://crates.io/crates/raw-window-handle/0.6.2 | L015 L194 L195
 regex 1.13.2 | MIT OR Apache-2.0 | https://crates.io/crates/regex/1.13.2 | L010 L036
 regex-automata 0.4.19 | MIT OR Apache-2.0 | https://crates.io/crates/regex-automata/0.4.19 | L010 L036
 regex-syntax 0.8.12 | MIT OR Apache-2.0 | https://crates.io/crates/regex-syntax/0.8.12 | L010 L036
-renderdoc-sys 1.1.0 | MIT OR Apache-2.0 | https://crates.io/crates/renderdoc-sys/1.1.0 | L010 L189
-reqwest 0.12.28 | MIT OR Apache-2.0 | https://crates.io/crates/reqwest/0.12.28 | L190 L191
-rfd 0.15.4 | MIT | https://crates.io/crates/rfd/0.15.4 | L192
-ring 0.17.14 | Apache-2.0 AND ISC | https://crates.io/crates/ring/0.17.14 | L193 L194 L195
-rsa 0.9.10 | MIT OR Apache-2.0 | https://crates.io/crates/rsa/0.9.10 | L056 L196
-rustc_version 0.4.1 | MIT OR Apache-2.0 | https://crates.io/crates/rustc_version/0.4.1 | L010 L148
+renderdoc-sys 1.1.0 | MIT OR Apache-2.0 | https://crates.io/crates/renderdoc-sys/1.1.0 | L010 L196
+reqwest 0.12.28 | MIT OR Apache-2.0 | https://crates.io/crates/reqwest/0.12.28 | L197 L198
+rfd 0.15.4 | MIT | https://crates.io/crates/rfd/0.15.4 | L199
+ring 0.17.14 | Apache-2.0 AND ISC | https://crates.io/crates/ring/0.17.14 | L200 L201 L202
+rsa 0.9.10 | MIT OR Apache-2.0 | https://crates.io/crates/rsa/0.9.10 | L057 L203
+rustc_version 0.4.1 | MIT OR Apache-2.0 | https://crates.io/crates/rustc_version/0.4.1 | L010 L155
 rustc-hash 1.1.0 | Apache-2.0/MIT | https://crates.io/crates/rustc-hash/1.1.0 | L010 L004
-rustc-hash 2.1.5 | Apache-2.0 OR MIT | https://crates.io/crates/rustc-hash/2.1.5 | L197 L196
-rustfft 6.4.1 | MIT OR Apache-2.0 | https://crates.io/crates/rustfft/6.4.1 | L198 L199
-rustix 0.38.44 | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT | https://crates.io/crates/rustix/0.38.44 | L200 L010 L146 L004
-rustix 1.1.7 | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT | https://crates.io/crates/rustix/1.1.7 | L200 L010 L146 L004
-rustls 0.23.49 | Apache-2.0 OR ISC OR MIT | https://crates.io/crates/rustls/0.23.49 | L010 L125 L126
-rustls-native-certs 0.8.5 | Apache-2.0 OR ISC OR MIT | https://crates.io/crates/rustls-native-certs/0.8.5 | L201 L010 L125 L126
-rustls-pki-types 1.16.0 | MIT OR Apache-2.0 | https://crates.io/crates/rustls-pki-types/1.16.0 | L202 L203
-rustls-webpki 0.103.17 | ISC | https://crates.io/crates/rustls-webpki/0.103.17 | L204
+rustc-hash 2.1.5 | Apache-2.0 OR MIT | https://crates.io/crates/rustc-hash/2.1.5 | L204 L203
+rustfft 6.4.1 | MIT OR Apache-2.0 | https://crates.io/crates/rustfft/6.4.1 | L205 L206
+rustix 0.38.44 | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT | https://crates.io/crates/rustix/0.38.44 | L207 L010 L153 L004
+rustix 1.1.7 | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT | https://crates.io/crates/rustix/1.1.7 | L207 L010 L153 L004
+rustls 0.23.49 | Apache-2.0 OR ISC OR MIT | https://crates.io/crates/rustls/0.23.49 | L010 L131 L132
+rustls-native-certs 0.8.5 | Apache-2.0 OR ISC OR MIT | https://crates.io/crates/rustls-native-certs/0.8.5 | L208 L010 L131 L132
+rustls-pki-types 1.16.0 | MIT OR Apache-2.0 | https://crates.io/crates/rustls-pki-types/1.16.0 | L209 L210
+rustls-webpki 0.103.17 | ISC | https://crates.io/crates/rustls-webpki/0.103.17 | L211
 rustversion 1.0.23 | MIT OR Apache-2.0 | https://crates.io/crates/rustversion/1.0.23 | L018 L004
-ryu 1.0.23 | Apache-2.0 OR BSL-1.0 | https://crates.io/crates/ryu/1.0.23 | L018 L095
-schannel 0.1.31 | MIT | https://crates.io/crates/schannel/0.1.31 | L205
+ryu 1.0.23 | Apache-2.0 OR BSL-1.0 | https://crates.io/crates/ryu/1.0.23 | L018 L098
+schannel 0.1.31 | MIT | https://crates.io/crates/schannel/0.1.31 | L212
 scoped-tls 1.0.1 | MIT/Apache-2.0 | https://crates.io/crates/scoped-tls/1.0.1 | L010 L047
-scopeguard 1.2.0 | MIT OR Apache-2.0 | https://crates.io/crates/scopeguard/1.2.0 | L010 L206
-secret-service 4.0.0 | MIT OR Apache-2.0 | https://crates.io/crates/secret-service/4.0.0 | L010 L072
+scopeguard 1.2.0 | MIT OR Apache-2.0 | https://crates.io/crates/scopeguard/1.2.0 | L010 L213
+secret-service 4.0.0 | MIT OR Apache-2.0 | https://crates.io/crates/secret-service/4.0.0 | L010 L075
+security-framework 3.7.0 | MIT OR Apache-2.0 | https://crates.io/crates/security-framework/3.7.0 | L010 L214
+security-framework-sys 2.17.0 | MIT OR Apache-2.0 | https://crates.io/crates/security-framework-sys/2.17.0 | L010 L214
 semver 1.0.28 | MIT OR Apache-2.0 | https://crates.io/crates/semver/1.0.28 | L018 L004
 serde 1.0.230 | MIT OR Apache-2.0 | https://crates.io/crates/serde/1.0.230 | L018 L004
 serde_core 1.0.230 | MIT OR Apache-2.0 | https://crates.io/crates/serde_core/1.0.230 | L018 L004
 serde_derive 1.0.230 | MIT OR Apache-2.0 | https://crates.io/crates/serde_derive/1.0.230 | L018 L004
 serde_json 1.0.157 | MIT OR Apache-2.0 | https://crates.io/crates/serde_json/1.0.157 | L018 L004
 serde_repr 0.1.21 | MIT OR Apache-2.0 | https://crates.io/crates/serde_repr/0.1.21 | L018 L004
-serde_urlencoded 0.7.1 | MIT/Apache-2.0 | https://crates.io/crates/serde_urlencoded/0.7.1 | L018 L207
-sha1 0.10.7 | MIT OR Apache-2.0 | https://crates.io/crates/sha1/0.10.7 | L007 L151
-sha2 0.10.9 | MIT OR Apache-2.0 | https://crates.io/crates/sha2/0.10.9 | L007 L151
-shlex 2.0.1 | MIT OR Apache-2.0 | https://crates.io/crates/shlex/2.0.1 | L208 L209
-signal-hook-registry 1.4.9 | MIT OR Apache-2.0 | https://crates.io/crates/signal-hook-registry/1.4.9 | L010 L210
-signature 2.2.0 | Apache-2.0 OR MIT | https://crates.io/crates/signature/2.2.0 | L007 L211
-simd-adler32 0.3.10 | MIT | https://crates.io/crates/simd-adler32/0.3.10 | L212
-simdutf8 0.1.5 | MIT OR Apache-2.0 | https://crates.io/crates/simdutf8/0.1.5 | L213 L214
-slab 0.4.12 | MIT | https://crates.io/crates/slab/0.4.12 | L215
-smallvec 1.16.7 | MIT OR Apache-2.0 | https://crates.io/crates/smallvec/1.16.7 | L010 L216
-smithay-client-toolkit 0.19.2 | MIT | https://crates.io/crates/smithay-client-toolkit/0.19.2 | L217
-smithay-client-toolkit 0.20.0 | MIT | https://crates.io/crates/smithay-client-toolkit/0.20.0 | L217
-smithay-clipboard 0.7.3 | MIT | https://crates.io/crates/smithay-clipboard/0.7.3 | L218
+serde_urlencoded 0.7.1 | MIT/Apache-2.0 | https://crates.io/crates/serde_urlencoded/0.7.1 | L018 L215
+sha1 0.10.7 | MIT OR Apache-2.0 | https://crates.io/crates/sha1/0.10.7 | L007 L158
+sha2 0.10.9 | MIT OR Apache-2.0 | https://crates.io/crates/sha2/0.10.9 | L007 L158
+shlex 2.0.1 | MIT OR Apache-2.0 | https://crates.io/crates/shlex/2.0.1 | L216 L217
+signal-hook-registry 1.4.9 | MIT OR Apache-2.0 | https://crates.io/crates/signal-hook-registry/1.4.9 | L010 L218
+signature 2.2.0 | Apache-2.0 OR MIT | https://crates.io/crates/signature/2.2.0 | L007 L219
+simd-adler32 0.3.10 | MIT | https://crates.io/crates/simd-adler32/0.3.10 | L220
+simdutf8 0.1.5 | MIT OR Apache-2.0 | https://crates.io/crates/simdutf8/0.1.5 | L221 L222
+slab 0.4.12 | MIT | https://crates.io/crates/slab/0.4.12 | L223
+smallvec 1.16.7 | MIT OR Apache-2.0 | https://crates.io/crates/smallvec/1.16.7 | L010 L224
+smithay-client-toolkit 0.19.2 | MIT | https://crates.io/crates/smithay-client-toolkit/0.19.2 | L225
+smithay-client-toolkit 0.20.0 | MIT | https://crates.io/crates/smithay-client-toolkit/0.20.0 | L225
+smithay-clipboard 0.7.3 | MIT | https://crates.io/crates/smithay-clipboard/0.7.3 | L226
 smol_str 0.2.2 | MIT OR Apache-2.0 | https://crates.io/crates/smol_str/0.2.2 | L010 L004
-snow 0.9.7 | Apache-2.0 OR MIT | https://crates.io/crates/snow/0.9.7 | L219 L220
+snow 0.9.7 | Apache-2.0 OR MIT | https://crates.io/crates/snow/0.9.7 | L227 L228
 socket2 0.6.7 | MIT OR Apache-2.0 | https://crates.io/crates/socket2/0.6.7 | L010 L047
-spin 0.9.9 | MIT | https://crates.io/crates/spin/0.9.9 | L221
-spki 0.7.3 | Apache-2.0 OR MIT | https://crates.io/crates/spki/0.7.3 | L007 L167
-stable_deref_trait 1.2.1 | MIT OR Apache-2.0 | https://crates.io/crates/stable_deref_trait/1.2.1 | L010 L222
-static_assertions 1.1.0 | MIT OR Apache-2.0 | https://crates.io/crates/static_assertions/1.1.0 | L021 L223
-strength_reduce 0.2.4 | MIT OR Apache-2.0 | https://crates.io/crates/strength_reduce/0.2.4 | L198 L199
-strum 0.26.3 | MIT | https://crates.io/crates/strum/0.26.3 | L224
-strum_macros 0.26.4 | MIT | https://crates.io/crates/strum_macros/0.26.4 | L224
-subtle 2.6.1 | BSD-3-Clause | https://crates.io/crates/subtle/2.6.1 | L225
+spin 0.9.9 | MIT | https://crates.io/crates/spin/0.9.9 | L229
+spki 0.7.3 | Apache-2.0 OR MIT | https://crates.io/crates/spki/0.7.3 | L007 L174
+stable_deref_trait 1.2.1 | MIT OR Apache-2.0 | https://crates.io/crates/stable_deref_trait/1.2.1 | L010 L230
+static_assertions 1.1.0 | MIT OR Apache-2.0 | https://crates.io/crates/static_assertions/1.1.0 | L021 L231
+strength_reduce 0.2.4 | MIT OR Apache-2.0 | https://crates.io/crates/strength_reduce/0.2.4 | L205 L206
+strum 0.26.3 | MIT | https://crates.io/crates/strum/0.26.3 | L232
+strum_macros 0.26.4 | MIT | https://crates.io/crates/strum_macros/0.26.4 | L232
+subtle 2.6.1 | BSD-3-Clause | https://crates.io/crates/subtle/2.6.1 | L233
 symphonia 0.5.5 | MPL-2.0 | https://crates.io/crates/symphonia/0.5.5 |
 symphonia-bundle-flac 0.5.5 | MPL-2.0 | https://crates.io/crates/symphonia-bundle-flac/0.5.5 |
 symphonia-bundle-mp3 0.5.5 | MPL-2.0 | https://crates.io/crates/symphonia-bundle-mp3/0.5.5 |
@@ -331,124 +368,116 @@ symphonia-utils-xiph 0.5.5 | MPL-2.0 | https://crates.io/crates/symphonia-utils-
 syn 2.0.119 | MIT OR Apache-2.0 | https://crates.io/crates/syn/2.0.119 | L018 L004
 syn 3.0.10 | MIT OR Apache-2.0 | https://crates.io/crates/syn/3.0.10 | L018 L004
 sync_wrapper 1.0.3 | Apache-2.0 | https://crates.io/crates/sync_wrapper/1.0.3 | L015
-synstructure 0.14.0 | MIT | https://crates.io/crates/synstructure/0.14.0 | L226
-tempfile 3.27.0 | MIT OR Apache-2.0 | https://crates.io/crates/tempfile/3.27.0 | L010 L227
+synstructure 0.14.0 | MIT | https://crates.io/crates/synstructure/0.14.0 | L234
 termcolor 1.4.1 | Unlicense OR MIT | https://crates.io/crates/termcolor/1.4.1 | L012 L013
 thiserror 1.0.69 | MIT OR Apache-2.0 | https://crates.io/crates/thiserror/1.0.69 | L018 L004
 thiserror 2.0.24 | MIT OR Apache-2.0 | https://crates.io/crates/thiserror/2.0.24 | L018 L004
 thiserror-impl 1.0.69 | MIT OR Apache-2.0 | https://crates.io/crates/thiserror-impl/1.0.69 | L018 L004
 thiserror-impl 2.0.24 | MIT OR Apache-2.0 | https://crates.io/crates/thiserror-impl/2.0.24 | L018 L004
-tiff 0.11.3 | MIT | https://crates.io/crates/tiff/0.11.3 | L228
-tinystr 0.8.5 | Unicode-3.0 | https://crates.io/crates/tinystr/0.8.5 | L130
-tinyvec 1.13.3 | Zlib OR Apache-2.0 OR MIT | https://crates.io/crates/tinyvec/1.13.3 | L021 L229 L042
-tokio 1.55.0 | MIT | https://crates.io/crates/tokio/1.55.0 | L230
-tokio-rustls 0.26.6 | MIT OR Apache-2.0 | https://crates.io/crates/tokio-rustls/0.26.6 | L231 L232
-tokio-util 0.7.20 | MIT | https://crates.io/crates/tokio-util/0.7.20 | L230
-toml_datetime 1.1.3+spec-1.1.0 | MIT OR Apache-2.0 | https://crates.io/crates/toml_datetime/1.1.3+spec-1.1.0 | L233 L234
-toml_edit 0.25.22+spec-1.1.0 | MIT OR Apache-2.0 | https://crates.io/crates/toml_edit/0.25.22+spec-1.1.0 | L233 L234
-toml_parser 1.1.7+spec-1.1.0 | MIT OR Apache-2.0 | https://crates.io/crates/toml_parser/1.1.7+spec-1.1.0 | L233 L234
-tower 0.5.3 | MIT | https://crates.io/crates/tower/0.5.3 | L235
-tower-http 0.6.11 | MIT | https://crates.io/crates/tower-http/0.6.11 | L236
-tower-layer 0.3.3 | MIT | https://crates.io/crates/tower-layer/0.3.3 | L235
-tower-service 0.3.3 | MIT | https://crates.io/crates/tower-service/0.3.3 | L235
-tracing 0.1.45 | MIT | https://crates.io/crates/tracing/0.1.45 | L237
-tracing-attributes 0.1.32 | MIT | https://crates.io/crates/tracing-attributes/0.1.32 | L237
-tracing-core 0.1.37 | MIT | https://crates.io/crates/tracing-core/0.1.37 | L237
-transpose 0.2.3 | MIT OR Apache-2.0 | https://crates.io/crates/transpose/0.2.3 | L238 L239
-try-lock 0.2.5 | MIT | https://crates.io/crates/try-lock/0.2.5 | L240
-ttf-parser 0.25.1 | MIT OR Apache-2.0 | https://crates.io/crates/ttf-parser/0.25.1 | L010 L241
-tungstenite 0.26.2 | MIT OR Apache-2.0 | https://crates.io/crates/tungstenite/0.26.2 | L010 L242
-type-map 0.5.1 | MIT/Apache-2.0 | https://crates.io/crates/type-map/0.5.1 | L243 L244
-typenum 1.20.1 | MIT OR Apache-2.0 | https://crates.io/crates/typenum/1.20.1 | L245 L246 L247
-uds_windows 1.2.1 | MIT | https://crates.io/crates/uds_windows/1.2.1 | L248
-unicode-ident 1.0.27 | (MIT OR Apache-2.0) AND Unicode-3.0 | https://crates.io/crates/unicode-ident/1.0.27 | L018 L004 L249
-unicode-segmentation 1.14.0 | MIT OR Apache-2.0 | https://crates.io/crates/unicode-segmentation/1.14.0 | L250 L010 L116
-unicode-width 0.2.3 | MIT OR Apache-2.0 | https://crates.io/crates/unicode-width/0.2.3 | L250 L010 L116
-universal-hash 0.5.1 | MIT OR Apache-2.0 | https://crates.io/crates/universal-hash/0.5.1 | L007 L251
-untrusted 0.9.0 | ISC | https://crates.io/crates/untrusted/0.9.0 | L252
-url 2.5.9 | MIT OR Apache-2.0 | https://crates.io/crates/url/2.5.9 | L010 L131
-urlencoding 2.1.3 | MIT | https://crates.io/crates/urlencoding/2.1.3 | L253
-utf_types 1.0.0 | Apache-2.0 OR MIT | https://crates.io/crates/utf_types/1.0.0 | L254 L021 L083
+tiff 0.11.3 | MIT | https://crates.io/crates/tiff/0.11.3 | L235
+tinystr 0.8.5 | Unicode-3.0 | https://crates.io/crates/tinystr/0.8.5 | L136
+tinyvec 1.13.3 | Zlib OR Apache-2.0 OR MIT | https://crates.io/crates/tinyvec/1.13.3 | L021 L236 L042
+tokio 1.55.0 | MIT | https://crates.io/crates/tokio/1.55.0 | L237
+tokio-rustls 0.26.6 | MIT OR Apache-2.0 | https://crates.io/crates/tokio-rustls/0.26.6 | L238 L239
+tokio-util 0.7.20 | MIT | https://crates.io/crates/tokio-util/0.7.20 | L237
+toml_datetime 1.1.3+spec-1.1.0 | MIT OR Apache-2.0 | https://crates.io/crates/toml_datetime/1.1.3+spec-1.1.0 | L240 L241
+toml_edit 0.25.22+spec-1.1.0 | MIT OR Apache-2.0 | https://crates.io/crates/toml_edit/0.25.22+spec-1.1.0 | L240 L241
+toml_parser 1.1.7+spec-1.1.0 | MIT OR Apache-2.0 | https://crates.io/crates/toml_parser/1.1.7+spec-1.1.0 | L240 L241
+tower 0.5.3 | MIT | https://crates.io/crates/tower/0.5.3 | L242
+tower-http 0.6.11 | MIT | https://crates.io/crates/tower-http/0.6.11 | L243
+tower-layer 0.3.3 | MIT | https://crates.io/crates/tower-layer/0.3.3 | L242
+tower-service 0.3.3 | MIT | https://crates.io/crates/tower-service/0.3.3 | L242
+tracing 0.1.45 | MIT | https://crates.io/crates/tracing/0.1.45 | L244
+tracing-attributes 0.1.32 | MIT | https://crates.io/crates/tracing-attributes/0.1.32 | L244
+tracing-core 0.1.37 | MIT | https://crates.io/crates/tracing-core/0.1.37 | L244
+transpose 0.2.3 | MIT OR Apache-2.0 | https://crates.io/crates/transpose/0.2.3 | L245 L246
+try-lock 0.2.5 | MIT | https://crates.io/crates/try-lock/0.2.5 | L247
+ttf-parser 0.25.1 | MIT OR Apache-2.0 | https://crates.io/crates/ttf-parser/0.25.1 | L010 L248
+tungstenite 0.26.2 | MIT OR Apache-2.0 | https://crates.io/crates/tungstenite/0.26.2 | L010 L249
+type-map 0.5.1 | MIT/Apache-2.0 | https://crates.io/crates/type-map/0.5.1 | L250 L251
+typenum 1.20.1 | MIT OR Apache-2.0 | https://crates.io/crates/typenum/1.20.1 | L252 L253 L254
+unicode-ident 1.0.27 | (MIT OR Apache-2.0) AND Unicode-3.0 | https://crates.io/crates/unicode-ident/1.0.27 | L018 L004 L255
+unicode-segmentation 1.14.0 | MIT OR Apache-2.0 | https://crates.io/crates/unicode-segmentation/1.14.0 | L256 L010 L122
+unicode-width 0.2.3 | MIT OR Apache-2.0 | https://crates.io/crates/unicode-width/0.2.3 | L256 L010 L122
+universal-hash 0.5.1 | MIT OR Apache-2.0 | https://crates.io/crates/universal-hash/0.5.1 | L007 L257
+untrusted 0.9.0 | ISC | https://crates.io/crates/untrusted/0.9.0 | L258
+url 2.5.9 | MIT OR Apache-2.0 | https://crates.io/crates/url/2.5.9 | L010 L137
+urlencoding 2.1.3 | MIT | https://crates.io/crates/urlencoding/2.1.3 | L259
+utf_types 1.0.0 | Apache-2.0 OR MIT | https://crates.io/crates/utf_types/1.0.0 | L260 L021 L086
 utf-8 0.7.6 | MIT OR Apache-2.0 | https://crates.io/crates/utf-8/0.7.6 | L018 L004
-utf8_iter 1.1.0 | Apache-2.0 OR MIT | https://crates.io/crates/utf8_iter/1.1.0 | L255 L021 L083
-uuid 1.30.0 | Apache-2.0 OR MIT | https://crates.io/crates/uuid/1.30.0 | L010 L256
-version_check 0.9.5 | MIT/Apache-2.0 | https://crates.io/crates/version_check/0.9.5 | L010 L257
-want 0.3.2 | MIT | https://crates.io/crates/want/0.3.2 | L258
-wayland-backend 0.3.17 | MIT | https://crates.io/crates/wayland-backend/0.3.17 | L259
-wayland-client 0.31.15 | MIT | https://crates.io/crates/wayland-client/0.31.15 | L259
-wayland-csd-frame 0.3.0 | MIT | https://crates.io/crates/wayland-csd-frame/0.3.0 | L066
-wayland-cursor 0.31.14 | MIT | https://crates.io/crates/wayland-cursor/0.31.14 | L259
-wayland-protocols 0.32.13 | MIT | https://crates.io/crates/wayland-protocols/0.32.13 | L259
-wayland-protocols-experimental 20250721.0.1 | MIT | https://crates.io/crates/wayland-protocols-experimental/20250721.0.1 | L259
-wayland-protocols-misc 0.3.12 | MIT | https://crates.io/crates/wayland-protocols-misc/0.3.12 | L259
-wayland-protocols-plasma 0.3.12 | MIT | https://crates.io/crates/wayland-protocols-plasma/0.3.12 | L259
-wayland-protocols-wlr 0.3.12 | MIT | https://crates.io/crates/wayland-protocols-wlr/0.3.12 | L259
-wayland-scanner 0.31.11 | MIT | https://crates.io/crates/wayland-scanner/0.31.11 | L259
-wayland-sys 0.31.11 | MIT | https://crates.io/crates/wayland-sys/0.31.11 | L259
-web-time 1.1.0 | MIT OR Apache-2.0 | https://crates.io/crates/web-time/1.1.0 | L260 L261
-webbrowser 1.2.8 | MIT OR Apache-2.0 | https://crates.io/crates/webbrowser/1.2.8 | L262 L263
-weezl 0.1.12 | MIT OR Apache-2.0 | https://crates.io/crates/weezl/0.1.12 | L056 L264
-wgpu 25.0.2 | MIT OR Apache-2.0 | https://crates.io/crates/wgpu/25.0.2 | L001 L265
-wgpu-core 25.0.2 | MIT OR Apache-2.0 | https://crates.io/crates/wgpu-core/25.0.2 | L001 L265
+utf8_iter 1.1.0 | Apache-2.0 OR MIT | https://crates.io/crates/utf8_iter/1.1.0 | L261 L021 L086
+uuid 1.30.0 | Apache-2.0 OR MIT | https://crates.io/crates/uuid/1.30.0 | L010 L262
+version_check 0.9.5 | MIT/Apache-2.0 | https://crates.io/crates/version_check/0.9.5 | L010 L263
+want 0.3.2 | MIT | https://crates.io/crates/want/0.3.2 | L264
+wayland-backend 0.3.17 | MIT | https://crates.io/crates/wayland-backend/0.3.17 | L265
+wayland-client 0.31.15 | MIT | https://crates.io/crates/wayland-client/0.31.15 | L265
+wayland-csd-frame 0.3.0 | MIT | https://crates.io/crates/wayland-csd-frame/0.3.0 | L069
+wayland-cursor 0.31.14 | MIT | https://crates.io/crates/wayland-cursor/0.31.14 | L265
+wayland-protocols 0.32.13 | MIT | https://crates.io/crates/wayland-protocols/0.32.13 | L265
+wayland-protocols-experimental 20250721.0.1 | MIT | https://crates.io/crates/wayland-protocols-experimental/20250721.0.1 | L265
+wayland-protocols-misc 0.3.12 | MIT | https://crates.io/crates/wayland-protocols-misc/0.3.12 | L265
+wayland-protocols-plasma 0.3.12 | MIT | https://crates.io/crates/wayland-protocols-plasma/0.3.12 | L265
+wayland-protocols-wlr 0.3.12 | MIT | https://crates.io/crates/wayland-protocols-wlr/0.3.12 | L265
+wayland-scanner 0.31.11 | MIT | https://crates.io/crates/wayland-scanner/0.31.11 | L265
+wayland-sys 0.31.11 | MIT | https://crates.io/crates/wayland-sys/0.31.11 | L265
+web-time 1.1.0 | MIT OR Apache-2.0 | https://crates.io/crates/web-time/1.1.0 | L266 L267
+webbrowser 1.2.8 | MIT OR Apache-2.0 | https://crates.io/crates/webbrowser/1.2.8 | L268 L269
+weezl 0.1.12 | MIT OR Apache-2.0 | https://crates.io/crates/weezl/0.1.12 | L057 L270
+wgpu 25.0.2 | MIT OR Apache-2.0 | https://crates.io/crates/wgpu/25.0.2 | L001 L271
+wgpu-core 25.0.2 | MIT OR Apache-2.0 | https://crates.io/crates/wgpu-core/25.0.2 | L001 L271
 wgpu-core-deps-windows-linux-android 25.0.0 | MIT OR Apache-2.0 | https://crates.io/crates/wgpu-core-deps-windows-linux-android/25.0.0 |
-wgpu-hal 25.0.2 | MIT OR Apache-2.0 | https://crates.io/crates/wgpu-hal/25.0.2 | L001 L265
-wgpu-types 25.0.0 | MIT OR Apache-2.0 | https://crates.io/crates/wgpu-types/25.0.0 | L266 L267
-winapi 0.3.9 | MIT/Apache-2.0 | https://crates.io/crates/winapi/0.3.9 | L268 L269
-winapi-util 0.1.11 | Unlicense OR MIT | https://crates.io/crates/winapi-util/0.1.11 | L270 L013
+wgpu-hal 25.0.2 | MIT OR Apache-2.0 | https://crates.io/crates/wgpu-hal/25.0.2 | L001 L271
+wgpu-types 25.0.0 | MIT OR Apache-2.0 | https://crates.io/crates/wgpu-types/25.0.0 | L272 L273
+winapi 0.3.9 | MIT/Apache-2.0 | https://crates.io/crates/winapi/0.3.9 | L274 L275
+winapi-util 0.1.11 | Unlicense OR MIT | https://crates.io/crates/winapi-util/0.1.11 | L276 L013
 winapi-x86_64-pc-windows-gnu 0.4.0 | MIT/Apache-2.0 | https://crates.io/crates/winapi-x86_64-pc-windows-gnu/0.4.0 |
-windows 0.54.0 | MIT OR Apache-2.0 | https://crates.io/crates/windows/0.54.0 | L271 L272
-windows_x86_64_gnu 0.52.6 | MIT OR Apache-2.0 | https://crates.io/crates/windows_x86_64_gnu/0.52.6 | L271 L272
-windows-core 0.54.0 | MIT OR Apache-2.0 | https://crates.io/crates/windows-core/0.54.0 | L271 L272
-windows-core 0.62.2 | MIT OR Apache-2.0 | https://crates.io/crates/windows-core/0.62.2 | L271 L272
-windows-implement 0.60.2 | MIT OR Apache-2.0 | https://crates.io/crates/windows-implement/0.60.2 | L271 L272
-windows-interface 0.59.3 | MIT OR Apache-2.0 | https://crates.io/crates/windows-interface/0.59.3 | L271 L272
-windows-link 0.101.0 | MIT OR Apache-2.0 | https://crates.io/crates/windows-link/0.101.0 | L271 L272
-windows-link 0.2.1 | MIT OR Apache-2.0 | https://crates.io/crates/windows-link/0.2.1 | L271 L272
-windows-result 0.1.2 | MIT OR Apache-2.0 | https://crates.io/crates/windows-result/0.1.2 | L271 L272
-windows-result 0.4.1 | MIT OR Apache-2.0 | https://crates.io/crates/windows-result/0.4.1 | L271 L272
-windows-strings 0.5.1 | MIT OR Apache-2.0 | https://crates.io/crates/windows-strings/0.5.1 | L271 L272
-windows-sys 0.101.0 | MIT OR Apache-2.0 | https://crates.io/crates/windows-sys/0.101.0 | L271 L272
-windows-sys 0.52.0 | MIT OR Apache-2.0 | https://crates.io/crates/windows-sys/0.52.0 | L271 L272
-windows-sys 0.59.0 | MIT OR Apache-2.0 | https://crates.io/crates/windows-sys/0.59.0 | L271 L272
-windows-sys 0.61.2 | MIT OR Apache-2.0 | https://crates.io/crates/windows-sys/0.61.2 | L271 L272
-windows-targets 0.52.6 | MIT OR Apache-2.0 | https://crates.io/crates/windows-targets/0.52.6 | L271 L272
-winit 0.30.13 | Apache-2.0 | https://crates.io/crates/winit/0.30.13 | L079
-winnow 1.0.5 | MIT | https://crates.io/crates/winnow/1.0.5 | L273
-writeable 0.6.4 | Unicode-3.0 | https://crates.io/crates/writeable/0.6.4 | L130
+windows 0.54.0 | MIT OR Apache-2.0 | https://crates.io/crates/windows/0.54.0 | L277 L278
+windows_x86_64_gnu 0.52.6 | MIT OR Apache-2.0 | https://crates.io/crates/windows_x86_64_gnu/0.52.6 | L277 L278
+windows-core 0.54.0 | MIT OR Apache-2.0 | https://crates.io/crates/windows-core/0.54.0 | L277 L278
+windows-link 0.101.0 | MIT OR Apache-2.0 | https://crates.io/crates/windows-link/0.101.0 | L277 L278
+windows-link 0.2.1 | MIT OR Apache-2.0 | https://crates.io/crates/windows-link/0.2.1 | L277 L278
+windows-result 0.1.2 | MIT OR Apache-2.0 | https://crates.io/crates/windows-result/0.1.2 | L277 L278
+windows-sys 0.52.0 | MIT OR Apache-2.0 | https://crates.io/crates/windows-sys/0.52.0 | L277 L278
+windows-sys 0.59.0 | MIT OR Apache-2.0 | https://crates.io/crates/windows-sys/0.59.0 | L277 L278
+windows-sys 0.61.2 | MIT OR Apache-2.0 | https://crates.io/crates/windows-sys/0.61.2 | L277 L278
+windows-targets 0.52.6 | MIT OR Apache-2.0 | https://crates.io/crates/windows-targets/0.52.6 | L277 L278
+winit 0.30.13 | Apache-2.0 | https://crates.io/crates/winit/0.30.13 | L082
+winnow 1.0.5 | MIT | https://crates.io/crates/winnow/1.0.5 | L279
+writeable 0.6.4 | Unicode-3.0 | https://crates.io/crates/writeable/0.6.4 | L136
 x11-dl 2.21.0 | MIT | https://crates.io/crates/x11-dl/2.21.0 | L004
-x11rb 0.13.2 | MIT OR Apache-2.0 | https://crates.io/crates/x11rb/0.13.2 | L021 L274
-x11rb-protocol 0.13.2 | MIT OR Apache-2.0 | https://crates.io/crates/x11rb-protocol/0.13.2 | L021 L274
-xcursor 0.3.12 | MIT | https://crates.io/crates/xcursor/0.3.12 | L275
+x11rb 0.13.2 | MIT OR Apache-2.0 | https://crates.io/crates/x11rb/0.13.2 | L021 L280
+x11rb-protocol 0.13.2 | MIT OR Apache-2.0 | https://crates.io/crates/x11rb-protocol/0.13.2 | L021 L280
+xcursor 0.3.12 | MIT | https://crates.io/crates/xcursor/0.3.12 | L281
 xdg-home 1.3.0 | MIT | https://crates.io/crates/xdg-home/1.3.0 | L004
-xkbcommon-dl 0.4.2 | MIT | https://crates.io/crates/xkbcommon-dl/0.4.2 | L276
-xkeysym 0.2.1 | MIT OR Apache-2.0 OR Zlib | https://crates.io/crates/xkeysym/0.2.1 | L277 L278 L279
-xml-rs 0.8.29 | MIT | https://crates.io/crates/xml-rs/0.8.29 | L280
-yoke 0.8.4 | Unicode-3.0 | https://crates.io/crates/yoke/0.8.4 | L130
-yoke-derive 0.8.4 | Unicode-3.0 | https://crates.io/crates/yoke-derive/0.8.4 | L130
-zbus 4.4.0 | MIT | https://crates.io/crates/zbus/4.4.0 | L281
-zbus 5.19.0 | MIT | https://crates.io/crates/zbus/5.19.0 | L281
-zbus_macros 4.4.0 | MIT | https://crates.io/crates/zbus_macros/4.4.0 | L281
-zbus_macros 5.19.0 | MIT | https://crates.io/crates/zbus_macros/5.19.0 | L281
+xkbcommon-dl 0.4.2 | MIT | https://crates.io/crates/xkbcommon-dl/0.4.2 | L282
+xkeysym 0.2.1 | MIT OR Apache-2.0 OR Zlib | https://crates.io/crates/xkeysym/0.2.1 | L283 L284 L285
+xml-rs 0.8.29 | MIT | https://crates.io/crates/xml-rs/0.8.29 | L286
+yoke 0.8.4 | Unicode-3.0 | https://crates.io/crates/yoke/0.8.4 | L136
+yoke-derive 0.8.4 | Unicode-3.0 | https://crates.io/crates/yoke-derive/0.8.4 | L136
+zbus 4.4.0 | MIT | https://crates.io/crates/zbus/4.4.0 | L287
+zbus 5.19.0 | MIT | https://crates.io/crates/zbus/5.19.0 | L287
+zbus_macros 4.4.0 | MIT | https://crates.io/crates/zbus_macros/4.4.0 | L287
+zbus_macros 5.19.0 | MIT | https://crates.io/crates/zbus_macros/5.19.0 | L287
 zbus_names 3.0.0 | MIT | https://crates.io/crates/zbus_names/3.0.0 | L004
-zbus_names 4.3.5 | MIT | https://crates.io/crates/zbus_names/4.3.5 | L281
-zcheapstr 1.4.0 | MIT | https://crates.io/crates/zcheapstr/1.4.0 | L282
-zerocopy 0.8.66 | BSD-2-Clause OR Apache-2.0 OR MIT | https://crates.io/crates/zerocopy/0.8.66 | L283 L284 L285
-zerocopy-derive 0.8.66 | BSD-2-Clause OR Apache-2.0 OR MIT | https://crates.io/crates/zerocopy-derive/0.8.66 | L283 L284 L285
-zerofrom 0.1.8 | Unicode-3.0 | https://crates.io/crates/zerofrom/0.1.8 | L130
-zerofrom-derive 0.1.8 | Unicode-3.0 | https://crates.io/crates/zerofrom-derive/0.1.8 | L130
-zeroize 1.9.2 | Apache-2.0 OR MIT | https://crates.io/crates/zeroize/1.9.2 | L021 L286
-zeroize_derive 1.5.0 | Apache-2.0 OR MIT | https://crates.io/crates/zeroize_derive/1.5.0 | L021 L049
-zerotrie 0.2.5 | Unicode-3.0 | https://crates.io/crates/zerotrie/0.2.5 | L130
-zerovec 0.11.9 | Unicode-3.0 | https://crates.io/crates/zerovec/0.11.9 | L130
-zerovec-derive 0.11.7 | Unicode-3.0 | https://crates.io/crates/zerovec-derive/0.11.7 | L130
-zlib-rs 0.6.10 | Zlib | https://crates.io/crates/zlib-rs/0.6.10 | L287
+zbus_names 4.3.5 | MIT | https://crates.io/crates/zbus_names/4.3.5 | L287
+zcheapstr 1.4.0 | MIT | https://crates.io/crates/zcheapstr/1.4.0 | L288
+zerocopy 0.8.66 | BSD-2-Clause OR Apache-2.0 OR MIT | https://crates.io/crates/zerocopy/0.8.66 | L289 L290 L291
+zerocopy-derive 0.8.66 | BSD-2-Clause OR Apache-2.0 OR MIT | https://crates.io/crates/zerocopy-derive/0.8.66 | L289 L290 L291
+zerofrom 0.1.8 | Unicode-3.0 | https://crates.io/crates/zerofrom/0.1.8 | L136
+zerofrom-derive 0.1.8 | Unicode-3.0 | https://crates.io/crates/zerofrom-derive/0.1.8 | L136
+zeroize 1.9.2 | Apache-2.0 OR MIT | https://crates.io/crates/zeroize/1.9.2 | L021 L292
+zeroize_derive 1.5.0 | Apache-2.0 OR MIT | https://crates.io/crates/zeroize_derive/1.5.0 | L021 L050
+zerotrie 0.2.5 | Unicode-3.0 | https://crates.io/crates/zerotrie/0.2.5 | L136
+zerovec 0.11.9 | Unicode-3.0 | https://crates.io/crates/zerovec/0.11.9 | L136
+zerovec-derive 0.11.7 | Unicode-3.0 | https://crates.io/crates/zerovec-derive/0.11.7 | L136
+zlib-rs 0.6.10 | Zlib | https://crates.io/crates/zlib-rs/0.6.10 | L293
 zmij 1.0.23 | MIT | https://crates.io/crates/zmij/1.0.23 | L004
-zune-core 0.5.6 | MIT OR Apache-2.0 OR Zlib | https://crates.io/crates/zune-core/0.5.6 | L053 L288 L289
-zune-jpeg 0.5.19 | MIT OR Apache-2.0 OR Zlib | https://crates.io/crates/zune-jpeg/0.5.19 | L053 L288 L289
-zvariant 4.2.0 | MIT | https://crates.io/crates/zvariant/4.2.0 | L281
-zvariant 5.15.1 | MIT | https://crates.io/crates/zvariant/5.15.1 | L281
-zvariant_derive 4.2.0 | MIT | https://crates.io/crates/zvariant_derive/4.2.0 | L281
-zvariant_derive 5.15.1 | MIT | https://crates.io/crates/zvariant_derive/5.15.1 | L281
+zune-core 0.5.6 | MIT OR Apache-2.0 OR Zlib | https://crates.io/crates/zune-core/0.5.6 | L054 L294 L295
+zune-jpeg 0.5.19 | MIT OR Apache-2.0 OR Zlib | https://crates.io/crates/zune-jpeg/0.5.19 | L054 L294 L295
+zvariant 4.2.0 | MIT | https://crates.io/crates/zvariant/4.2.0 | L287
+zvariant 5.15.1 | MIT | https://crates.io/crates/zvariant/5.15.1 | L287
+zvariant_derive 4.2.0 | MIT | https://crates.io/crates/zvariant_derive/4.2.0 | L287
+zvariant_derive 5.15.1 | MIT | https://crates.io/crates/zvariant_derive/5.15.1 | L287
 zvariant_utils 2.1.0 | MIT | https://crates.io/crates/zvariant_utils/2.1.0 | L004
 zvariant_utils 4.2.0 | MIT | https://crates.io/crates/zvariant_utils/4.2.0 | L004
 
@@ -3576,7 +3605,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 
 
 ========== L049 ==========
-Copyright (c) 2019-2026 The RustCrypto Project Developers
+Copyright (c) 2012-2013 Mozilla Foundation
 
 Permission is hereby granted, free of charge, to any
 person obtaining a copy of this software and associated
@@ -3604,7 +3633,7 @@ DEALINGS IN THE SOFTWARE.
 
 
 ========== L050 ==========
-Copyright (c) 2019-2023 The RustCrypto Project Developers
+Copyright (c) 2019-2026 The RustCrypto Project Developers
 
 Permission is hereby granted, free of charge, to any
 person obtaining a copy of this software and associated
@@ -3632,6 +3661,34 @@ DEALINGS IN THE SOFTWARE.
 
 
 ========== L051 ==========
+Copyright (c) 2019-2023 The RustCrypto Project Developers
+
+Permission is hereby granted, free of charge, to any
+person obtaining a copy of this software and associated
+documentation files (the "Software"), to deal in the
+Software without restriction, including without
+limitation the rights to use, copy, modify, merge,
+publish, distribute, sublicense, and/or sell copies of
+the Software, and to permit persons to whom the Software
+is furnished to do so, subject to the following
+conditions:
+
+The above copyright notice and this permission notice
+shall be included in all copies or substantial portions
+of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF
+ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED
+TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
+PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT
+SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
+IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+DEALINGS IN THE SOFTWARE.
+
+
+========== L052 ==========
 Rust-chrono is dual-licensed under The MIT License [1] and
 Apache 2.0 License [2]. Copyright (c) 2014--2026, Kang Seonghoon and
 contributors.
@@ -3874,7 +3931,7 @@ limitations under the License.
 
 
 
-========== L052 ==========
+========== L053 ==========
 Copyright (c) 2016-2020 RustCrypto Developers
 
 Permission is hereby granted, free of charge, to any
@@ -3902,7 +3959,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 
-========== L053 ==========
+========== L054 ==========
                                  Apache License
                            Version 2.0, January 2004
                         http://www.apache.org/licenses/
@@ -4106,7 +4163,7 @@ DEALINGS IN THE SOFTWARE.
    limitations under the License.
 
 
-========== L054 ==========
+========== L055 ==========
 The MIT License (MIT)
 
 Copyright (c) 2016 PistonDevelopers
@@ -4130,7 +4187,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 
-========== L055 ==========
+========== L056 ==========
 Copyright (c) 2020-2022 The RustCrypto Project Developers
 
 Permission is hereby granted, free of charge, to any
@@ -4158,7 +4215,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 
-========== L056 ==========
+========== L057 ==========
                               Apache License
                         Version 2.0, January 2004
                      http://www.apache.org/licenses/
@@ -4361,7 +4418,7 @@ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the License for the specific language governing permissions and
 limitations under the License.
 
-========== L057 ==========
+========== L058 ==========
 Copyright (c) 2017-2020 The Rust Project Developers
 
 Permission is hereby granted, free of charge, to any
@@ -4389,7 +4446,43 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 
-========== L058 ==========
+========== L059 ==========
+Licensed under the Apache License, Version 2.0 <LICENSE-APACHE or
+http://www.apache.org/licenses/LICENSE-2.0> or the MIT license
+<LICENSE-MIT or http://opensource.org/licenses/MIT>, at your
+option. All files in the project carrying such notice may not be
+copied, modified, or distributed except according to those terms.
+
+
+========== L060 ==========
+Copyright (c) 2015
+
+Permission is hereby granted, free of charge, to any
+person obtaining a copy of this software and associated
+documentation files (the "Software"), to deal in the
+Software without restriction, including without
+limitation the rights to use, copy, modify, merge,
+publish, distribute, sublicense, and/or sell copies of
+the Software, and to permit persons to whom the Software
+is furnished to do so, subject to the following
+conditions:
+
+The above copyright notice and this permission notice
+shall be included in all copies or substantial portions
+of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF
+ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED
+TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
+PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT
+SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
+IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+DEALINGS IN THE SOFTWARE.
+
+
+========== L061 ==========
 Copyright (c) 2020-2025 The RustCrypto Project Developers
 
 Permission is hereby granted, free of charge, to any
@@ -4417,7 +4510,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 
-========== L059 ==========
+========== L062 ==========
 Copyright (c) 2020-2026 The RustCrypto Project Developers
 
 Permission is hereby granted, free of charge, to any
@@ -4445,7 +4538,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 
-========== L060 ==========
+========== L063 ==========
                                  Apache License
                            Version 2.0, January 2004
                         http://www.apache.org/licenses/
@@ -4650,7 +4743,7 @@ DEALINGS IN THE SOFTWARE.
 
 
 
-========== L061 ==========
+========== L064 ==========
 MIT License
 
 Copyright (c) 2018 Sam Rijs, Alex Crichton and contributors
@@ -4674,7 +4767,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 
-========== L062 ==========
+========== L065 ==========
 The MIT License (MIT)
 
 Copyright (c) 2019 The Crossbeam Project Developers
@@ -4704,7 +4797,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 
-========== L063 ==========
+========== L066 ==========
 ===============================================================================
 
 matching.go
@@ -5300,7 +5393,7 @@ See the License for the specific language governing permissions and
 limitations under the License.
 
 
-========== L064 ==========
+========== L067 ==========
 Copyright (c) 2021 RustCrypto Developers
 
 Permission is hereby granted, free of charge, to any
@@ -5328,7 +5421,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 
-========== L065 ==========
+========== L068 ==========
 
                                  Apache License
                            Version 2.0, January 2004
@@ -5533,7 +5626,7 @@ DEALINGS IN THE SOFTWARE.
    limitations under the License.
 
 
-========== L066 ==========
+========== L069 ==========
 Copyright (c) 2023 Kirill Chibisov
 
 Permission is hereby granted, free of charge, to any person obtaining a copy of
@@ -5555,7 +5648,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 
-========== L067 ==========
+========== L070 ==========
 Copyright (c) 2023 Kirill Chibisov
 
 This software is provided 'as-is', without any express or implied warranty. In no event will the authors be held liable for any damages arising from the use of this software.
@@ -5569,7 +5662,7 @@ Permission is granted to anyone to use this software for any purpose, including 
 3. This notice may not be removed or altered from any source distribution.
 
 
-========== L068 ==========
+========== L071 ==========
 Copyright (c) 2016-2021 isis agora lovecruft. All rights reserved.
 Copyright (c) 2016-2021 Henry de Valence. All rights reserved.
 
@@ -5637,7 +5730,7 @@ NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 
-========== L069 ==========
+========== L072 ==========
 The MIT License (MIT)
 
 Copyright (c) 2015-2020 Julien Cretin
@@ -5662,7 +5755,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 
-========== L070 ==========
+========== L073 ==========
 Apache License
                            Version 2.0, January 2004
                         http://www.apache.org/licenses/
@@ -5867,7 +5960,7 @@ Apache License
 
 
 
-========== L071 ==========
+========== L074 ==========
 Copyright (c) 2014-2018 David Henningsson <diwic@ubuntu.com> and other contributors
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -5888,7 +5981,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-========== L072 ==========
+========== L075 ==========
 Copyright (c) 2016 secret-service Developers
 
 Permission is hereby granted, free of charge, to any
@@ -5916,7 +6009,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 
-========== L073 ==========
+========== L076 ==========
 Copyright (c) 2020-2023 The RustCrypto Project Developers
 
 Permission is hereby granted, free of charge, to any
@@ -5944,7 +6037,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 
-========== L074 ==========
+========== L077 ==========
 Copyright (c) 2017 Artyom Pavlov
 
 Permission is hereby granted, free of charge, to any
@@ -5972,7 +6065,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 
-========== L075 ==========
+========== L078 ==========
 Copyright (c) 2015 Victor Berger
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -5993,7 +6086,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
-========== L076 ==========
+========== L079 ==========
 Apache License
 Version 2.0, January 2004
 http://www.apache.org/licenses/
@@ -6069,7 +6162,7 @@ See the License for the specific language governing permissions and
 limitations under the License.
 
 
-========== L077 ==========
+========== L080 ==========
 Copyright (c) 2020 Olivier Goffart <ogoffart@sixtyfps.io>
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -6091,7 +6184,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 
-========== L078 ==========
+========== L081 ==========
 Copyright (c) 2020 Ashish Myles and contributors
 
 Permission is hereby granted, free of charge, to any
@@ -6119,7 +6212,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 
-========== L079 ==========
+========== L082 ==========
 Apache License
                            Version 2.0, January 2004
                         http://www.apache.org/licenses/
@@ -6322,7 +6415,7 @@ Apache License
    See the License for the specific language governing permissions and
    limitations under the License.
 
-========== L080 ==========
+========== L083 ==========
 rust-lang/libm as a whole is available for use under the MIT license:
 
 ------------------------------------------------------------------------------
@@ -6376,7 +6469,7 @@ have been licensed under extremely permissive terms.
 ------------------------------------------------------------------------------
 
 
-========== L081 ==========
+========== L084 ==========
 MIT License
 
 Copyright (c) magic-akari
@@ -6399,7 +6492,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-========== L082 ==========
+========== L085 ==========
 encoding_rs is copyright Mozilla Foundation.
 
 Licensed under the Apache License, Version 2.0
@@ -6419,7 +6512,7 @@ Test code within encoding_rs is dedicated to the Public Domain when so
 designated (see the individual files for PD/CC0-dedicated sections).
 
 
-========== L083 ==========
+========== L086 ==========
 Copyright Mozilla Foundation
 
 Permission is hereby granted, free of charge, to any
@@ -6447,7 +6540,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 
-========== L084 ==========
+========== L087 ==========
 Copyright © WHATWG (Apple, Google, Mozilla, Microsoft).
 
 Redistribution and use in source and binary forms, with or without
@@ -6476,7 +6569,7 @@ OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 
-========== L085 ==========
+========== L088 ==========
 Apache License
 
 Version 2.0, January 2004
@@ -6547,7 +6640,7 @@ See the License for the specific language governing permissions and
 limitations under the License.
 
 
-========== L086 ==========
+========== L089 ==========
 Copyright (c) 2017-2023 Maik Klein, Maja Kądziołka
 
 Permission is hereby granted, free of charge, to any
@@ -6575,7 +6668,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 
-========== L087 ==========
+========== L090 ==========
 Apache License
 
 Version 2.0, January 2004
@@ -6646,7 +6739,7 @@ See the License for the specific language governing permissions and
 limitations under the License.
 
 
-========== L088 ==========
+========== L091 ==========
 Copyright (c) 2017 Maik Klein
 
 Permission is hereby granted, free of charge, to any
@@ -6674,7 +6767,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 
-========== L089 ==========
+========== L092 ==========
 MIT License
 
 Copyright (c) 2014 John Slegers
@@ -6686,7 +6779,7 @@ The above copyright notice and this permission notice shall be included in all c
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 
-========== L090 ==========
+========== L093 ==========
 The work in the Hack project is Copyright 2018 Source Foundry Authors and licensed under the MIT License
 
 The work in the DejaVu project was committed to the public domain.
@@ -6720,7 +6813,7 @@ THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR 
 Except as contained in this notice, the names of Gnome, the Gnome Foundation, and Bitstream Inc., shall not be used in advertising or otherwise to promote the sale, use or other dealings in this Font Software without prior written authorization from the Gnome Foundation or Bitstream Inc., respectively. For further information, contact: fonts at gnome dot org.
 
 
-========== L091 ==========
+========== L094 ==========
 This Font Software is licensed under the SIL Open Font License,
 Version 1.1.
 
@@ -6815,7 +6908,7 @@ FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 
 
-========== L092 ==========
+========== L095 ==========
 -------------------------------
 UBUNTU FONT LICENCE Version 1.0
 -------------------------------
@@ -6914,7 +7007,7 @@ FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM OTHER
 DEALINGS IN THE FONT SOFTWARE.
 
 
-========== L093 ==========
+========== L096 ==========
 Copyright (c) 2016--2023
 
 Permission is hereby granted, free of charge, to any
@@ -6942,7 +7035,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 
-========== L094 ==========
+========== L097 ==========
 Copyright (c) 2014 Chris Wong
 
 Permission is hereby granted, free of charge, to any
@@ -6970,7 +7063,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 
-========== L095 ==========
+========== L098 ==========
 Boost Software License - Version 1.0 - August 17th, 2003
 
 Permission is hereby granted, free of charge, to any person or organization
@@ -6996,7 +7089,7 @@ ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 
-========== L096 ==========
+========== L099 ==========
 Copyright 2022 Dietrich Epp
 
 Permission is hereby granted, free of charge, to any person obtaining a copy of
@@ -7018,7 +7111,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 
-========== L097 ==========
+========== L100 ==========
 Copyright © 2021 The pdf-rs contributers.
 
 Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the “Software”), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
@@ -7028,7 +7121,7 @@ The above copyright notice and this permission notice shall be included in all c
 THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 
-========== L098 ==========
+========== L101 ==========
 MIT License
 
 Permission is hereby granted, free of charge, to any
@@ -7056,7 +7149,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 
-========== L099 ==========
+========== L102 ==========
 Copyright (c) 2014-2026 Alex Crichton
 
 Permission is hereby granted, free of charge, to any
@@ -7084,7 +7177,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 
-========== L100 ==========
+========== L103 ==========
 Copyright (c) 2024 Orson Peters
 
 This software is provided 'as-is', without any express or implied warranty. In
@@ -7105,7 +7198,29 @@ the following restrictions:
 
 3. This notice may not be removed or altered from any source distribution.
 
-========== L101 ==========
+========== L104 ==========
+Copyright (c) 2017 The foreign-types Developers
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+========== L105 ==========
 Copyright (c) 2013-2016 The rust-url developers
 
 Permission is hereby granted, free of charge, to any
@@ -7133,7 +7248,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 
-========== L102 ==========
+========== L106 ==========
                               Apache License
                         Version 2.0, January 2004
                      http://www.apache.org/licenses/
@@ -7338,7 +7453,7 @@ See the License for the specific language governing permissions and
 limitations under the License.
 
 
-========== L103 ==========
+========== L107 ==========
 Copyright (c) 2016 Alex Crichton
 Copyright (c) 2017 The Tokio Authors
 
@@ -7367,7 +7482,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 
-========== L104 ==========
+========== L108 ==========
 The MIT License (MIT)
 
 Copyright (c) 2015 Bartłomiej Kamiński
@@ -7390,7 +7505,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-========== L105 ==========
+========== L109 ==========
                               Apache License
                         Version 2.0, January 2004
                      https://www.apache.org/licenses/
@@ -7594,7 +7709,7 @@ See the License for the specific language governing permissions and
 limitations under the License.
 
 
-========== L106 ==========
+========== L110 ==========
 Copyright (c) 2018-2024 The rust-random Project Developers
 Copyright (c) 2014 The Rust Project Developers
 
@@ -7623,7 +7738,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 
-========== L107 ==========
+========== L111 ==========
 Copyright (c) 2018-2025 The rust-random Project Developers
 Copyright (c) 2014 The Rust Project Developers
 
@@ -7652,7 +7767,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 
-========== L108 ==========
+========== L112 ==========
 Copyright (c) 2018-2026 The rust-random Project Developers
 Copyright (c) 2014 The Rust Project Developers
 
@@ -7681,7 +7796,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 
-========== L109 ==========
+========== L113 ==========
 Copyright (c) 2019 RustCrypto Developers
 
 Permission is hereby granted, free of charge, to any
@@ -7709,7 +7824,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 
-========== L110 ==========
+========== L114 ==========
 The MIT License (MIT)
 
 Copyright (c) 2015 nwin
@@ -7733,7 +7848,52 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 
-========== L111 ==========
+========== L115 ==========
+MIT License
+
+Copyright (c) 2022-2022 Tauri Programme within The Commons Conservancy
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+========== L116 ==========
+SPDXVersion: SPDX-2.1
+DataLicense: CC0-1.0
+PackageName: global-hotkey
+DataFormat: SPDXRef-1
+PackageSupplier: Organization: The Tauri Programme in the Commons Conservancy
+PackageHomePage: https://tauri.app
+PackageLicenseDeclared: Apache-2.0
+PackageLicenseDeclared: MIT
+PackageCopyrightText: 2020-2022, The Tauri Programme in the Commons Conservancy
+PackageSummary: <text>Menu Utilities for Desktop Applications.
+                </text>
+PackageComment: <text>The package includes the following libraries; see
+Relationship information.
+                </text>
+Created: 2022-12-05T09:00:00Z
+PackageDownloadLocation: git://github.com/tauri-apps/global-hotkey
+PackageDownloadLocation: git+https://github.com/tauri-apps/global-hotkey.git
+PackageDownloadLocation: git+ssh://github.com/tauri-apps/global-hotkey.git
+Creator: Person: Daniel Thompson-Yvetot
+
+========== L117 ==========
 This software is provided 'as-is', without any express or implied
 warranty.  In no event will the authors be held liable for any damages
 arising from the use of this software.
@@ -7751,7 +7911,7 @@ freely, subject to the following restrictions:
 3. This notice may not be removed or altered from any source distribution.
 
 
-========== L112 ==========
+========== L118 ==========
 Apache License
                            Version 2.0, January 2004
                         http://www.apache.org/licenses/
@@ -7955,7 +8115,7 @@ Apache License
    limitations under the License.
 
 
-========== L113 ==========
+========== L119 ==========
 Copyright © 2022 Kirill Chibisov
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -7977,7 +8137,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 
-========== L114 ==========
+========== L120 ==========
 MIT License
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -7999,7 +8159,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 
-========== L115 ==========
+========== L121 ==========
 Copyright (c) 2016 Amanieu d'Antras
 
 Permission is hereby granted, free of charge, to any
@@ -8027,7 +8187,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 
-========== L116 ==========
+========== L122 ==========
 Copyright (c) 2015 The Rust Project Developers
 
 Permission is hereby granted, free of charge, to any
@@ -8055,7 +8215,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 
-========== L117 ==========
+========== L123 ==========
 Copyright (c) 2013-2014 The Rust Project Developers.
 Copyright (c) 2015-2020 The rust-hex Developers
 
@@ -8078,7 +8238,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 
-========== L118 ==========
+========== L124 ==========
                               Apache License
                         Version 2.0, January 2004
                      http://www.apache.org/licenses/
@@ -8281,7 +8441,7 @@ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the License for the specific language governing permissions and
 limitations under the License.
 
-========== L119 ==========
+========== L125 ==========
 Copyright (c) 2015-2018 Vlad Filippov
 Copyright (c) 2018-2021 RustCrypto Developers
 
@@ -8310,7 +8470,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 
-========== L120 ==========
+========== L126 ==========
                               Apache License
                         Version 2.0, January 2004
                      http://www.apache.org/licenses/
@@ -8514,7 +8674,7 @@ See the License for the specific language governing permissions and
 limitations under the License.
 
 
-========== L121 ==========
+========== L127 ==========
 Copyright (c) 2017 http-rs authors
 
 Permission is hereby granted, free of charge, to any
@@ -8542,7 +8702,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 
-========== L122 ==========
+========== L128 ==========
 Copyright (c) 2019-2026 Sean McArthur & Hyper Contributors
 
 Permission is hereby granted, free of charge, to any
@@ -8570,7 +8730,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 
-========== L123 ==========
+========== L129 ==========
 Copyright (c) 2015-2025 Sean McArthur
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -8593,7 +8753,7 @@ THE SOFTWARE.
 
 
 
-========== L124 ==========
+========== L130 ==========
 Copyright (c) 2014-2026 Sean McArthur
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -8615,7 +8775,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 
-========== L125 ==========
+========== L131 ==========
 ISC License (ISC)
 Copyright (c) 2016, Joseph Birr-Pixton <jpixton@gmail.com>
 
@@ -8633,7 +8793,7 @@ ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
 THIS SOFTWARE.
 
 
-========== L126 ==========
+========== L132 ==========
 Copyright (c) 2016 Joseph Birr-Pixton <jpixton@gmail.com>
 
 Permission is hereby granted, free of charge, to any
@@ -8661,7 +8821,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 
-========== L127 ==========
+========== L133 ==========
 Copyright (c) 2023-2025 Sean McArthur
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -8683,7 +8843,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 
-========== L128 ==========
+========== L134 ==========
                               Apache License
                         Version 2.0, January 2004
                      http://www.apache.org/licenses/
@@ -8887,7 +9047,7 @@ See the License for the specific language governing permissions and
 limitations under the License.
 
 
-========== L129 ==========
+========== L135 ==========
 Copyright (c) 2020 Andrew D. Straw
 
 Permission is hereby granted, free of charge, to any
@@ -8915,7 +9075,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 
-========== L130 ==========
+========== L136 ==========
 UNICODE LICENSE V3
 
 COPYRIGHT AND PERMISSION NOTICE
@@ -8964,7 +9124,7 @@ Portions of ICU4X may have been adapted from ICU4C and/or ICU4J.
 ICU 1.8.1 to ICU 57.1 © 1995-2016 International Business Machines Corporation and others.
 
 
-========== L131 ==========
+========== L137 ==========
 Copyright (c) 2013-2025 The rust-url developers
 
 Permission is hereby granted, free of charge, to any
@@ -8992,7 +9152,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 
-========== L132 ==========
+========== L138 ==========
 Copyright (c) The rust-url developers
 
 Permission is hereby granted, free of charge, to any
@@ -9020,7 +9180,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 
-========== L133 ==========
+========== L139 ==========
 Copyright 2018 MaidSafe.net limited.
 Copyright 2020 messense
 
@@ -9035,7 +9195,7 @@ Redistribution and use in source and binary forms, with or without modification,
 THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 
-========== L134 ==========
+========== L140 ==========
 Copyright 2018 MaidSafe.net limited.
 Copyright 2020 messense
 
@@ -9046,7 +9206,7 @@ The above copyright notice and this permission notice shall be included in all c
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 
-========== L135 ==========
+========== L141 ==========
 Copyright (c) 2016--2017
 
 Permission is hereby granted, free of charge, to any
@@ -9074,7 +9234,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 
-========== L136 ==========
+========== L142 ==========
 Copyright (c) 2022 The RustCrypto Project Developers
 Copyright (c) 2022 Artyom Pavlov
 
@@ -9103,7 +9263,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 
-========== L137 ==========
+========== L143 ==========
                                  Apache License
                            Version 2.0, January 2004
                         http://www.apache.org/licenses/
@@ -9307,7 +9467,7 @@ DEALINGS IN THE SOFTWARE.
    limitations under the License.
 
 
-========== L138 ==========
+========== L144 ==========
 Copyright 2017 Juniper Networks, Inc.
 
 Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
@@ -9317,7 +9477,28 @@ The above copyright notice and this permission notice shall be included in all c
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 
-========== L139 ==========
+========== L145 ==========
+Copyright (c) 2017 Pyfisch
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+========== L146 ==========
                               Apache License
                         Version 2.0, January 2004
                      http://www.apache.org/licenses/
@@ -9521,7 +9702,7 @@ See the License for the specific language governing permissions and
 limitations under the License.
 
 
-========== L140 ==========
+========== L147 ==========
 Copyright (c) 2016 keyring Developers
 
 Permission is hereby granted, free of charge, to any
@@ -9549,7 +9730,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 
-========== L141 ==========
+========== L148 ==========
 Copyright (c) The Rust Project Developers
 
 Permission is hereby granted, free of charge, to any
@@ -9577,7 +9758,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 
-========== L142 ==========
+========== L149 ==========
 Copyright © 2015, Simonas Kazlauskas
 
 Permission to use, copy, modify, and/or distribute this software for any purpose with or without
@@ -9592,7 +9773,7 @@ NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE US
 THIS SOFTWARE.
 
 
-========== L143 ==========
+========== L150 ==========
 rust-lang/libm as a whole is available for use under the MIT license:
 
 ------------------------------------------------------------------------------
@@ -9853,7 +10034,7 @@ have been licensed under extremely permissive terms.
 Copyright notices are retained in src/* files where relevant.
 
 
-========== L144 ==========
+========== L151 ==========
 Copyright (c) 2019 Lyndon Brown
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -9875,7 +10056,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 
-========== L145 ==========
+========== L152 ==========
 Short version for non-lawyers:
 
 `linux-raw-sys` is triple-licensed under Apache 2.0 with the LLVM Exception,
@@ -9907,7 +10088,7 @@ is licensed under:
 at your option.
 
 
-========== L146 ==========
+========== L153 ==========
 
                                  Apache License
                            Version 2.0, January 2004
@@ -10130,7 +10311,7 @@ Software.
 
 
 
-========== L147 ==========
+========== L154 ==========
 Copyright (c) 2020 Project Developers
 
 Permission is hereby granted, free of charge, to any
@@ -10158,7 +10339,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 
-========== L148 ==========
+========== L155 ==========
 Copyright (c) 2016 The Rust Project Developers
 
 Permission is hereby granted, free of charge, to any
@@ -10186,7 +10367,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 
-========== L149 ==========
+========== L156 ==========
 Copyright (c) 2024 The lru-slab Developers
 
 Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
@@ -10196,7 +10377,7 @@ The above copyright notice and this permission notice shall be included in all c
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 
-========== L150 ==========
+========== L157 ==========
 Copyright (c) 2024 The lru-slab Developers
 
 This software is provided 'as-is', without any express or implied warranty. In
@@ -10218,7 +10399,7 @@ the following restrictions:
 3. This notice may not be removed or altered from any source distribution.
 
 
-========== L151 ==========
+========== L158 ==========
 Copyright (c) 2006-2009 Graydon Hoare
 Copyright (c) 2009-2013 Mozilla Foundation
 Copyright (c) 2016 Artyom Pavlov
@@ -10248,7 +10429,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 
-========== L152 ==========
+========== L159 ==========
                               Apache License
                         Version 2.0, January 2004
                      http://www.apache.org/licenses/
@@ -10452,7 +10633,7 @@ See the License for the specific language governing permissions and
 limitations under the License.
 
 
-========== L153 ==========
+========== L160 ==========
 Copyright (c) 2020 Yevhenii Reizner
 Copyright (c) 2015 Dan Burkert
 
@@ -10481,7 +10662,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 
-========== L154 ==========
+========== L161 ==========
 Copyright (c) 2017 Gilad Naaman
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -10502,7 +10683,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-========== L155 ==========
+========== L162 ==========
 MIT License
 
 Copyright 2013-2014 RAD Game Tools and Valve Software
@@ -10530,7 +10711,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 
-========== L156 ==========
+========== L163 ==========
 MIT License
 
 Copyright 2013-2014 RAD Game Tools and Valve Software
@@ -10557,7 +10738,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 
-========== L157 ==========
+========== L164 ==========
 Copyright 2013-2014 RAD Game Tools and Valve Software
 Copyright 2010-2014 Rich Geldreich and Tenacious Software LLC
 Copyright (c) 2020 Frommi
@@ -10574,7 +10755,7 @@ Permission is granted to anyone to use this software for any purpose, including 
 3. This notice may not be removed or altered from any source distribution.
 
 
-========== L158 ==========
+========== L165 ==========
 Copyright (c) 2014 Carl Lerche and other MIO contributors
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -10596,7 +10777,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 
-========== L159 ==========
+========== L166 ==========
                                  Apache License
                            Version 2.0, January 2004
                         http://www.apache.org/licenses/
@@ -10800,7 +10981,7 @@ THE SOFTWARE.
    limitations under the License.
 
 
-========== L160 ==========
+========== L167 ==========
 Copyright (c) Radzivon Bartoshyk. All rights reserved.
 
 Redistribution and use in source and binary forms, with or without modification,
@@ -10828,7 +11009,7 @@ CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
 OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
-========== L161 ==========
+========== L168 ==========
 Copyright Mozilla Foundation
 
 Licensed under the Apache License (Version 2.0), or the MIT license,
@@ -10846,7 +11027,7 @@ See the Licenses for the specific language governing permissions and
 limitations under the Licenses.
 
 
-========== L162 ==========
+========== L169 ==========
 The MIT License (MIT)
 
 Copyright (c) 2015 Carl Lerche + nix-rust Authors
@@ -10870,7 +11051,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 
-========== L163 ==========
+========== L170 ==========
 Copyright 2018 Parity Technologies (UK) Ltd.
 
 Permission is hereby granted, free of charge, to any person obtaining a copy of
@@ -10891,7 +11072,7 @@ WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
 CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 
-========== L164 ==========
+========== L171 ==========
 Copyright (c) 2018-2024 The RustCrypto Project Developers
 
 Permission is hereby granted, free of charge, to any
@@ -10919,7 +11100,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 
-========== L165 ==========
+========== L172 ==========
 ===============================================================================
 
 Copyright 2014-2020 The Rust Project Developers
@@ -10931,7 +11112,7 @@ option. All files in the project carrying such notice may not be
 copied, modified, or distributed except according to those terms.
 
 
-========== L166 ==========
+========== L173 ==========
 Copyright (c) 2021 The RustCrypto Project Developers
 
 Permission is hereby granted, free of charge, to any
@@ -10959,7 +11140,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 
-========== L167 ==========
+========== L174 ==========
 Copyright (c) 2021-2023 The RustCrypto Project Developers
 
 Permission is hereby granted, free of charge, to any
@@ -10987,7 +11168,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 
-========== L168 ==========
+========== L175 ==========
 Copyright (c) 2015 nwin
 
 Permission is hereby granted, free of charge, to any
@@ -11015,7 +11196,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 
-========== L169 ==========
+========== L176 ==========
 Copyright (c) 2020-2021 Joshua Barretto
 
 Permission is hereby granted, free of charge, to any
@@ -11043,7 +11224,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 
-========== L170 ==========
+========== L177 ==========
 Copyright (c) 2015-2019 RustCrypto Developers
 
 Permission is hereby granted, free of charge, to any
@@ -11071,7 +11252,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 
-========== L171 ==========
+========== L178 ==========
 Copyright (c) 2019-2023 RustCrypto Developers
 
 Permission is hereby granted, free of charge, to any
@@ -11099,7 +11280,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 
-========== L172 ==========
+========== L179 ==========
                               Apache License
                         Version 2.0, January 2004
                      http://www.apache.org/licenses/
@@ -11303,7 +11484,7 @@ See the License for the specific language governing permissions and
 limitations under the License.
 
 
-========== L173 ==========
+========== L180 ==========
 Copyright (c) 2019 The CryptoCorrosion Contributors
 
 Permission is hereby granted, free of charge, to any
@@ -11331,7 +11512,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 
-========== L174 ==========
+========== L181 ==========
 Copyright (c) 2014 Huon Wilson
 
 Permission is hereby granted, free of charge, to any
@@ -11358,7 +11539,7 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
 IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
-========== L175 ==========
+========== L182 ==========
 Copyright (c) 2016 kennytm
 
 Permission is hereby granted, free of charge, to any person obtaining a copy of
@@ -11380,7 +11561,7 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 
 
-========== L176 ==========
+========== L183 ==========
 Copyright (c) 2015 The quick-error Developers
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -11402,7 +11583,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 
-========== L177 ==========
+========== L184 ==========
 The MIT License (MIT)
 
 Copyright (c) 2016 Johann Tuffe
@@ -11428,7 +11609,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 
-========== L178 ==========
+========== L185 ==========
 Copyright (c) 2018 The quinn Developers
 
 Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
@@ -11438,7 +11619,7 @@ The above copyright notice and this permission notice shall be included in all c
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 
-========== L179 ==========
+========== L186 ==========
 Copyrights in the Rand project are retained by their contributors. No
 copyright assignment is required to contribute to the Rand project.
 
@@ -11453,7 +11634,7 @@ The Rand project includes code from the Rust project
 published under these same licenses.
 
 
-========== L180 ==========
+========== L187 ==========
                               Apache License
                         Version 2.0, January 2004
                      https://www.apache.org/licenses/
@@ -11632,7 +11813,7 @@ TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
 END OF TERMS AND CONDITIONS
 
 
-========== L181 ==========
+========== L188 ==========
 Copyright 2018 Developers of the Rand project
 Copyright (c) 2014 The Rust Project Developers
 
@@ -11661,7 +11842,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 
-========== L182 ==========
+========== L189 ==========
 Copyrights in the Rand project are retained by their contributors. No
 copyright assignment is required to contribute to the Rand project.
 
@@ -11676,7 +11857,7 @@ The Rand project includes code from the Rust project
 published under these same licenses.
 
 
-========== L183 ==========
+========== L190 ==========
 Copyrights in the Rand project are retained by their contributors. No
 copyright assignment is required to contribute to the Rand project.
 
@@ -11688,7 +11869,7 @@ licensed under the Apache License, Version 2.0 <LICENSE-APACHE> or
 <LICENSE-MIT> or <http://opensource.org/licenses/MIT>, at your option.
 
 
-========== L184 ==========
+========== L191 ==========
                               Apache License
                         Version 2.0, January 2004
                      https://www.apache.org/licenses/
@@ -11878,7 +12059,7 @@ APPENDIX: How to apply the Apache License to your work.
    identification within third-party archives.
 
 
-========== L185 ==========
+========== L192 ==========
 Copyright (c) 2018-2026 The Rand Project Developers
 
 Permission is hereby granted, free of charge, to any
@@ -11906,7 +12087,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 
-========== L186 ==========
+========== L193 ==========
 Copyright (c) 2014-2017 Melissa O'Neill and PCG Project contributors
 Copyright 2018 Developers of the Rand project
 
@@ -11935,7 +12116,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 
-========== L187 ==========
+========== L194 ==========
 MIT License
 
 Copyright (c) 2019 Osspial
@@ -11959,7 +12140,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 
-========== L188 ==========
+========== L195 ==========
 Copyright (c) 2020 Osspial
 
 This software is provided 'as-is', without any express or implied warranty. In no event will the authors be held liable for any damages arising from the use of this software.
@@ -11973,7 +12154,7 @@ Permission is granted to anyone to use this software for any purpose, including 
 3. This notice may not be removed or altered from any source distribution.
 
 
-========== L189 ==========
+========== L196 ==========
 Copyright (c) 2022 Eyal Kalderon
 
 Permission is hereby granted, free of charge, to any
@@ -12001,7 +12182,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 
-========== L190 ==========
+========== L197 ==========
                               Apache License
                         Version 2.0, January 2004
                      http://www.apache.org/licenses/
@@ -12205,7 +12386,7 @@ See the License for the specific language governing permissions and
 limitations under the License.
 
 
-========== L191 ==========
+========== L198 ==========
 Copyright (c) 2016-2025 Sean McArthur
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -12228,7 +12409,7 @@ THE SOFTWARE.
 
 
 
-========== L192 ==========
+========== L199 ==========
 MIT License
 
 Copyright (c) 2022 Bartłomiej Maryńczak
@@ -12252,7 +12433,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 
-========== L193 ==========
+========== L200 ==========
 *ring* uses an "ISC" license, like BoringSSL used to use, for new code
 files. See LICENSE-other-bits for the text of that license.
 
@@ -12264,7 +12445,7 @@ See src/polyfill/once_cell/LICENSE-APACHE and src/polyfill/once_cell/LICENSE-MIT
 for the license to code that was sourced from the once_cell project.
 
 
-========== L194 ==========
+========== L201 ==========
 
                                  Apache License
                            Version 2.0, January 2004
@@ -12539,7 +12720,7 @@ THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 
-========== L195 ==========
+========== L202 ==========
 Copyright 2015-2025 Brian Smith.
 
 Permission to use, copy, modify, and/or distribute this software for any
@@ -12555,7 +12736,7 @@ OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN
 CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 
 
-========== L196 ==========
+========== L203 ==========
 Permission is hereby granted, free of charge, to any
 person obtaining a copy of this software and associated
 documentation files (the "Software"), to deal in the
@@ -12580,7 +12761,7 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
 IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
-========== L197 ==========
+========== L204 ==========
                               Apache License
                         Version 2.0, January 2004
                      http://www.apache.org/licenses/
@@ -12758,7 +12939,7 @@ TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
 
 END OF TERMS AND CONDITIONS
 
-========== L198 ==========
+========== L205 ==========
                                  Apache License
                            Version 2.0, January 2004
                         http://www.apache.org/licenses/
@@ -12963,7 +13144,7 @@ END OF TERMS AND CONDITIONS
 
 
 
-========== L199 ==========
+========== L206 ==========
 Copyright (c) 2015 The RustFFT Developers
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -12985,7 +13166,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 
-========== L200 ==========
+========== L207 ==========
 Short version for non-lawyers:
 
 `rustix` is triple-licensed under Apache 2.0 with the LLVM Exception,
@@ -13017,7 +13198,7 @@ is licensed under:
 at your option.
 
 
-========== L201 ==========
+========== L208 ==========
 Rustls is distributed under the following three licenses:
 
 - Apache License version 2.0.
@@ -13030,7 +13211,7 @@ of these licenses, at your option.
 
 
 
-========== L202 ==========
+========== L209 ==========
                               Apache License
                         Version 2.0, January 2004
                      http://www.apache.org/licenses/
@@ -13234,7 +13415,7 @@ See the License for the specific language governing permissions and
 limitations under the License.
 
 
-========== L203 ==========
+========== L210 ==========
 Copyright (c) 2023 Dirkjan Ochtman <dirkjan@ochtman.nl>
 
 Permission is hereby granted, free of charge, to any
@@ -13262,7 +13443,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 
-========== L204 ==========
+========== L211 ==========
 Except as otherwise noted, this project is licensed under the following
 (ISC-style) terms:
 
@@ -13284,7 +13465,7 @@ The files under third-party/chromium are licensed as described in
 third-party/chromium/LICENSE.
 
 
-========== L205 ==========
+========== L212 ==========
 Copyright (c) 2015 steffengy
 Portions of `src/link.rs` copyright (c) Microsoft Corporation.
 
@@ -13295,7 +13476,7 @@ The above copyright notice and this permission notice shall be included in all c
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 
-========== L206 ==========
+========== L213 ==========
 Copyright (c) 2016-2019 Ulrik Sverdrup "bluss" and scopeguard developers
 
 Permission is hereby granted, free of charge, to any
@@ -13323,7 +13504,30 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 
-========== L207 ==========
+========== L214 ==========
+The MIT License (MIT)
+
+Copyright (c) 2015 Steven Fackler
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of
+this software and associated documentation files (the "Software"), to deal in
+the Software without restriction, including without limitation the rights to
+use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of
+the Software, and to permit persons to whom the Software is furnished to do so,
+subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS
+FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR
+COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
+IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+
+========== L215 ==========
 Copyright (c) 2016 Anthony Ramine
 
 Permission is hereby granted, free of charge, to any
@@ -13351,7 +13555,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 
-========== L208 ==========
+========== L216 ==========
 Copyright 2015 Nicholas Allegra (comex).
 
 Licensed under the Apache License, Version 2.0 (the "License");
@@ -13367,7 +13571,7 @@ See the License for the specific language governing permissions and
 limitations under the License.
 
 
-========== L209 ==========
+========== L217 ==========
 The MIT License (MIT)
 
 Copyright (c) 2015 Nicholas Allegra (comex).
@@ -13391,7 +13595,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 
-========== L210 ==========
+========== L218 ==========
 Copyright (c) 2017 tokio-jsonrpc developers
 
 Permission is hereby granted, free of charge, to any
@@ -13419,7 +13623,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 
-========== L211 ==========
+========== L219 ==========
 Copyright (c) 2018-2023 RustCrypto Developers
 
 Permission is hereby granted, free of charge, to any
@@ -13447,7 +13651,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 
-========== L212 ==========
+========== L220 ==========
 MIT License
 
 Copyright (c) [2021] [Marvin Countryman]
@@ -13471,7 +13675,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 
-========== L213 ==========
+========== L221 ==========
 
                                  Apache License
                            Version 2.0, January 2004
@@ -13650,7 +13854,7 @@ SOFTWARE.
 
    END OF TERMS AND CONDITIONS
 
-========== L214 ==========
+========== L222 ==========
 MIT License
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -13671,7 +13875,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-========== L215 ==========
+========== L223 ==========
 Copyright (c) 2019 Carl Lerche
 
 Permission is hereby granted, free of charge, to any
@@ -13699,7 +13903,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 
-========== L216 ==========
+========== L224 ==========
 Copyright (c) 2018 The Servo Project Developers
 
 Permission is hereby granted, free of charge, to any
@@ -13727,7 +13931,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 
-========== L217 ==========
+========== L225 ==========
 Copyright (c) 2018 Victor Berger
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -13748,7 +13952,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
-========== L218 ==========
+========== L226 ==========
 Copyright (c) 2018 Lucas Timmins & Victor Berger
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -13770,7 +13974,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 
-========== L219 ==========
+========== L227 ==========
                               Apache License
                         Version 2.0, January 2004
                      https://www.apache.org/licenses/
@@ -13950,7 +14154,7 @@ END OF TERMS AND CONDITIONS
 
 
 
-========== L220 ==========
+========== L228 ==========
 MIT License
 
 Copyright (c) 2021 Jake McGinty
@@ -13974,7 +14178,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 
-========== L221 ==========
+========== L229 ==========
 The MIT License (MIT)
 
 Copyright (c) 2014 Mathijs van de Nes
@@ -13997,7 +14201,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-========== L222 ==========
+========== L230 ==========
 Copyright (c) 2017 Robert Grosse
 
 Permission is hereby granted, free of charge, to any
@@ -14024,7 +14228,7 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
 IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
-========== L223 ==========
+========== L231 ==========
 MIT License
 
 Copyright (c) 2017 Nikolai Vazquez
@@ -14048,7 +14252,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 
-========== L224 ==========
+========== L232 ==========
 MIT License
 
 Copyright (c) 2019 Peter Glotfelty
@@ -14072,7 +14276,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 
-========== L225 ==========
+========== L233 ==========
 Copyright (c) 2016-2017 Isis Agora Lovecruft, Henry de Valence. All rights reserved.
 Copyright (c) 2016-2024 Isis Agora Lovecruft. All rights reserved.
 
@@ -14104,7 +14308,7 @@ NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 
-========== L226 ==========
+========== L234 ==========
 Copyright 2016 Nika Layzell
 
 Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
@@ -14114,35 +14318,7 @@ The above copyright notice and this permission notice shall be included in all c
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 
-========== L227 ==========
-Copyright (c) 2015 Steven Allen
-
-Permission is hereby granted, free of charge, to any
-person obtaining a copy of this software and associated
-documentation files (the "Software"), to deal in the
-Software without restriction, including without
-limitation the rights to use, copy, modify, merge,
-publish, distribute, sublicense, and/or sell copies of
-the Software, and to permit persons to whom the Software
-is furnished to do so, subject to the following
-conditions:
-
-The above copyright notice and this permission notice
-shall be included in all copies or substantial portions
-of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF
-ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED
-TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
-PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT
-SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
-CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
-OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
-IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
-DEALINGS IN THE SOFTWARE.
-
-
-========== L228 ==========
+========== L235 ==========
 MIT License
 
 Copyright (c) 2018 PistonDevelopers
@@ -14166,7 +14342,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 
-========== L229 ==========
+========== L236 ==========
 Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
 
 The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
@@ -14174,7 +14350,7 @@ The above copyright notice and this permission notice shall be included in all c
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 
-========== L230 ==========
+========== L237 ==========
 MIT License
 
 Copyright (c) Tokio Contributors
@@ -14198,7 +14374,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 
-========== L231 ==========
+========== L238 ==========
                               Apache License
                         Version 2.0, January 2004
                      http://www.apache.org/licenses/
@@ -14402,7 +14578,7 @@ See the License for the specific language governing permissions and
 limitations under the License.
 
 
-========== L232 ==========
+========== L239 ==========
 Copyright (c) 2017 quininer kel
 
 Permission is hereby granted, free of charge, to any
@@ -14430,7 +14606,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 
-========== L233 ==========
+========== L240 ==========
                                  Apache License
                            Version 2.0, January 2004
                         http://www.apache.org/licenses/
@@ -14635,7 +14811,7 @@ DEALINGS IN THE SOFTWARE.
 
 
 
-========== L234 ==========
+========== L241 ==========
 Copyright (c) Individual contributors
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -14657,7 +14833,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 
-========== L235 ==========
+========== L242 ==========
 Copyright (c) 2019 Tower Contributors
 
 Permission is hereby granted, free of charge, to any
@@ -14685,7 +14861,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 
-========== L236 ==========
+========== L243 ==========
 Copyright (c) 2019-2021 Tower Contributors
 
 Permission is hereby granted, free of charge, to any
@@ -14713,7 +14889,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 
-========== L237 ==========
+========== L244 ==========
 Copyright (c) 2019 Tokio Contributors
 
 Permission is hereby granted, free of charge, to any
@@ -14741,7 +14917,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 
-========== L238 ==========
+========== L245 ==========
                               Apache License
                         Version 2.0, January 2004
                      http://www.apache.org/licenses/
@@ -14945,7 +15121,7 @@ See the License for the specific language governing permissions and
 limitations under the License.
 
 
-========== L239 ==========
+========== L246 ==========
 Copyright (c) 2022 The transpose Developers
 
 Permission is hereby granted, free of charge, to any
@@ -14973,7 +15149,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 
-========== L240 ==========
+========== L247 ==========
 Copyright (c) 2018-2023 Sean McArthur
 Copyright (c) 2016 Alex Crichton
 
@@ -14997,7 +15173,7 @@ THE SOFTWARE.
 
 
 
-========== L241 ==========
+========== L248 ==========
 Copyright (c) 2018 Yevhenii Reizner
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -15020,7 +15196,7 @@ THE SOFTWARE.
 
 
 
-========== L242 ==========
+========== L249 ==========
 Copyright (c) 2017 Alexey Galakhov
 Copyright (c) 2016 Jason Housley
 
@@ -15043,7 +15219,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 
-========== L243 ==========
+========== L250 ==========
                               Apache License
                         Version 2.0, January 2004
                      http://www.apache.org/licenses/
@@ -15450,7 +15626,7 @@ limitations under the License.
    See the License for the specific language governing permissions and
    limitations under the License.
 
-========== L244 ==========
+========== L251 ==========
 Copyright (c) 2022 Jacob Brown
 
 Permission is hereby granted, free of charge, to any
@@ -15531,10 +15707,10 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
 IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
-========== L245 ==========
+========== L252 ==========
 MIT OR Apache-2.0
 
-========== L246 ==========
+========== L253 ==========
                               Apache License
                         Version 2.0, January 2004
                      http://www.apache.org/licenses/
@@ -15737,7 +15913,7 @@ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the License for the specific language governing permissions and
 limitations under the License.
 
-========== L247 ==========
+========== L254 ==========
 The MIT License (MIT)
 
 Copyright (c) 2014 Paho Lurie-Gregg
@@ -15761,31 +15937,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 
-========== L248 ==========
-    MIT License
-
-    Copyright (c) Microsoft Corporation. All rights reserved.
-
-    Permission is hereby granted, free of charge, to any person obtaining a copy
-    of this software and associated documentation files (the "Software"), to deal
-    in the Software without restriction, including without limitation the rights
-    to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-    copies of the Software, and to permit persons to whom the Software is
-    furnished to do so, subject to the following conditions:
-
-    The above copyright notice and this permission notice shall be included in all
-    copies or substantial portions of the Software.
-
-    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-    AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-    OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-    SOFTWARE
-
-
-========== L249 ==========
+========== L255 ==========
 UNICODE LICENSE V3
 
 COPYRIGHT AND PERMISSION NOTICE
@@ -15827,7 +15979,7 @@ dealings in these Data Files or Software without prior written
 authorization of the copyright holder.
 
 
-========== L250 ==========
+========== L256 ==========
 Licensed under the Apache License, Version 2.0
 <LICENSE-APACHE or
 http://www.apache.org/licenses/LICENSE-2.0> or the MIT
@@ -15837,7 +15989,7 @@ notice may not be copied, modified, or distributed except
 according to those terms.
 
 
-========== L251 ==========
+========== L257 ==========
 Copyright (c) 2019-2020 RustCrypto Developers
 
 Permission is hereby granted, free of charge, to any
@@ -15865,7 +16017,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 
-========== L252 ==========
+========== L258 ==========
 // Copyright 2015-2016 Brian Smith.
 //
 // Permission to use, copy, modify, and/or distribute this software for any
@@ -15881,7 +16033,7 @@ DEALINGS IN THE SOFTWARE.
 // OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 
 
-========== L253 ==========
+========== L259 ==========
 © 2016 Bertram Truong
 © 2021 Kornel Lesiński
 
@@ -15904,7 +16056,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 
-========== L254 ==========
+========== L260 ==========
 Copyright Mozilla Foundation
 
 Licensed under the Apache License (Version 2.0), or the MIT license,
@@ -15927,7 +16079,7 @@ Test code is dedicated to the Public Domain when so designated (see
 the individual files for PD/CC0-dedicated sections).
 
 
-========== L255 ==========
+========== L261 ==========
 Copyright Mozilla Foundation
 
 Licensed under the Apache License (Version 2.0), or the MIT license,
@@ -15972,7 +16124,7 @@ licensed under the Apache License, Version 2.0 <LICENSE-APACHE> or
 <LICENSE-MIT> or <http://opensource.org/licenses/MIT>, at your option.
 
 
-========== L256 ==========
+========== L262 ==========
 Copyright (c) 2014 The Rust Project Developers
 Copyright (c) 2018 Ashley Mannix, Christopher Armstrong, Dylan DPC, Hunar Roop Kahlon
 
@@ -16001,7 +16153,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 
-========== L257 ==========
+========== L263 ==========
 The MIT License (MIT)
 Copyright (c) 2017-2018 Sergio Benitez
 
@@ -16023,7 +16175,7 @@ IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
 CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 
-========== L258 ==========
+========== L264 ==========
 Copyright (c) 2018-2019 Sean McArthur
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -16046,7 +16198,7 @@ THE SOFTWARE.
 
 
 
-========== L259 ==========
+========== L265 ==========
 Copyright (c) 2015 Elinor Berger
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -16068,7 +16220,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 
-========== L260 ==========
+========== L266 ==========
                                  Apache License
                            Version 2.0, January 2004
                         http://www.apache.org/licenses/
@@ -16272,7 +16424,7 @@ THE SOFTWARE.
    limitations under the License.
 
 
-========== L261 ==========
+========== L267 ==========
 MIT License
 
 Copyright (c) 2023 dAxpeDDa
@@ -16296,7 +16448,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 
-========== L262 ==========
+========== L268 ==========
                               Apache License
                         Version 2.0, January 2004
                      http://www.apache.org/licenses/
@@ -16489,7 +16641,7 @@ See the License for the specific language governing permissions and
 limitations under the License.
 
 
-========== L263 ==========
+========== L269 ==========
 The MIT License (MIT)
 
 Copyright (c) 2015-2022 Amod Malviya
@@ -16519,7 +16671,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 
-========== L264 ==========
+========== L270 ==========
 The MIT License (MIT)
 
 Copyright (c) HeroicKatora 2020
@@ -16544,7 +16696,7 @@ SOFTWARE.
 
 
 
-========== L265 ==========
+========== L271 ==========
 MIT License
 
 Copyright (c) 2021 The gfx-rs developers
@@ -16568,13 +16720,13 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 
-========== L266 ==========
+========== L272 ==========
 ../LICENSE.APACHE
 
-========== L267 ==========
+========== L273 ==========
 ../LICENSE.MIT
 
-========== L268 ==========
+========== L274 ==========
                                  Apache License
                            Version 2.0, January 2004
                         http://www.apache.org/licenses/
@@ -16778,7 +16930,7 @@ SOFTWARE.
    limitations under the License.
 
 
-========== L269 ==========
+========== L275 ==========
 Copyright (c) 2015-2018 The winapi-rs Developers
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -16800,7 +16952,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 
-========== L270 ==========
+========== L276 ==========
 The MIT License (MIT)
 
 Copyright (c) 2017 Andrew Gallant
@@ -16824,7 +16976,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 
-========== L271 ==========
+========== L277 ==========
                                  Apache License
                            Version 2.0, January 2004
                         http://www.apache.org/licenses/
@@ -17028,7 +17180,7 @@ THE SOFTWARE.
    limitations under the License.
 
 
-========== L272 ==========
+========== L278 ==========
     MIT License
 
     Copyright (c) Microsoft Corporation.
@@ -17052,7 +17204,7 @@ THE SOFTWARE.
     SOFTWARE
 
 
-========== L273 ==========
+========== L279 ==========
 Permission is hereby granted, free of charge, to any person obtaining
 a copy of this software and associated documentation files (the
 "Software"), to deal in the Software without restriction, including
@@ -17073,7 +17225,7 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
 WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 
-========== L274 ==========
+========== L280 ==========
 Copyright 2019 x11rb Contributers
 
 Permission is hereby granted, free of charge, to any
@@ -17101,7 +17253,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 
-========== L275 ==========
+========== L281 ==========
 MIT License
 
 Copyright (c) 2020 Samuele Esposito
@@ -17125,7 +17277,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 
-========== L276 ==========
+========== L282 ==========
 The MIT License (MIT)
 
 Copyright (c) 2023 Kirill Chibisov
@@ -17149,7 +17301,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 
-========== L277 ==========
+========== L283 ==========
 
                                  Apache License
                            Version 2.0, January 2004
@@ -17354,7 +17506,7 @@ SOFTWARE.
    limitations under the License.
 
 
-========== L278 ==========
+========== L284 ==========
 Copyright (c) 2022-2023 John Nunley
 
 Permission is hereby granted, free of charge, to any person obtaining a copy of
@@ -17376,7 +17528,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 
-========== L279 ==========
+========== L285 ==========
 Copyright (c) 2022-2023 John Nunley
 
 This software is provided 'as-is', without any express or implied warranty. In no event will the authors be held liable for any damages arising from the use of this software.
@@ -17390,7 +17542,7 @@ Permission is granted to anyone to use this software for any purpose, including 
 3. This notice may not be removed or altered from any source distribution.
 
 
-========== L280 ==========
+========== L286 ==========
 The MIT License (MIT)
 
 Copyright (c) 2014 Vladimir Matveev
@@ -17414,7 +17566,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 
-========== L281 ==========
+========== L287 ==========
 Copyright (c) 2024 Zeeshan Ali Khan & zbus contributors
 
 Permission is hereby granted, free of charge, to any
@@ -17442,7 +17594,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 
-========== L282 ==========
+========== L288 ==========
 Copyright (c) 2026 Zeeshan Ali Khan & zcheapstr contributors
 
 Permission is hereby granted, free of charge, to any
@@ -17470,7 +17622,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 
-========== L283 ==========
+========== L289 ==========
                                  Apache License
                            Version 2.0, January 2004
                         http://www.apache.org/licenses/
@@ -17675,7 +17827,7 @@ DEALINGS IN THE SOFTWARE.
 
 
 
-========== L284 ==========
+========== L290 ==========
 Copyright 2019 The Fuchsia Authors.
 
 Redistribution and use in source and binary forms, with or without
@@ -17702,7 +17854,7 @@ THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 
-========== L285 ==========
+========== L291 ==========
 Copyright 2023 The Fuchsia Authors
 
 Permission is hereby granted, free of charge, to any
@@ -17731,7 +17883,7 @@ DEALINGS IN THE SOFTWARE.
 
 
 
-========== L286 ==========
+========== L292 ==========
 Copyright (c) 2018-2026 The RustCrypto Project Developers
 
 Permission is hereby granted, free of charge, to any
@@ -17759,7 +17911,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 
-========== L287 ==========
+========== L293 ==========
 (C) 2024 Trifecta Tech Foundation
 
 This software is provided 'as-is', without any express or implied
@@ -17781,7 +17933,7 @@ freely, subject to the following restrictions:
 3. This notice may not be removed or altered from any source distribution.
 
 
-========== L288 ==========
+========== L294 ==========
 MIT License
 
 Copyright (c) zune-image developers
@@ -17805,7 +17957,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 
-========== L289 ==========
+========== L295 ==========
 zlib License
 
 (C) zune-image developers

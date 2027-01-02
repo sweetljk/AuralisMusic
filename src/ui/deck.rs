@@ -572,7 +572,15 @@ impl Desktop {
             }
         }
         let local = center(cx, pb.bottom() + 28., 195., 32.);
-        let hit = c.hint("import-idle", local, "Ctrl+O");
+        let hit = c.hint(
+            "import-idle",
+            local,
+            if cfg!(target_os = "macos") {
+                "Cmd+O"
+            } else {
+                "Ctrl+O"
+            },
+        );
         c.mid(
             if self.core.importing {
                 c.t("正在导入…", "Importing...")

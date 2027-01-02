@@ -33,6 +33,8 @@ pub fn install(ctx: &Context) {
         .clone();
     #[cfg(target_os = "linux")]
     crate::linux::fonts(&mut fonts);
+    #[cfg(target_os = "macos")]
+    crate::macos::fonts(&mut fonts);
     #[cfg(windows)]
     {
         let root = std::path::PathBuf::from(
@@ -79,7 +81,7 @@ pub fn install(ctx: &Context) {
             "jp",
             "kr",
             "symbols",
-            #[cfg(target_os = "linux")]
+            #[cfg(unix)]
             "han-fallback",
         ] {
             if fonts.font_data.contains_key(fallback) && !names.iter().any(|k| k == fallback) {

@@ -7,7 +7,7 @@ fn directory_link(meta: &std::fs::Metadata) -> bool {
     {
         meta.file_attributes() & 0x400 != 0
     }
-    #[cfg(target_os = "linux")]
+    #[cfg(unix)]
     {
         meta.is_symlink()
     }

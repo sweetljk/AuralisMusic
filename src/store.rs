@@ -1,5 +1,5 @@
-//! Per-user data and atomic saves. Login sessions use Windows DPAPI or the
-//! Linux desktop's Secret Service. No login tokens go into library.json.
+//! Per-user data and atomic saves. Login sessions use Windows DPAPI,
+//! macOS Keychain or Linux Secret Service. Tokens stay out of library.json.
 use crate::model::*;
 use anyhow::{bail, Context, Result};
 use serde::{de::DeserializeOwned, Serialize};
@@ -27,13 +27,13 @@ impl Store {
     pub fn open(profile: Option<PathBuf>) -> Result<Self> {
         let root = match profile {
             Some(path) => std::path::absolute(path)?,
-            #[cfg(target_os = "linux")]
-            None => linux::data_dir()?,
+            #[cfg(unix)]
+            None => unix::data_dir()?,
             #[cfg(windows)]
             None => PathBuf::from(std::env::var_os("LOCALAPPDATA").context("找不到用户数据目录")?)
                 .join(crate::APP_NAME),
         };
-        #[cfg(target_os = "linux")]
+        #[cfg(unix)]
         {
             use std::os::unix::fs::DirBuilderExt;
             fs::DirBuilder::new()
@@ -68,8 +68,8 @@ impl Store {
     }
 }
 
-#[cfg(target_os = "linux")]
-mod linux;
+#[cfg(unix)]
+mod unix;
 #[cfg(windows)]
 impl Store {
     pub(crate) fn secret(&self, s: Source) -> PathBuf {
@@ -148,7 +148,7 @@ fn protect(bytes: &mut [u8], write: bool) -> Result<Vec<u8>> {
 pub fn replace(path: &Path, bytes: &[u8]) -> Result<()> {
     let tmp = path.with_extension(format!("{:016x}.tmp", rand::random::<u64>()));
     let mut opts = fs::OpenOptions::new();
-    #[cfg(target_os = "linux")]
+    #[cfg(unix)]
     {
         use std::os::unix::fs::OpenOptionsExt;
         opts.mode(0o600);
@@ -187,7 +187,7 @@ fn commit_file(tmp: &Path, path: &Path) -> Result<()> {
     }
     Ok(())
 }
-#[cfg(target_os = "linux")]
+#[cfg(unix)]
 fn commit_file(tmp: &Path, path: &Path) -> Result<()> {
     fs::rename(tmp, path)?;
     Ok(())

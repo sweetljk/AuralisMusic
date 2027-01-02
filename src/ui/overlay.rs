@@ -4,9 +4,12 @@ use super::*;
 mod cockpit;
 mod glass;
 #[cfg_attr(target_os = "linux", path = "overlay/linux.rs")]
+#[cfg_attr(target_os = "macos", path = "overlay/macos.rs")]
 mod native;
 #[cfg(target_os = "linux")]
 use crate::linux::bounds;
+#[cfg(target_os = "macos")]
+use crate::macos::bounds;
 
 #[derive(Default)]
 pub struct Overlays {
@@ -54,7 +57,7 @@ fn bounds(ctx: &Context) -> Rect {
 fn capture_overlay(child: &Context, file: PathBuf) {
     let callback = eframe::egui_glow::CallbackFn::new(move |info, painter| {
         super::smoke::save_image(&file, &painter.read_screen_rgba(info.screen_size_px));
-        #[cfg(target_os = "linux")]
+        #[cfg(unix)]
         if file.ends_with("cockpit-overlay.png") {
             let _ = std::fs::write(
                 file.with_file_name("cockpit.flags"),
@@ -174,14 +177,16 @@ impl Overlays {
         if p.cockpit.enabled || !self.cockpit.idle() {
             #[cfg(debug_assertions)]
             if self.capture.is_some() {
-                self.cockpit.offscreen = true;
+                self.cockpit.offscreen = !cfg!(target_os = "macos");
             }
             self.cockpit
                 .show(ctx, core, &song, art.as_ref(), &self.composition);
         }
         #[cfg(target_os = "linux")]
         let monitor = crate::linux::monitor(ctx, None);
-        #[cfg(target_os = "linux")]
+        #[cfg(target_os = "macos")]
+        let monitor = crate::macos::monitor(ctx, None);
+        #[cfg(unix)]
         let screen = monitor.size();
         #[cfg(windows)]
         let screen = ctx.input(|i| i.viewport().monitor_size.unwrap_or(vec2(1366., 768.)));
@@ -223,7 +228,7 @@ impl Overlays {
                 1 => pos2(24., screen.y - size.y - 82.),
                 _ => pos2((screen.x - size.x) * 0.5, 18.),
             };
-            #[cfg(target_os = "linux")]
+            #[cfg(unix)]
             let default = default + monitor.min.to_vec2();
             // Store the anchor, not the left edge, so the island stays centred
             // through its expanded and compact layouts.
@@ -239,7 +244,7 @@ impl Overlays {
                 })
                 .unwrap_or(default);
             #[cfg(debug_assertions)]
-            let pos = if self.capture.is_some() {
+            let pos = if self.capture.is_some() && !cfg!(target_os = "macos") {
                 pos2(-2800., -2450. + i as f32 * 200.)
             } else {
                 pos
@@ -283,7 +288,7 @@ impl Overlays {
                         .then_some(state);
                 }
                 close = child.input(|i| i.viewport().close_requested());
-                #[cfg(windows)]
+                #[cfg(any(windows, target_os = "macos"))]
                 if !first && !locked {
                     let rect = child.input(|i| i.viewport().outer_rect);
                     if let Some(b) =
@@ -301,7 +306,7 @@ impl Overlays {
                         c.glass = i != 0 && core.prefs.theme == AppTheme::LiquidGlass;
                         let area = r(0., 0., c.w, c.h);
                         let drag = c.drag(("overlay-drag", i), area);
-                        #[cfg(windows)]
+                        #[cfg(any(windows, target_os = "macos"))]
                         if drag.start && !locked {
                             child.send_viewport_cmd(Cmd::StartDrag)
                         }

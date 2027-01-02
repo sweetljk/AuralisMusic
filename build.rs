@@ -15,7 +15,7 @@ use std::{
 fn build_icons(out: &Path) -> image::ImageResult<()> {
     let source = image::open("assets/logo.png")?;
     // The landscape artwork has transparent side margins. Keep the full wave
-    // at its original aspect ratio when packaging the square Windows icons.
+    // at its original aspect ratio when packaging the square application icons.
     let side = source.width().min(source.height());
     let x = (source.width() - side) / 2;
     let y = (source.height() - side) / 2;
@@ -27,8 +27,16 @@ fn build_icons(out: &Path) -> image::ImageResult<()> {
         *pixel = Rgba([r * a, g * a, b * a, a]);
     }
     let mut frames = Vec::new();
-    // Generate every Windows scale directly from the original transparent PNG.
-    for size in [16, 20, 24, 32, 40, 48, 64, 96, 128, 256] {
+    let apple = env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("macos");
+    let mut icns = b"icns\0\0\0\0".to_vec();
+    // Generate each scale directly from the original transparent PNG.
+    for size in [16u32, 20, 24, 32, 40, 48, 64, 96, 128, 256, 512, 1024] {
+        if !apple && size > 256 {
+            break;
+        }
+        if apple && !size.is_power_of_two() {
+            continue;
+        }
         let scaled = if size == 16 {
             // A half-pixel inset aligns the two outer gaps with pixel centers.
             let inset = side / (2 * size);
@@ -52,12 +60,37 @@ fn build_icons(out: &Path) -> image::ImageResult<()> {
         if size == 256 {
             fs::write(out.join("logo.png"), &png)?;
         }
+        if apple {
+            // PNG-based ICNS representations for both standard and Retina displays.
+            let kinds: &[&[u8; 4]] = match size {
+                16 => &[b"icp4"],
+                32 => &[b"icp5", b"ic11"],
+                64 => &[b"ic12"],
+                128 => &[b"ic07"],
+                256 => &[b"ic08", b"ic13"],
+                512 => &[b"ic09", b"ic14"],
+                1024 => &[b"ic10"],
+                _ => unreachable!(),
+            };
+            for &kind in kinds {
+                icns.extend_from_slice(kind);
+                icns.extend_from_slice(&((png.len() + 8) as u32).to_be_bytes());
+                icns.extend_from_slice(&png);
+            }
+            continue;
+        }
         frames.push(IcoFrame::with_encoded(
             png,
             size,
             size,
             ExtendedColorType::Rgba8,
         )?);
+    }
+    if apple {
+        let len = icns.len() as u32;
+        icns[4..8].copy_from_slice(&len.to_be_bytes());
+        fs::write(out.join("AuralisMusic.icns"), icns)?;
+        return Ok(());
     }
     IcoEncoder::new(fs::File::create(out.join("logo.ico"))?).encode_images(&frames)
 }

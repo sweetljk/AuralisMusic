@@ -4,6 +4,8 @@ use super::*;
 #[cfg(target_os = "linux")]
 use crate::linux::{cursor, monitor};
 use crate::lyrics::{self, Line};
+#[cfg(target_os = "macos")]
+use crate::macos::{cursor, monitor};
 use std::collections::BTreeMap;
 #[cfg(windows)]
 mod lens;
@@ -234,7 +236,12 @@ impl Cockpit {
         let row_h = if settings.translation { 44. } else { 32. };
         let (pos, size, scale) = placement(screen, right, row_h);
         let mouse = if settings.inertia {
-            cursor().map(|p| p / (scale * ctx.pixels_per_point()))
+            let density = if cfg!(target_os = "macos") {
+                ctx.zoom_factor()
+            } else {
+                ctx.pixels_per_point()
+            };
+            cursor().map(|p| p / (scale * density))
         } else {
             None
         };
@@ -487,7 +494,7 @@ impl Cockpit {
         {
             self.lens.as_ref().is_some_and(lens::Lens::active)
         }
-        #[cfg(target_os = "linux")]
+        #[cfg(unix)]
         {
             false
         }

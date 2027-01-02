@@ -1,6 +1,7 @@
 mod browse;
 mod canvas;
 mod deck;
+#[cfg_attr(target_os = "macos", path = "hotkeys_macos.rs")]
 mod hotkeys;
 mod liquid;
 mod overlay;
@@ -319,6 +320,9 @@ impl Desktop {
     }
     fn key_name(key: Key, m: Modifiers) -> String {
         let mut v = String::new();
+        if m.mac_cmd {
+            v.push_str("Cmd+")
+        }
         if m.ctrl {
             v.push_str("Ctrl+")
         }
@@ -437,11 +441,11 @@ impl Desktop {
             if self.core.login.is_some() || ctx.wants_keyboard_input() {
                 continue;
             }
-            if shortcut == "Ctrl+O" && !repeat {
+            if matches!(shortcut.as_str(), "Ctrl+O" | "Cmd+O") && !repeat {
                 self.core.pick(false);
                 continue;
             }
-            if shortcut == "Ctrl+Shift+O" && !repeat {
+            if matches!(shortcut.as_str(), "Ctrl+Shift+O" | "Cmd+Shift+O") && !repeat {
                 self.core.pick(true);
                 continue;
             }
@@ -501,7 +505,7 @@ impl Desktop {
             self.overlay
                 .player_backdrop(self.window.filter(|_| size != [0, 0]), size, radius)
         }
-        #[cfg(target_os = "linux")]
+        #[cfg(unix)]
         {
             self.window.apply(size, radius, _scale)
         }
@@ -513,7 +517,7 @@ impl Desktop {
         if !max {
             self.last_size = Some([all.width() * cv.s, all.height() * cv.s])
         }
-        #[cfg(target_os = "linux")]
+        #[cfg(unix)]
         let rounded = !max && self.window.can_blend();
         #[cfg(windows)]
         let rounded = !max;

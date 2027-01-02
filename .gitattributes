@@ -7,3 +7,5 @@
 *.ttf binary
 *.otf binary
 AppRun text eol=lf
+*.js text eol=lf
+*.plist text eol=lf

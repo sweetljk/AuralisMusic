@@ -455,16 +455,29 @@ impl Default for Settings {
             always_on_top: false,
             visualizer: true,
             accent_from_cover: true,
-            hotkeys: [
-                "Space",
-                "Ctrl+Left",
-                "Ctrl+Right",
-                "Ctrl+Up",
-                "Ctrl+Down",
-                "Ctrl+L",
-                "Ctrl+F",
-                "Ctrl+Alt+M",
-            ]
+            hotkeys: if cfg!(target_os = "macos") {
+                [
+                    "Space",
+                    "Cmd+Alt+Left",
+                    "Cmd+Alt+Right",
+                    "Cmd+Alt+Up",
+                    "Cmd+Alt+Down",
+                    "Cmd+Alt+L",
+                    "Cmd+F",
+                    "Cmd+Alt+M",
+                ]
+            } else {
+                [
+                    "Space",
+                    "Ctrl+Left",
+                    "Ctrl+Right",
+                    "Ctrl+Up",
+                    "Ctrl+Down",
+                    "Ctrl+L",
+                    "Ctrl+F",
+                    "Ctrl+Alt+M",
+                ]
+            }
             .into_iter()
             .map(str::to_owned)
             .collect(),
@@ -503,7 +516,7 @@ impl Settings {
         self.cockpit.colors = self.cockpit.colors.min(4);
         self.cockpit.tint = self.cockpit.tint.clamp(0., 1.);
         if self.hotkeys.len() == 7 {
-            self.hotkeys.push("Ctrl+Alt+M".into())
+            self.hotkeys.push(Self::default().hotkeys[7].clone())
         }
         if self.hotkeys.len() != 8 {
             self.hotkeys = Self::default().hotkeys

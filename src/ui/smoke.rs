@@ -194,7 +194,8 @@ impl Smoke {
     }
     fn key(&mut self, key: Key, ctrl: bool) {
         let modifiers = Modifiers {
-            ctrl,
+            ctrl: ctrl && !cfg!(target_os = "macos"),
+            mac_cmd: ctrl && cfg!(target_os = "macos"),
             command: ctrl,
             ..Default::default()
         };

@@ -2,9 +2,9 @@
   <img src="assets/logo.png" width="128" alt="AuralisMusic 紫蓝音波图标">
 </p>
 <h1 align="center">AuralisMusic</h1>
-<p align="center">为 Windows 和 Linux 打造的 Rust 桌面音乐播放器</p>
+<p align="center">Rust 桌面音乐播放器 · Windows / Linux / macOS 测试版</p>
 <p align="center">
-  <a href="https://github.com/sweetljk/AuralisMusic/releases/tag/v1.8.8"><strong>下载 1.8.8</strong></a>　·　
+  <a href="https://github.com/sweetljk/AuralisMusic/releases/tag/v1.8.8"><strong>下载 Windows / Linux 1.8.8</strong></a>　·　
   <a href="#使用播放器">使用指南</a>　·　
   <a href="#默认快捷键">快捷键</a>　·　
   <a href="#从源码构建">源码构建</a>　·　
@@ -22,6 +22,8 @@
 | Windows 10 / 11 x64 | [AuralisMusic.exe](https://github.com/sweetljk/AuralisMusic/releases/download/v1.8.8/AuralisMusic.exe) | 双击运行，免安装 |
 | Debian / Ubuntu amd64 | [下载 deb](https://github.com/sweetljk/AuralisMusic/releases/download/v1.8.8/auralismusic_1.8.8_amd64.deb) | 安装后从应用菜单启动 |
 | Linux x86_64 | [下载 AppImage](https://github.com/sweetljk/AuralisMusic/releases/download/v1.8.8/AuralisMusic-1.8.8-x86_64.AppImage) | 添加执行权限后运行 |
+
+**macOS 1.8.8 为本地测试版**，支持 Apple 芯片与 Intel 两种构建目标。安装方法见下方 [macOS 使用说明](#macos)，GitHub Release 暂未提供 Mac 安装包。
 
 首次使用可以直接拖入本地音乐文件夹，无需登录。在线音乐支持网易云音乐、QQ 音乐和酷狗音乐，可分别扫码登录。
 
@@ -41,7 +43,7 @@
 
 ### 界面主题
 
-Windows 版和 Linux 版都可在「设置 → 通用 → 界面 → 主题」中切换「经典黑」和「液态玻璃」。尚未选择过主题时默认显示经典黑。选中主题后立即生效，重启后保持上次选择。英文界面对应 **Settings → General → Interface → Theme**。
+三个平台都可在「设置 → 通用 → 界面 → 主题」中切换「经典黑」和「液态玻璃」。尚未选择过主题时默认显示经典黑。选中主题后立即生效，重启后保持上次选择。英文界面对应 **Settings → General → Interface → Theme**。
 
 液态玻璃会在播放页、歌词、歌单、设置和菜单中显示半透明面板与随鼠标变化的边缘高光。歌曲卡片和灵动岛沿用各自的透明度，桌面歌词继续保持无底色。菜单在支持的显卡上会单独柔化下层内容。
 
@@ -52,6 +54,25 @@ Windows 版和 Linux 版都可在「设置 → 通用 → 界面 → 主题」�
 在 Windows 11 上优先使用系统背景画刷，Windows 10 上自动尝试兼容模糊。若系统关闭了「透明效果」或不提供模糊，主窗口仍使用半透明底色，可以看到后面的桌面和窗口。文字、封面和按钮的清晰度不受背景透明度影响。系统开启高对比度时使用实色背景。
 
 如果某些显卡驱动下模糊显示异常，可在启动前将当前进程的环境变量 `AURALIS_BACKDROP` 设为 `transparent`，只保留半透明。设为 `legacy` 可单独测试兼容模糊，默认自动选择。
+
+### macOS
+
+构建目标为 **macOS 12 或更高版本**。Apple 芯片和 Intel Mac 使用同一份 Universal 安装包。
+
+1. 打开 `AuralisMusic-1.8.8-macos-universal.dmg`，将 **AuralisMusic** 拖入 **Applications（应用程序）**。也可以解压同名 ZIP，把完整的 `AuralisMusic.app` 移入“应用程序”。
+2. 从“应用程序”启动。第一次测试可以拖入自己的音频文件，在「设置 → 播放设置」里切换输出，在「设置 → 通用」里切换主题。
+3. 播放由 CoreAudio 输出。选择「跟随系统默认设备」时会跟随系统切换。固定设备在播放中断开时，应用会保留进度并等待设备回来。若启动播放时上次保存的设备已不在列表中，会暂时使用默认输出。
+
+本地包使用临时签名，未经 Apple Developer ID 签名和公证。若系统提示无法验证开发者，请先核对来源和校验文件，再参考 [Apple 关于打开未知开发者 App 的说明](https://support.apple.com/zh-cn/guide/mac-help/mh40616/mac)。无需更改全局安全设置。
+
+| 功能 | Mac 版操作 |
+| --- | --- |
+| 液态玻璃 | 通过 AppKit 的 `NSVisualEffectView` 柔化窗口背后的画面。系统启用「降低透明度」时主窗口改用不透明底色。可用 `AURALIS_BACKDROP=transparent` 或 `opaque` 单独排查背景问题 |
+| 桌面显示 | 桌面歌词和驾驶舱歌词保留透明底，歌曲卡片、灵动岛有独立的玻璃背景。位置按显示器可用区域计算，避开 Dock 与菜单栏 |
+| 其他播放器 | 该选项默认关闭。开启后只查询正在运行的“音乐”和 Spotify，可能出现「自动化」授权提示。拒绝授权后仍可使用本地播放 |
+| 登录与房间 | 登录状态由 macOS 钥匙串保存。「一起听歌」使用局域网，系统可能要求允许本地网络访问 |
+
+这份本地构建在 Windows 与 WSL 上交叉编译。原生启动、声音输出、钥匙串、界面与系统权限仍需在 Mac 上验证。
 
 ### Linux x86_64
 
@@ -98,32 +119,34 @@ chmod +x AuralisMusic-1.8.8-x86_64.AppImage
 - **驾驶舱歌词**　在「设置 → 歌词」向下滚动，在「桌面歌词」下方开启。默认靠右，可切换到左侧。歌词跟随播放器所在的显示器，保持置顶并允许鼠标穿透，可与桌面歌词同时显示。当前句居中放大，前后各显示最多三句。长句会换行，没有歌词时显示歌名和歌手。开启「歌词翻译」后，有译文的句子会在下方显示译文。
 - **驾驶舱外观**　提供封面主色、自定义颜色、封面渐变、彩虹和极光。点色块可以输入十六进制色值、调节 RGB 或选择预设。文字染色默认 20%，降到 0% 时保留白字和彩色光晕。「玻璃字」在字形内使用 Windows 局部放大控件模拟折射，系统不支持时保留半透明字面和高光。「惯性」让歌词随鼠标移动略微偏移，停下后回到原位。这两项默认关闭。
 - **在线音乐**　右上角切换网易云音乐、QQ 音乐或酷狗，再点「登录」，使用对应手机应用扫码确认。酷狗同时提供标准版与概念版入口。每个音源单独保存登录状态，切换音源后可以分别退出。公开搜索、推荐和排行榜可先浏览，播放在线歌曲需要连接自己的音乐库，实际曲目和音质由对应账号及平台决定。
-- **播放与歌单**　右键歌曲可设为下一首或加入歌单。支持队列、播放历史、收藏、本地自建歌单、列表与封面墙、歌手和专辑页。音质、音量均衡和输出设备在播放设置中。选择「跟随系统默认设备」后，在 Windows、PulseAudio 或 PipeWire 中更换默认输出设备时，当前歌曲会保留进度和暂停状态，最小化播放器后也能跟随。切换过程中如果暂时没有可用输出，播放器会保留当前歌曲并重试。指定某个可用设备后，切换系统默认值不会改变它。播放栏可以打开均衡器及单曲变速、变调设置。
-- **桌面显示**　桌面歌词只显示文字和贴合字形的阴影，背景完全透明。可在「设置 → 屏幕显示」开启歌曲卡片和灵动岛，分别调节玻璃透明度。支持背景模糊的 Windows 11 设备会实时柔化玻璃后面的画面。系统关闭透明效果或不支持背景模糊时，保留半透明底色和边缘高光。浮窗未锁定时可拖动，锁定后鼠标可穿透。可在设置里重置位置。「播放设置 → 显示其他播放器」默认关闭。开启后，播放器空闲时会读取 Windows 系统媒体会话或 Linux 的 MPRIS 信息，将歌名和歌手发给所选音源来匹配歌词。
+- **播放与歌单**　右键歌曲可设为下一首或加入歌单。支持队列、播放历史、收藏、本地自建歌单、列表与封面墙、歌手和专辑页。音质、音量均衡和输出设备在播放设置中。选择「跟随系统默认设备」后，在 Windows、macOS、PulseAudio 或 PipeWire 中更换默认输出设备时，当前歌曲会保留进度和暂停状态，最小化播放器后也能跟随。切换过程中如果暂时没有可用输出，播放器会保留当前歌曲并重试。指定某个可用设备后，切换系统默认值不会改变它。播放栏可以打开均衡器及单曲变速、变调设置。
+- **桌面显示**　桌面歌词只显示文字和贴合字形的阴影，背景完全透明。可在「设置 → 屏幕显示」开启歌曲卡片和灵动岛，分别调节玻璃透明度。支持背景模糊的 Windows 11 设备会实时柔化玻璃后面的画面。系统关闭透明效果或不支持背景模糊时，保留半透明底色和边缘高光。浮窗未锁定时可拖动，锁定后鼠标可穿透。可在设置里重置位置。「播放设置 → 显示其他播放器」默认关闭。开启后，播放器空闲时会读取 Windows 系统媒体会话、Linux 的 MPRIS 信息或 macOS 上的“音乐”与 Spotify 曲目信息，将歌名和歌手发给所选音源来匹配歌词。
 - **一起听歌**　两台设备都运行 AuralisMusic 并接入同一局域网。新版邀请码以 `AuralisMusic1-` 开头，旧版房间需要重新创建。房主选择局域网地址并创建房间，将邀请码私下发给朋友。成员粘贴邀请码加入。可同步公开曲目、进度及暂停状态，房主可允许成员切歌。各人使用自己的音源权限，房间不转发音频或登录凭据，本地文件和私人云盘不参与共享。邀请码含连接信息，请只分享给受邀者。
 
 ## 默认快捷键
 
-| 快捷键 | 功能 |
-| --- | --- |
-| 空格 | 播放或暂停 |
-| Ctrl + ← / → | 上一首或下一首 |
-| Ctrl + ↑ / ↓ | 音量增减 |
-| Ctrl + L | 显示或隐藏桌面歌词 |
-| Ctrl + F | 搜索 |
-| Ctrl + O | 打开音乐文件 |
-| Ctrl + Shift + O | 导入文件夹 |
-| Alt + ← / Esc | 返回或关闭当前面板 |
-| F5 | 刷新当前页面 |
-| Ctrl + Alt + M | 显示播放器 |
+| 功能 | Windows / Linux | macOS |
+| --- | --- | --- |
+| 播放或暂停 | 空格 | 空格 |
+| 上一首或下一首 | Ctrl + ← / → | ⌘ + ⌥ + ← / → |
+| 音量增减 | Ctrl + ↑ / ↓ | ⌘ + ⌥ + ↑ / ↓ |
+| 显示或隐藏桌面歌词 | Ctrl + L | ⌘ + ⌥ + L |
+| 搜索 | Ctrl + F | ⌘ + F |
+| 打开音乐文件 | Ctrl + O | ⌘ + O |
+| 导入文件夹 | Ctrl + Shift + O | ⌘ + ⇧ + O |
+| 返回或关闭当前面板 | Alt + ← / Esc | ⌥ + ← / Esc |
+| 刷新当前页面 | F5 | F5 |
+| 显示播放器 | Ctrl + Alt + M | ⌘ + ⌥ + M |
 
-「设置 → 快捷键」可修改播放控制等按键。全局快捷键默认关闭，启用后仅注册含 Ctrl 或 Alt 的可用组合，保留 Ctrl + F 给当前应用。
+在「设置 → 快捷键」中可以重新绑定按键。全局快捷键默认关闭。启用后可使用含 Ctrl 或 Alt 的组合，macOS 也支持 Command（⌘）与 Option（⌥）。搜索快捷键只在应用内生效。遇到系统占用的组合键时可重新绑定。
 
 ## 数据位置
 
 Windows 默认使用 `%LOCALAPPDATA%\AuralisMusic`。`settings.json` 存放偏好，`window.json` 存放窗口大小，`device.json` 存放本机生成的设备标识，`library.json` 记录本地路径、播放队列、历史和最近搜索。`covers` 保存封面。各音源的会话用 Windows DPAPI 加密后写入独立的 `.dpapi` 文件，退出登录会删除该音源的会话文件。请勿公开个人数据目录。
 
 Linux 默认使用 `$XDG_DATA_HOME/AuralisMusic`，未指定时使用 `~/.local/share/AuralisMusic`。播放器创建的配置目录和文件仅授予当前用户读写权限。各音源按配置目录分开保存在系统钥匙环中，`.session` 只记录是否保存过会话。移动配置目录或跨系统迁移后请重新扫码。退出登录时请保持钥匙环可用。
+
+macOS 默认使用 `~/Library/Application Support/AuralisMusic`。会话按音源及配置目录分开保存在登录钥匙串中，`.session` 文件只标记会话是否已保存。移动配置目录或换电脑后请重新登录。
 
 旧版桌面用户如需迁移，请先关闭播放器。在同一 Windows 账户下，如果新目录尚未创建，可将 `%LOCALAPPDATA%\DangoMusicDesktop` 复制为 `%LOCALAPPDATA%\AuralisMusic`。已有新目录时请先备份，避免覆盖当前数据。使用 `--profile` 的用户可继续指定原路径。
 
@@ -135,12 +158,33 @@ Linux 默认使用 `$XDG_DATA_HOME/AuralisMusic`，未指定时使用 `~/.local/
 
 ## 移植范围和已知限制
 
-- 保留原播放器的深色布局、粉色强调色、导航、封面墙和歌词页。窗口控件、字体渲染与浮窗适配了 Windows 和 Linux，细节会与原版有差异。3D 歌词入口仅保留注释，未引入游戏渲染、环境音效、人物跳舞或游戏联机代码。
+- 保留原播放器的深色布局、粉色强调色、导航、封面墙和歌词页。窗口控件、字体渲染与浮窗适配了 Windows、Linux 和 macOS，细节会与原版有差异。3D 歌词入口仅保留注释，未引入游戏渲染、环境音效、人物跳舞或游戏联机代码。
 - 原版的跨网络房间依赖外部服务。桌面版实现了独立的局域网协议，不能加入原版房间。自动化测试使用同机回环，尚未做跨实体设备的网络测试。
 - 已验证三家平台的访客目录、专辑、歌手、封面和四个二维码入口。没有使用私人账号扫码，登录后的云端歌单操作、会员权限和在线播放仍需账号实测。QQ 音乐完整搜索有时不可用，此时会明确显示「搜索建议」，条目可能较少。QQ 音乐的红心歌曲请在官方客户端管理。
 - 线上服务的接口、网络和账号策略可能变化。若二维码过期可重新打开登录窗口。无声时先检查播放栏的静音和输出设备，浮窗位置异常时在设置中重置。
 
 ## 从源码构建
+
+### macOS 原生构建
+
+在装有 Xcode Command Line Tools、Rust 稳定版和 Python 3 的 Mac 上，进入源码根目录。默认生成包含 Apple 芯片和 Intel 的通用应用。仅构建本机架构时可以省略添加另一个 Rust 目标，并在构建命令中加入 `--native`。
+
+```sh
+rustup target add aarch64-apple-darwin x86_64-apple-darwin
+bash build-macos.sh --check --pack
+```
+
+`--check` 会运行本机常规测试。默认使用系统 `codesign` 临时签名，核对签名并运行程序的 `--version`。`--pack` 会额外调用 `hdiutil` 创建 DMG，并生成 ZIP、配套源码和校验文件。交付目录为 `dist/macos-1.8.8/`。源码快照还会保存在 `dist/archives/`，同版本的不同源码会保留独立文件。已缓存依赖时可加 `--offline` 限制 Cargo 下载。
+
+```sh
+# 在 Mac 上挂载并检查两个安装包，退出时卸载临时卷
+bash scripts/macos/check-packages.sh dist/macos-1.8.8
+
+# 按需选择真机测试项目
+bash scripts/macos/check-runtime.sh --audio --keychain --ui
+```
+
+音频检查向当前输出设备发送静音，验证播放、暂停、跳转和结束。钥匙串检查写入再删除随机测试目录对应的模拟账号。界面检查会打开调试窗口，使用独立配置访问公开目录并保存 `qa/macos-ui-*/checks.txt` 与截图。外部播放器的逻辑可以用 `node scripts/macos/test-media.js` 离线检查，不会调用真实播放器。实际声音、蓝牙设备切换、扫码登录及外部控制授权需要另做交互测试。
 
 ### Linux
 
@@ -199,7 +243,7 @@ bash scripts/check-linux.sh --formats --ui
 
 `src/ui` 为原生界面、浮窗与快捷键，`src/client` 管理播放和音乐库，`src/audio` 负责解码与音频处理，`src/provider` 实现平台适配，`src/party` 包含局域网房间。`src/lyrics.rs`、`src/store.rs`、`src/system_media.rs` 分别处理歌词、本地数据与系统媒体会话。
 
-AuralisMusic 采用 GPL-3.0，完整许可见 [LICENSE](LICENSE)。随附字体的许可见 [Inter](assets/fonts/Inter-LICENSE.txt) 和 [Auralis Han](assets/fonts/AuralisHan-LICENSE.txt)。Linux 备用字体 Auralis Han 由 Noto Sans CJK SC Regular 精简并改名，构建时直接使用随附的字体文件。如需重新生成，可参考 [字体脚本](scripts/linux/subset-font.py)。依赖清单及随附许可见 [THIRD-PARTY.txt](THIRD-PARTY.txt)。依赖变化时，在 PowerShell 7 中使用已缓存的 Windows GNU 和 Linux x86_64 依赖运行 `scripts/notices.ps1` 更新清单。以上文本也可在「设置 → 通用 → 查看许可」中阅读。
+AuralisMusic 采用 GPL-3.0，完整许可见 [LICENSE](LICENSE)。随附字体的许可见 [Inter](assets/fonts/Inter-LICENSE.txt) 和 [Auralis Han](assets/fonts/AuralisHan-LICENSE.txt)。Linux 和 macOS 的备用字体 Auralis Han 由 Noto Sans CJK SC Regular 精简并改名，构建时直接使用随附的字体文件。如需重新生成，可参考 [字体脚本](scripts/linux/subset-font.py)。依赖清单及随附许可见 [THIRD-PARTY.txt](THIRD-PARTY.txt)。依赖变化时，在 PowerShell 7 中使用已缓存的 Windows GNU、Linux x86_64 和两个 macOS 目标的依赖运行 `scripts/notices.ps1` 更新清单。以上文本也可在「设置 → 通用 → 查看许可」中阅读。
 
 ## 项目来源与致谢
 
@@ -207,4 +251,4 @@ AuralisMusic 采用 GPL-3.0，完整许可见 [LICENSE](LICENSE)。随附字体�
 
 Adapted from Sorihiko/DangoMusic under GPL-3.0.
 
-桌面版使用 AuralisMusic 名称和渐变紫蓝音波图标，独立实现 Windows 和 Linux 播放器、界面、音源客户端和浮窗。桌面版由 [sweetljk](https://github.com/sweetljk) 维护，与原项目独立发布。
+桌面版使用 AuralisMusic 名称和渐变紫蓝音波图标，独立实现 Windows、Linux 和 macOS 播放器、界面、音源客户端和浮窗。桌面版由 [sweetljk](https://github.com/sweetljk) 维护，与原项目独立发布。

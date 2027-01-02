@@ -3,6 +3,23 @@ use keyring::Entry;
 use sha2::{Digest, Sha256};
 use std::env;
 
+#[cfg(target_os = "linux")]
+const SESSION_MARKER: &[u8] = b"secret-service-v1\n";
+#[cfg(target_os = "macos")]
+const SESSION_MARKER: &[u8] = b"apple-keychain-v1\n";
+
+#[cfg(target_os = "macos")]
+pub(super) fn data_dir() -> Result<PathBuf> {
+    let home = env::var_os("HOME")
+        .map(PathBuf::from)
+        .filter(|p| p.is_absolute())
+        .context("找不到用户主目录，请指定 --profile")?;
+    Ok(home
+        .join("Library/Application Support")
+        .join(crate::APP_NAME))
+}
+
+#[cfg(target_os = "linux")]
 pub(super) fn data_dir() -> Result<PathBuf> {
     let base = env::var_os("XDG_DATA_HOME")
         .map(PathBuf::from)
@@ -60,7 +77,7 @@ impl Store {
             let _ = fs::remove_file(&marker);
             return Err(error.into());
         }
-        if let Err(error) = replace(&marker, b"secret-service-v1\n") {
+        if let Err(error) = replace(&marker, SESSION_MARKER) {
             let _ = entry.delete_credential();
             return Err(error);
         }
@@ -95,9 +112,21 @@ mod tests {
         fs::remove_dir_all(dir).unwrap();
     }
 
+    #[cfg(target_os = "linux")]
     #[test]
-    #[ignore = "Requires an unlocked isolated Secret Service"]
+    #[ignore = "Requires an isolated Secret Service"]
     fn linux_keyring_roundtrip() {
+        keyring_roundtrip()
+    }
+
+    #[cfg(target_os = "macos")]
+    #[test]
+    #[ignore = "Requires an unlocked test login keychain"]
+    fn macos_keyring_roundtrip() {
+        keyring_roundtrip()
+    }
+
+    fn keyring_roundtrip() {
         let dir =
             env::temp_dir().join(format!("auralis-credential-{:016x}", rand::random::<u64>()));
         let store = Store::open(Some(dir.clone())).unwrap();
@@ -109,7 +138,7 @@ mod tests {
             ..Default::default()
         };
         store.remember(&account).unwrap();
-        assert_eq!(fs::read(store.secret(src)).unwrap(), b"secret-service-v1\n");
+        assert_eq!(fs::read(store.secret(src)).unwrap(), SESSION_MARKER);
         assert_eq!(
             Store::open(Some(dir.clone()))
                 .unwrap()

@@ -15,6 +15,11 @@ mod linux;
 #[cfg(target_os = "linux")]
 pub(super) use linux::{window_handle, PlayerWindow};
 
+#[cfg(target_os = "macos")]
+mod macos;
+#[cfg(target_os = "macos")]
+pub(super) use macos::{window_handle, PlayerWindow};
+
 #[cfg(windows)]
 pub(super) type PlayerWindow = Option<isize>;
 

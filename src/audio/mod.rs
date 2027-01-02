@@ -1,12 +1,16 @@
-//! WASAPI on Windows, PulseAudio/PipeWire or ALSA on Linux. The device callback reads a short pre-rendered queue;
+//! WASAPI on Windows, CoreAudio on macOS, PulseAudio/PipeWire or ALSA on Linux.
+//! The device callback reads a short pre-rendered queue;
 //! network access, disk reads, resampling and filters run on other threads.
 mod decode;
 mod dsp;
+#[cfg(any(target_os = "macos", test))]
+mod macos_route;
 #[cfg_attr(target_os = "linux", path = "linux.rs")]
+#[cfg_attr(target_os = "macos", path = "macos.rs")]
 mod output;
 pub use decode::{inspect, prepare, supported, Prepared, EXTENSIONS};
 pub use dsp::{preamp_db, LABELS};
-#[cfg(target_os = "linux")]
+#[cfg(unix)]
 pub use output::devices;
 
 use crate::model::{Settings, Tune};
@@ -122,7 +126,7 @@ struct Shared {
 }
 // Device callbacks always have to return a complete buffer. The PulseAudio
 // worker can instead submit only the frames available in the decoder queue.
-fn render<T: cpal::SizedSample + cpal::FromSample<f32>>(
+fn render<T: dasp_sample::Sample + dasp_sample::FromSample<f32>>(
     state: &Shared,
     id: u64,
     level: &mut f32,
@@ -133,7 +137,7 @@ fn render<T: cpal::SizedSample + cpal::FromSample<f32>>(
     buffer.fill(T::from_sample(0.));
     #[cfg(windows)]
     let guard = state.inner.try_lock();
-    #[cfg(target_os = "linux")]
+    #[cfg(unix)]
     let guard = state.inner.try_lock_for(Duration::from_millis(1));
     let Some(mut q) = guard else {
         return;
@@ -143,7 +147,7 @@ fn render<T: cpal::SizedSample + cpal::FromSample<f32>>(
     state.wake.notify_one();
 }
 
-fn mix_frames<T: cpal::SizedSample + cpal::FromSample<f32>>(
+fn mix_frames<T: dasp_sample::Sample + dasp_sample::FromSample<f32>>(
     q: &mut Queue,
     id: u64,
     level: &mut f32,
@@ -514,6 +518,13 @@ mod tests {
         assert!(p.error().is_none());
         assert!(p.position() >= 990);
     }
+    #[cfg(target_os = "macos")]
+    #[test]
+    #[ignore = "Needs a CoreAudio output device. Device gets silence."]
+    fn macos_playback() {
+        playback_test()
+    }
+
     fn playback_test() {
         let mut p = Player::new();
         let prepared = tone(24);
@@ -531,7 +542,7 @@ mod tests {
         .unwrap();
         // A cold PulseAudio null sink can report 2 s of device latency.
         // Require actual audio consumption, regardless of driver startup time.
-        #[cfg(target_os = "linux")]
+        #[cfg(unix)]
         routing::until("first audio", || p.position() > 100);
         #[cfg(windows)]
         thread::sleep(Duration::from_millis(650));

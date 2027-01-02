@@ -5,7 +5,7 @@ edition = "2021"
 authors = ["sweetljk"]
 repository = "https://github.com/sweetljk/AuralisMusic"
 license = "GPL-3.0-only"
-description = "AuralisMusic — standalone music player for Windows and Linux in Rust"
+description = "AuralisMusic — standalone music player for Windows, Linux and macOS in Rust"
 build = "build.rs"
 
 [[bin]]
@@ -19,7 +19,6 @@ rsa = "0.9"
 eframe = { version = "0.32.3", default-features = false, features = ["default_fonts", "glow"] }
 image = { version = "0.25", default-features = false, features = ["png", "jpeg", "gif", "webp", "bmp"] }
 rfd = "0.15"
-cpal = "0.15.3"
 symphonia = { version = "0.5.5", features = ["all"] }
 rustfft = "6.4"
 reqwest = { version = "0.12", default-features = false, features = ["blocking", "json", "rustls-tls-native-roots", "gzip", "deflate", "brotli", "socks"] }
@@ -45,6 +44,23 @@ crossbeam-channel = "0.5"
 parking_lot = "0.12"
 anyhow = "1"
 raw-window-handle = "0.6"
+dasp_sample = "0.11"
+
+[target.'cfg(unix)'.dependencies]
+ab_glyph = "0.2"
+
+[target.'cfg(not(target_os = "macos"))'.dependencies]
+cpal = "0.15.3"
+
+[target.'cfg(target_os = "macos")'.dependencies]
+global-hotkey = "0.11"
+objc2-audio-toolbox = { version = "0.3", default-features = false, features = ["AudioUnitProperties"] }
+coreaudio-rs = { version = "0.14.2", default-features = false, features = ["audio_unit", "core_audio"] }
+keyring = { version = "3.6", features = ["apple-native"] }
+objc2 = "0.6"
+objc2-foundation = { version = "0.3", default-features = false, features = ["std", "NSArray", "NSString", "NSGeometry", "NSThread", "NSObject"] }
+objc2-app-kit = { version = "0.3", default-features = false, features = ["std", "NSAccessibility", "NSApplication", "NSWindow", "NSView", "NSScreen", "NSResponder", "NSWorkspace", "NSColor", "NSGraphics", "NSVisualEffectView", "NSEvent", "NSRunningApplication", "objc2-quartz-core"] }
+objc2-quartz-core = { version = "0.3", default-features = false, features = ["std", "CALayer", "objc2-core-foundation"] }
 
 [target.'cfg(windows)'.dependencies]
 windows = {version="0.54",features=["Foundation","Foundation_Collections","Foundation_Numerics","System","UI_Composition_Desktop","UI_ViewManagement","Win32_System_WinRT_Composition","Media_Control","Media_Devices","Storage_Streams","Win32_System_WinRT","Win32_Foundation","Win32_UI_WindowsAndMessaging"]}
@@ -57,7 +73,6 @@ x11rb = { version = "0.13", features = ["randr", "shape"] }
 zbus = "5"
 keyring = { version = "3.6", features = ["sync-secret-service", "crypto-rust"] }
 libpulse-binding = "2.30"
-ab_glyph = "0.2"
 wayland-client = "0.31"
 wayland-protocols = { version = "0.32", features = ["client", "staging"] }
 wayland-protocols-plasma = { version = "0.3", features = ["client"] }

@@ -1,10 +1,12 @@
-//! Optional system media session follower. No helper process is launched.
+//! Optional system media session follower.
 //! Session metadata is requested only while the user has enabled this feature.
 use crate::model::Song;
 use crossbeam_channel::{unbounded, Receiver, RecvTimeoutError, Sender};
 use std::time::{Duration, Instant};
 #[cfg(target_os = "linux")]
 mod linux;
+#[cfg(any(target_os = "macos", test))]
+mod macos;
 #[cfg(windows)]
 use std::time::{SystemTime, UNIX_EPOCH};
 #[cfg(windows)]
@@ -61,6 +63,8 @@ impl Follower {
         let (updates, rx) = unbounded();
         #[cfg(target_os = "linux")]
         std::thread::spawn(move || linux::run(controls, updates));
+        #[cfg(target_os = "macos")]
+        std::thread::spawn(move || macos::run(controls, updates));
         #[cfg(windows)]
         std::thread::spawn(move || {
             // RoUninitialize must run on the same thread after releasing the manager.

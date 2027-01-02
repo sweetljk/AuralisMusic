@@ -343,9 +343,9 @@ impl Desktop {
         static DOCUMENTS: LazyLock<[Vec<&'static str>; 3]> = LazyLock::new(|| {
             [
                 include_str!("../../LICENSE"),
-                #[cfg(not(target_os = "linux"))]
+                #[cfg(not(unix))]
                 include_str!("../../assets/fonts/Inter-LICENSE.txt"),
-                #[cfg(target_os = "linux")]
+                #[cfg(unix)]
                 concat!(
                     include_str!("../../assets/fonts/AuralisHan-LICENSE.txt"),
                     "\n\n",
@@ -365,9 +365,9 @@ impl Desktop {
         }
         for (i, label) in [
             concat!(env!("CARGO_PKG_NAME"), " · GPL-3.0"),
-            #[cfg(not(target_os = "linux"))]
+            #[cfg(not(unix))]
             "Inter · OFL 1.1",
-            #[cfg(target_os = "linux")]
+            #[cfg(unix)]
             c.t("字体 · OFL 1.1", "Fonts · OFL 1.1"),
             c.t("第三方组件", "Third-party software"),
         ]

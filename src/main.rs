@@ -5,6 +5,8 @@ mod client;
 #[cfg(target_os = "linux")]
 mod linux;
 mod lyrics;
+#[cfg(target_os = "macos")]
+mod macos;
 mod model;
 mod party;
 mod provider;
@@ -45,16 +47,21 @@ fn launch() -> Result<(), String> {
     let mut smoke = None;
     let mut args = std::env::args_os().skip(1);
     while let Some(p) = args.next() {
-        #[cfg(target_os = "linux")]
+        #[cfg(unix)]
         if p == "-V" || p == "--version" {
             println!(
-                "{APP_NAME} {} (Linux {})",
+                "{APP_NAME} {} ({} {})",
                 env!("CARGO_PKG_VERSION"),
+                if cfg!(target_os = "macos") {
+                    "macOS"
+                } else {
+                    "Linux"
+                },
                 std::env::consts::ARCH
             );
             return Ok(());
         }
-        #[cfg(target_os = "linux")]
+        #[cfg(unix)]
         if p == "-h" || p == "--help" {
             println!("{APP_NAME} {}\n  auralismusic [--profile DIR] [FILE|DIRECTORY ...]\n  auralismusic --version",env!("CARGO_PKG_VERSION"));
             return Ok(());
@@ -94,7 +101,7 @@ fn launch() -> Result<(), String> {
         .unwrap_or([1152., 765.]);
     let viewport = egui::ViewportBuilder::default()
         .with_title(APP_NAME)
-        .with_app_id(if cfg!(target_os = "linux") {
+        .with_app_id(if cfg!(unix) {
             "io.github.sweetljk.AuralisMusic"
         } else {
             concat!(env!("CARGO_PKG_NAME"), ".Desktop")
@@ -111,7 +118,12 @@ fn launch() -> Result<(), String> {
         viewport
             .with_active(false)
             .with_taskbar(false)
-            .with_position([-3200., -2500.])
+            // AppKit may suspend redraws for a completely occluded window.
+            .with_position(if cfg!(target_os = "macos") {
+                [24., 58.]
+            } else {
+                [-3200., -2500.]
+            })
     } else {
         viewport
     };
@@ -121,7 +133,7 @@ fn launch() -> Result<(), String> {
         #[cfg(target_os = "linux")]
         event_loop_builder: linux::backend(),
         vsync: true,
-        multisampling: if cfg!(target_os = "linux") { 0 } else { 4 },
+        multisampling: if cfg!(unix) { 0 } else { 4 },
         renderer: eframe::Renderer::Glow,
         ..Default::default()
     };

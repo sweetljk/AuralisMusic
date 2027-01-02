@@ -123,8 +123,8 @@ chmod 755 "$tmp/$image"
 
 # An explicit allowlist excludes profiles, user data, caches and local tools.
 {
-    printf '%s\0' .gitignore .gitattributes Cargo.toml Cargo.lock build.rs build.ps1 build-linux.sh LICENSE README.md THIRD-PARTY.txt
-    find src assets scripts packaging -type f \( -name '*.rs' -o -name '*.rc' -o -name '*.ttf' -o -name '*.otf' -o -name '*.png' -o -name '*.txt' -o -name '*.ps1' -o -name '*.sh' -o -name '*.py' -o -name '*.desktop' -o -name '*.xml' -o -name AppRun \) -print0
+    printf '%s\0' .gitignore .gitattributes Cargo.toml Cargo.lock build.rs build.ps1 build-linux.sh build-macos.sh LICENSE README.md THIRD-PARTY.txt
+    find src assets scripts packaging -type f \( -name '*.rs' -o -name '*.rc' -o -name '*.ttf' -o -name '*.otf' -o -name '*.png' -o -name '*.txt' -o -name '*.ps1' -o -name '*.sh' -o -name '*.py' -o -name '*.desktop' -o -name '*.xml' -o -name '*.js' -o -name '*.plist' -o -name AppRun \) -print0
 } | while IFS= read -r -d '' file; do
     # Some Windows mounts report every file as executable.
     case "$file" in

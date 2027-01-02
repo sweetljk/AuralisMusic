@@ -652,7 +652,7 @@ mod tests {
                 app.poll_login();
                 assert!(app.login.is_none() && cancel.load(Ordering::Acquire));
                 assert_eq!(app.account(src).unwrap().id, "42");
-                #[cfg(target_os = "linux")]
+                #[cfg(unix)]
                 if !app.data.secret(src).exists() {
                     // Headless builds may not have a session bus or keyring.
                     assert!(app.data.session(src).is_none());
